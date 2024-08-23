@@ -10,3 +10,5 @@ postgresql-contrib
 libpq-dev
 unixodbc-dev
 redis-server
+nodejs
+npm
