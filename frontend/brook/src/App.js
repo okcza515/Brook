@@ -1,18 +1,9 @@
 import { useState } from 'react'
-import './App.css';
+import LoginPage from './component/LoginPage'
+const App = () => {
 
-function App() {
-  const [count, setCount] = useState(0)
-  function handleClick() {
-    setCount(count + 1);
-  }
-  return (
-    <div className="App">
-      <button onClick={()=> handleClick()}>
-        you pressed me {count} time
-      </button>
-    </div>
-  );
+  return <>
+    <LoginPage />
+  </>
 }
-
-export default App;
+export default App
