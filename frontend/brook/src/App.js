@@ -1,9 +1,9 @@
-import { Counter } from './component/Counter';
-import "./App.css"
+import { useState } from 'react'
+import LoginPage from './component/LoginPage'
+const App = () => {
 
-export default function App() {
   return <>
-    <h1 class="header">My Application</h1>
-    <Counter label={"MyText"}></Counter>
+    <LoginPage />
   </>
 }
+export default App
