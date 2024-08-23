@@ -1,7 +1,9 @@
-import { TablePatient } from './component/tablepatien';
+import { useState } from 'react'
+import LoginPage from './component/LoginPage'
+const App = () => {
 
-export default function App(){
-  return(
-    <TablePatient/>
-  )
+  return <>
+    <LoginPage />
+  </>
 }
+export default App
