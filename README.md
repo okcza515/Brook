@@ -12,6 +12,7 @@ This system is limited to Ubuntu 24.04 or Debian 12.
 To start frontend application:
 
 ```bash
+export NODE_OPTIONS=--openssl-legacy-provider
 cd frondend/brook
 npm start
 ```

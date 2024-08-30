@@ -1,9 +1,10 @@
-import { useState } from 'react'
-import LoginPage from './component/LoginPage'
-const App = () => {
-
-  return <>
-    <LoginPage />
-  </>
+function App() {
+	return (<>
+		<form >
+			<input name="name"></input>
+			<input type="submit"></input>
+		</form>
+	</>);
 }
-export default App
+
+export default App;
