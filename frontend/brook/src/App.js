@@ -1,3 +1,4 @@
+<<<<<<< HEAD
     // import logo from './logo.svg';
     // import './App.css';
 
@@ -72,3 +73,14 @@
 // }
 
 // expert defalt
+=======
+function App() {
+	return (<>
+		<form >
+			<input name="name"></input>
+			<input type="submit"></input>
+		</form>
+	</>);
+}
+export default App;
+>>>>>>> b5b25e860a771458177385b4caae1fbbc2c328a0
