@@ -1,13 +1,12 @@
 function App() {
-  function handleSubmit(event){
-      event.preventDefault();
-      let name = event.target.name.value;
-      // let data = ("name" : name)
-      console.log(name);
-  }
-
+	function handleSubmit(event){
+		event.preventDefault();
+		let name = event.target.name.value;
+		let data = {name};
+		console.log(data);
+	}
 	return (<>
-		<form onSubmit={handleSubmit} >
+		<form onSubmit={handleSubmit}>
 			<input name="name"></input>
 			<input type="submit"></input>
 		</form>
