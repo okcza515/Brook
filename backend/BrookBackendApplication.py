@@ -1,6 +1,6 @@
 from flask import Flask
-from brook.model.User import User
-from brook.util.DatabaseUtil import getDBSession
+#from brook.model.User import User
+#from brook.util.DatabaseUtil import getDBSession
 
 app = Flask(__name__)
 
