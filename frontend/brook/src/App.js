@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import React from 'react';
 import { BrowserRouter as Router, Route, Routes, useNavigate } from 'react-router-dom';
 import PatientDetail from './components/PatientDetail';
@@ -27,3 +28,14 @@ export default function MainApp() {
         </Router>
     );
 }
+=======
+function App() {
+	return (<>
+		<form >
+			<input name="name"></input>
+			<input type="submit"></input>
+		</form>
+	</>);
+}
+export default App;
+>>>>>>> b5b25e860a771458177385b4caae1fbbc2c328a0
