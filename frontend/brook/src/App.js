@@ -1,13 +1,12 @@
 function App() {
-	function handleSumbit(event){
+	function handleSubmit(event){
+		event.preventDefault();
 		let name = event.target.name.value;
 		let data = {name};
-		event.preventDefault();
 		console.log(data);
 	}
-	
 	return (<>
-		<form onSubmit={handleSumbit}>
+		<form onSubmit={handleSubmit}>
 			<input name="name"></input>
 			<input type="submit"></input>
 		</form>
