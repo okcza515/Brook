@@ -12,3 +12,4 @@ unixodbc-dev
 redis-server
 nodejs
 npm
+nginx
