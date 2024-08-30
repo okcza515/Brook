@@ -23,3 +23,13 @@ def getUser():
 	session = getDBSession()
 	userList: list[User] = session.select(User, "")
 	return [i.toDict() for i in userList]
+
+@app.route('/handleData', methods=['POST'])
+def handleData():
+	data = request.get_json()
+	print(data)
+	return {'isSuccess': True}
+
+@app.route('/getData', methods=['POST'])
+def getData():
+	return [{"name": "Kittipong"}]
