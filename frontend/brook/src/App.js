@@ -1,20 +1,20 @@
+<<<<<<< HEAD
 import {useState, useEffect} from 'react'
 import {POST} from './util/RequestUtil'
 import './component/renderer/Main3DRenderer'
+=======
+import {useState, useEffect} from "react";
+import {POST} from "./util/RequestUtil";
+import {Main3DRenderer} from "./component/renderer/Main3DRenderer";
+import { BrookApplication } from "./core/BrookApplication";
+>>>>>>> 6896282df571e4ba9469b4dfb2c7a3d2dd17a25f
 
-let ROOT_URL = 'http://localhost/'
+let ROOT_URL = "http://localhost/";
 
 function App() {
-	let [result, setResult] = useState(0);
-	let [nameList, setNameList] = useState([{'name': 'Taweechai'}]);
-	
-	useEffect(() => {
-		POST(`${ROOT_URL}api/getData`, "", (response) => {
-			console.log(response);
-			setNameList(response);
-		});
-	}, []);
+	let application = BrookApplication(ROOT_URL);
 
+<<<<<<< HEAD
 	function handleResponse(response){
 		console.log(response);
 		setResult(`${response.isSuccess}`);
@@ -50,9 +50,12 @@ camera.position.z = 5;
 		</ul>
 		<p>Result: {result}</p>
 	</>);
+=======
+	return (
+		<>
+			<Main3DRenderer application={application}/>
+		</>
+	);
+>>>>>>> 6896282df571e4ba9469b4dfb2c7a3d2dd17a25f
 }
 export default App;
-
-
-
-
