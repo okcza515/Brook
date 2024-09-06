@@ -6,7 +6,7 @@ app = Flask(__name__)
 
 @app.route("/")
 def hello_world():
-	return "<p>Hello, World!</p>"
+	return "<p>Hello, World!!!</p>"
 
 @app.route("/login")
 def handleLogin():
@@ -23,3 +23,13 @@ def getUser():
 	session = getDBSession()
 	userList: list[User] = session.select(User, "")
 	return [i.toDict() for i in userList]
+
+@app.route('/handleData', methods=['POST'])
+def handleData():
+	data = request.get_json()
+	print(data)
+	return {'isSuccess': True}
+
+@app.route('/getData', methods=['POST'])
+def getData():
+	return [{"name": "Kittipong"}]
