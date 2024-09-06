@@ -5,28 +5,7 @@ import { Main3DRenderer } from "./component/renderer/Main3DRenderer";
 let ROOT_URL = "http://localhost/";
 
 function App() {
-  let [result, setResult] = useState(0);
-  let [nameList, setNameList] = useState([{ name: "Taweechai" }]);
-
-  useEffect(() => {
-    POST(`${ROOT_URL}api/getData`, "", (response) => {
-      console.log(response);
-      setNameList(response);
-    });
-  }, []);
-
-  function handleResponse(response) {
-    console.log(response);
-    setResult(`${response.isSuccess}`);
-  }
-
-  function handleSubmit(event) {
-    event.preventDefault();
-    let name = event.target.name.value;
-    let data = { name };
-    console.log(data);
-    POST(`${ROOT_URL}api/handleData`, data, handleResponse);
-  }
+	let application = new BrookApplication(ROOT_URL);
 
   return (
     <>
