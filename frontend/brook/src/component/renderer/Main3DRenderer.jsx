@@ -11,7 +11,7 @@ export function Main3DRenderer({application}) {
       window.innerWidth / window.innerHeight,
       0.1,
       1000
-    );
+    );m  
     const renderer = new THREE.WebGLRenderer();
 
     const geometry = new THREE.BoxGeometry(1, 1, 1);
