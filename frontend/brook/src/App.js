@@ -7,7 +7,6 @@ let ROOT_URL = "http://localhost/";
 
 function App() {
 	let application = new BrookApplication(ROOT_URL);
-	console.log(application);
 
 	return (
 		<>
