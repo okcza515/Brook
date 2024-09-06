@@ -1,5 +1,6 @@
 import {useState, useEffect} from 'react'
 import {POST} from './util/RequestUtil'
+import './component/renderer/Main3DRenderer'
 
 let ROOT_URL = 'http://localhost/'
 
@@ -26,6 +27,14 @@ function App() {
 		console.log(data);
 		POST(`${ROOT_URL}api/handleData`, data, handleResponse);
 	}
+
+	function App() {
+		<>
+			<Main3DRenderer/>
+		</>
+	}
+
+camera.position.z = 5;
 
 	return (<>
 		<form onSubmit={handleSubmit}>
