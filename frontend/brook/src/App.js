@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 // import {useState, useEffect} from 'react'
 // import {POST} from './util/RequestUtil'
 
@@ -104,6 +105,23 @@ function App() {
             <Main3DRenderer />
         </div>
     );
+=======
+import {useState, useEffect} from "react";
+import {POST} from "./util/RequestUtil";
+import {Main3DRenderer} from "./component/renderer/Main3DRenderer";
+import { BrookApplication } from "./core/BrookApplication";
+
+let ROOT_URL = "http://localhost/";
+
+function App() {
+	let application = BrookApplication(ROOT_URL);
+
+	return (
+		<>
+			<Main3DRenderer application={application}/>
+		</>
+	);
+>>>>>>> 6896282df571e4ba9469b4dfb2c7a3d2dd17a25f
 }
 
 export default App;
