@@ -2,22 +2,22 @@ from flask import Flask, request
 from brook.model.User import User
 from brook.util.DatabaseUtil import getDBSession
 
+
 app = Flask(__name__)
 
 @app.route("/")
 def hello_world():
 	return "<p>Hello, World!</p>"
 
-@app.route("/login")
+@app.route("/login", methods=['GET'])
 def handleLogin():
-	data = request.form['userName']
-	print(data)
+	userName = request.args['userName']
 	loginSuccess = True
 	if loginSuccess :
 		return {'isSuccess': True}
 	else:
 		return {'isSuccess': False, "message" : "Something was wrong"}
-
+	
 @app.route("/getUser")
 def getUser():
 	session = getDBSession()
