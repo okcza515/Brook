@@ -1,7 +1,7 @@
 import {useEffect} from "react";
 import * as THREE from "three";
 
-export function Main3DRenderer() {
+export function Main3DRenderer({application}) {
   useEffect(() => {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(
