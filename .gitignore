@@ -6,3 +6,4 @@ __pycache__
 frontend/brook/node_modules
 frontend/brook/package-lock.json
 frontend/brook/.env
+script/
