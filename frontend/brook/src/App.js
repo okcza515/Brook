@@ -1,46 +1,47 @@
-import {useState, useEffect} from 'react'
-import {POST} from './util/RequestUtil'
-import { Main3DRenderer } from './component/renderer/Main3DRenderer';
-let ROOT_URL = 'http://localhost/'
+import { useState, useEffect } from "react";
+import { POST } from "./util/RequestUtil";
+import { Main3DRenderer } from "./component/renderer/Main3DRenderer";
+
+let ROOT_URL = "http://localhost/";
 
 function App() {
-	let [result, setResult] = useState(0);
-	let [nameList, setNameList] = useState([{'name': 'Taweechai'}]);
-	
-	useEffect(() => {
-		POST(`${ROOT_URL}api/getData`, "", (response) => {
-			console.log(response);
-			setNameList(response);
-		});
-	}, []);
+  let [result, setResult] = useState(0);
+  let [nameList, setNameList] = useState([{ name: "Taweechai" }]);
 
-	function handleResponse(response){
-		console.log(response);
-		setResult(`${response.isSuccess}`);
-	}
+  useEffect(() => {
+    POST(`${ROOT_URL}api/getData`, "", (response) => {
+      console.log(response);
+      setNameList(response);
+    });
+  }, []);
 
-	function handleSubmit(event){
-		event.preventDefault();
-		let name = event.target.name.value;
-		let data = {name};
-		console.log(data);
-		POST(`${ROOT_URL}api/handleData`, data, handleResponse);
-	}
+  function handleResponse(response) {
+    console.log(response);
+    setResult(`${response.isSuccess}`);
+  }
 
-	return (<>
-		<form onSubmit={handleSubmit}>
-			<input name="name"></input>
-			<input type="submit"></input>
-		</form>
-		<ul>
-		{
-			nameList.map(
-				(item) => {return (<li>{item.name}</li>)}
-			)
-		}
-		</ul>
-		<p>Result: {result}</p>
-		<Main3DRenderer  />
-	</>);
+  function handleSubmit(event) {
+    event.preventDefault();
+    let name = event.target.name.value;
+    let data = { name };
+    console.log(data);
+    POST(`${ROOT_URL}api/handleData`, data, handleResponse);
+  }
+
+  return (
+    <>
+      <form onSubmit={handleSubmit}>
+        <input name="name"></input>
+        <input type="submit"></input>
+      </form>
+      <ul>
+        {nameList.map((item) => {
+          return <li>{item.name}</li>;
+        })}
+      </ul>
+      <p>Result: {result}</p>
+      <Main3DRenderer />
+    </>
+  );
 }
 export default App;
