@@ -2,9 +2,7 @@ import {useEffect} from "react";
 import * as THREE from "three";
 
 export function Main3DRenderer({application}) {
-    console.log(application);
-    useEffect(() => {
-    console.log(application.main3DRenderer);
+  useEffect(() => {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(
       75,
@@ -14,7 +12,7 @@ export function Main3DRenderer({application}) {
     );
     const renderer = new THREE.WebGLRenderer();
 
-    const geometry = new THREE.BoxGeometry(1, 1, 1);
+    const geometry = new THREE.BoxGeometry(0.5, 2.5, 1.25);
     const material = new THREE.MeshBasicMaterial({color: 0x00ff00});
     const cube = new THREE.Mesh(geometry, material);
     scene.add(cube);
