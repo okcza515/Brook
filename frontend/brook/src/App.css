@@ -1,26 +1,3 @@
-<<<<<<< HEAD
-/* src/components/PatientDetail.css */
-.patient-detail {
-  max-width: 600px;
-  margin: auto;
-  padding: 20px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  text-align: center;
-}
-
-.patient-image {
-  width: 150px;
-  height: 150px;
-  border-radius: 50%;
-  object-fit: cover;
-  margin-bottom: 20px;
-}
-
-p {
-  margin: 5px 0;
-}
-=======
 
 .App {
   text-align: center;
@@ -61,4 +38,3 @@ p {
   }
 }
 
->>>>>>> 6896282df571e4ba9469b4dfb2c7a3d2dd17a25f
