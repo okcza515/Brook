@@ -1,17 +1,25 @@
-from flask import Flask, request
+from flask import Flask, request, session
+from flask_session import Session
 from brook.model.User import User
 from brook.util.DatabaseUtil import getDBSession
 
 
 app = Flask(__name__)
+app.config["SESSION_PERMANENT"] = False
+app.config["SESSION_TYPE"] = "filesystem"
+Session(app)
 
 @app.route("/")
 def hello_world():
+	print(session.get('userName', None))
 	return "<p>Hello, World!</p>"
 
 @app.route("/login", methods=['GET'])
 def handleLogin():
 	userName = request.args['userName']
+	print('Session', session.get('userName', None))
+	print('User name', userName)
+	session['userName'] = userName
 	loginSuccess = True
 	if loginSuccess :
 		return {'isSuccess': True}
@@ -32,4 +40,5 @@ def handleData():
 
 @app.route('/getData', methods=['POST'])
 def getData():
+	data = request.form.get('bla', None)
 	return [{"name": "Kittipong"}]
