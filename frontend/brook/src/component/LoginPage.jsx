@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import "./../styles/loginPage.css";
 
-import axios from 'axios';
+// import axios from 'axios';
 
 const LoginPage = () => {
   const [form, setForm] = useState({ username: "", password: "" });
