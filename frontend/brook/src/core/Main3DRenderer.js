@@ -1,7 +1,7 @@
 import * as THREE from "three";
 
 export class Main3DRenderer{
-    construct(){
+    constructor(){
         this.scene = new THREE.Scene();
         this.camera = new THREE.PerspectiveCamera(
             75,
