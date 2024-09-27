@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { useEffect } from "react";
 import * as THREE from "three";
 
@@ -30,11 +31,18 @@ export function Main3DRenderer({ application }) {
       cube.rotation.y += 0.01;
       renderer.render(scene, camera);
     }
+=======
+import {useEffect} from "react";
+
+export function Main3DRenderer({application}) {
+  useEffect(() => {
+    const renderer = application.main3DRenderer.renderer;
+>>>>>>> d77d24d811b4ddefd6912d75726dacac330e5ff4
 
     const container = document.getElementById("render-3d");
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setAnimationLoop(animate);
+    application.main3DRenderer.setRenderer(window.innerWidth, window.innerHeight);
     container.appendChild(renderer.domElement);
+    
 
     return () => {
       renderer.dispose();

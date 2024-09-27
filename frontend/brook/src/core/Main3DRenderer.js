@@ -16,4 +16,15 @@ export class Main3DRenderer{
         this.scene.add(this.cube);
         this.camera.position.z = 5;
     }
+
+    animate() {
+        this.cube.rotation.x += 0.01;
+        this.cube.rotation.y += 0.01;
+        this.renderer.render(this.scene, this.camera);
+    }
+
+    setRenderer(width, height) {
+        this.renderer.setSize(width, height);
+        this.renderer.setAnimationLoop(this.animate.bind(this));
+    }
 }
