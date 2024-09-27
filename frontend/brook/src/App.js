@@ -6,7 +6,7 @@ import { BrookApplication } from "./core/BrookApplication";
 let ROOT_URL = "http://localhost/";
 
 function App() {
-	let application = new BrookApplication(ROOT_URL); // creat (god)object of "BrookApplication" class
+	let application = new BrookApplication(ROOT_URL);
 
 	return (
 		<>
