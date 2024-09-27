@@ -29,7 +29,24 @@ def handleLogin():
 @app.route("/getUser")
 def getUser():
 	session = getDBSession()
-	userList: list[User] = session.select(User, "")
+	userList: list[User] = session.select(User, "WHERE loginName=? OR loginName=?", ['bow', 'brat'])
+
+	user1 = User().fromDict({
+		'loginName': 'bow',
+		'email': 'k.piyawanno@gmail.com',
+	})
+
+	user2 = User().fromDict(request.get_json())
+	session.insert(user1)
+	session.insert(user2)
+
+	for user in userList:
+		user.loginName = 'anonymous'
+		session.update(user)
+	
+	for user in userList:
+		session.drop(user)
+
 	return [i.toDict() for i in userList]
 
 @app.route('/handleData', methods=['POST'])
