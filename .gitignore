@@ -1,6 +1,9 @@
 backend/venv
+backend/flask_session
 backend/config/Database.json
 __pycache__
 
-frontend/node_modules
-frontend/package-lock.json
+frontend/brook/node_modules
+frontend/brook/package-lock.json
+frontend/brook/.env
+script/
