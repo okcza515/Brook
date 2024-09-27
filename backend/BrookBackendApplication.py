@@ -16,18 +16,14 @@ def handleLogin():
     
     print(userName,password)
     
-    # Create a session
     session = getDBSession()
     
-	# Prepare SQL clause for querying the user
     clause = "WHERE loginname=? AND hashedpassword=?"
     params = [userName, password]
 
-    # Query the User table to find a matching user
     user = session.select(User, clause, parameter= params, limit=1)
     print(user)
 
-    # Check if the user was found
     if user:
         return {'isSuccess': True, 'message': 'Login success!'}
     else:
