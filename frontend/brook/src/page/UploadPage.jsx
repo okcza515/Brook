@@ -44,20 +44,25 @@ export function UploadPage() {
       const controls = new OrbitControls(camera, renderer.domElement);
       const container = document.getElementById("stl-render");
       renderer.setSize(container.offsetWidth, container.offsetHeight);
-      
+
       // Appending rendered to container
       container.innerHTML = ""; // Clear previous render
       container.appendChild(renderer.domElement);
       camera.position.set(0, 90, 300);
       controls.update();
-      
+
       mesh.rotation.x = -90;
       scene.add(mesh);
-      
+
+      const size = 1000;
+      const divisions = 10;
+
+      const gridHelper = new THREE.GridHelper(size, divisions);
+      scene.add(gridHelper);
       // setScene(scene);
 
       const animate = () => {
-        mesh.rotation.z += 0.005;
+        // mesh.rotation.z += 0.005;
         renderer.render(scene, camera);
         requestAnimationFrame(animate);
       };
