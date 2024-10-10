@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import Button from "../component/reusable/Button";
 import * as THREE from 'three';
+import '../styles/uploadPage.css'
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
@@ -31,42 +32,65 @@ export function UploadPage() {
       const loader = new STLLoader();
       const geometry = loader.parse(e.target.result);
       geometry.center();  // Center the geometry for proper rotation
-      const material = new THREE.MeshNormalMaterial();
-      const mesh = new THREE.Mesh(geometry, material);
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(
-        75,
-        window.innerWidth / window.innerHeight,
-        0.1,
-        1000
-      );
-      const renderer = new THREE.WebGLRenderer();
-      const controls = new OrbitControls(camera, renderer.domElement);
-      const container = document.getElementById("stl-render");
-      renderer.setSize(container.offsetWidth, container.offsetHeight);
+      geometry.computeBoundingBox();
+      const boundingBox = geometry.boundingBox;
+      const yOffset = boundingBox.min.y;
+      const material = new THREE.MeshMatcapMaterial();
 
-      // Appending rendered to container
-      container.innerHTML = ""; // Clear previous render
-      container.appendChild(renderer.domElement);
-      camera.position.set(0, 90, 300);
-      controls.update();
+      const container = document.getElementsByClassName("stl-render");
+      console.log(container)
+      for (let i = 0; i < container.length; i++) {
+        const mesh = new THREE.Mesh(geometry, material);
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color( 0xbfe3dd );
+        const light = new THREE.AmbientLight( 0x404040 , 1);
+        scene.add(light);
+        const camera = new THREE.PerspectiveCamera(
+          75,
+          4 / 3,
+          0.1,
+          1000
+        );
+        const renderer = new THREE.WebGLRenderer();
+        renderer.setSize(container[i].offsetWidth, container[i].offsetHeight);
 
-      mesh.rotation.x = -90;
-      scene.add(mesh);
+        // Appending rendered to each container
+        container[i].innerHTML = ""; // Clear previous render
+        container[i].appendChild(renderer.domElement);
+        mesh.rotation.x = -90 * Math.PI/180;
+        mesh.position.set(0, -yOffset, 0);
+        camera.position.set(0, 90, 300);
+        scene.add(mesh);
 
-      const size = 1000;
-      const divisions = 10;
+        // Adjust camera view for cross-sections
+        switch (i) {
+          case 0:
+            // X-axis view (YZ-plane)
+            camera.position.set(300, 0, 0);
+            break;
+          case 1:
+            // Y-axis view (XZ-plane)
+            camera.position.set(0, 300, 0);
+            break;
+          case 2:
+            // Z-axis view (XY-plane)
+            camera.position.set(0, 0, 300);
+            break;
+          case 3:
+            const controls = new OrbitControls(camera, renderer.domElement);
+            controls.update();
+            break;
+        }
+        camera.lookAt(mesh.position);
+        const gridHelper = new THREE.GridHelper(1000, 10);
+        scene.add(gridHelper);
 
-      const gridHelper = new THREE.GridHelper(size, divisions);
-      scene.add(gridHelper);
-      // setScene(scene);
-
-      const animate = () => {
-        // mesh.rotation.z += 0.005;
-        renderer.render(scene, camera);
-        requestAnimationFrame(animate);
-      };
-      animate();
+        const animate = () => {
+          renderer.render(scene, camera);
+          requestAnimationFrame(animate);
+        };
+        animate();
+      }
     };
     reader.readAsArrayBuffer(file);
   };
@@ -92,7 +116,12 @@ export function UploadPage() {
           Upload 3D File
         </Button>
       </div>
-      <div id="stl-render" style={{ width: "400px", height: "400px", margin: "20px 0 0 20px" }}></div>
+      <div className="containers">
+        <div className="stl-render" id="stl-render" style={{ width: "400px", height: "300px", margin: "20px" }} />
+        <div className="stl-render" id="stl-render" style={{ width: "400px", height: "300px", margin: "20px" }} />
+        <div className="stl-render" id="stl-render" style={{ width: "400px", height: "300px", margin: "20px" }} />
+        <div className="stl-render" id="stl-render" style={{ width: "400px", height: "300px", margin: "20px" }} />
+      </div>
     </div>
   );
 }
