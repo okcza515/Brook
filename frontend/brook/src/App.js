@@ -1,8 +1,7 @@
 import {useState, useEffect} from "react";
 import {POST} from "./util/RequestUtil";
-// import {Main3DRenderer} from "./component/renderer/Main3DRenderer";
 import { BrookApplication } from "./core/BrookApplication";
-import {Main3DRenderer} from "./core/Main3DRenderer";
+import { Main3DRenderer } from "./core/Main3DRenderer";
 
 
 let ROOT_URL = "http://localhost/";
