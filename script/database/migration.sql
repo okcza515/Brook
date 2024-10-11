@@ -1,0 +1,3 @@
+CREATE USER brookuser WITH PASSWORD 'brookpassword';
+CREATE DATABASE brook;
+GRANT ALL PRIVILEGES ON DATABASE brook TO brookuser;

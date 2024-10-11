@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import '../../styles/loginPage.css';
+import '../styles/loginPage.css'
 
 export function LoginPage() {
 
