@@ -28,7 +28,7 @@ class LoginHandler:
         
         return None  # User not found
 
-    def handle_login_request(self):
+    def handleLoginRequest(self):
         data = request.get_json()  # Parse the incoming JSON data
         userName = data.get('userName', None)
         password = data.get('password', None)
@@ -49,7 +49,7 @@ class RegisterHandler:
         self.session = getDBSession()
         self.ph = PasswordHasher() 
 
-    def user_exists(self, userName):
+    def userExists(self, userName):
         # This method checks if the username already exists
         clause = "WHERE loginname=?"
         params = [userName]
@@ -60,8 +60,8 @@ class RegisterHandler:
         return existing_user != []
 
     def register(self, userName, password, email):
-        # First check if the user already exists by calling the user_exists method
-        if self.user_exists(userName):
+        # First check if the user already exists by calling the userExists method
+        if self.userExists(userName):
             return {'isSuccess': False, 'message': 'Username already taken.'}
         
         hashed_password = self.ph.hash(password)
@@ -74,7 +74,7 @@ class RegisterHandler:
                 
         return{'isSuccess': True, 'message': 'Registration successful!'}
 
-    def handle_register_request(self):
+    def handleRegisterRequest(self):
         data = request.get_json()  # Parse the incoming JSON data
         userName = data.get('userName', None)
         password = data.get('password', None)
@@ -85,14 +85,25 @@ class RegisterHandler:
         return self.register(userName, password, email)
 
 
-class userHandler:
+class UserHandler:
     def __init__(self):
         self.session = getDBSession()
     def getUser(self):
         userList: list[User] = self.session.select(User, "")
         return [i.toDict() for i in userList]
-    def delete_user_by_id(self, user_id):
-        query = "DELETE FROM users WHERE id = ?"
-        params = (user_id,)
-        self.session.execute(query, params)
-        self.session.commit()  # Commit the changes to the database
+    def deleteUserByID(self):
+        data = request.get_json()  # Parse the incoming JSON data
+        userIdInput = int(data.get('userId', None))
+        try:
+            if userIdInput is not None:
+                userId = int(userIdInput)  # to make sure if the sent form is actually sending int userId not string userId
+                print(f"get form: {userId}")
+            else:
+                return {"error": "userId not provided"}   # Error if userId is missing
+        except ValueError:
+            return {"error": "Invalid userId. Must be an integer."}  # Error if conversion fails
+                
+        userToDelete = self.session.selectByID(User, ID= userId)
+        print(f"userToDelete: {userToDelete}")
+        self.session.drop(userToDelete)
+        return{'isSuccess': True, 'message': 'Delete User successful!'}

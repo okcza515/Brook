@@ -1,17 +1,26 @@
-from Authentication import LoginHandler, RegisterHandler, userHandler
+from Authentication import LoginHandler, RegisterHandler, UserHandler
 from App_init import app
 
 @app.route("/")
-def showAllUser():
-    check = userHandler()
-    return check.getUser()
+def helloWorld():
+    return "<p>Hello, World!</p>"
 
 @app.route("/login", methods=["POST"])
 def handleLogin():
-    login_handler = LoginHandler()
-    return login_handler.handle_login_request()
+    loginHandler = LoginHandler()
+    return loginHandler.handleLoginRequest()
 
 @app.route("/register", methods=["POST"])
 def handleRegister():
-    register_handler = RegisterHandler()
-    return register_handler.handle_register_request()
+    registerHandler = RegisterHandler()
+    return registerHandler.handleRegisterRequest()
+
+@app.route("/showAllUser")
+def handerShowAll():
+    showAllUserHandler = UserHandler()
+    return showAllUserHandler.getUser()
+
+@app.route("/register", methods=["POST"])
+def handleDeleteUser():
+    deleteUserHandler = UserHandler()
+    return deleteUserHandler.deleteUserByID()
