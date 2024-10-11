@@ -1,2 +1,4 @@
 flask
 xerial-orm
+faker
+flask_session
