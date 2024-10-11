@@ -14,10 +14,34 @@ const LoginPage = () => {
     }));
   };
 
-  function submitForm(){
+  function submitForm() {
     let rootURL = "http://localhost:5000/";
     // axios.post(`${rootURL}login`, {"userName": "xyz"});
-    console.log(`${rootURL}login`, {"userName": "xyz"});
+    //console.log(`${rootURL}login`, {"userName": "xyz"});
+    const formData = new FormData();
+    fetch(`${rootURL}login`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        userName: "testRegister",
+        password: "1234",
+        //email: "testRegis@gmail.com"
+      }),
+    })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Network response was not ok");
+        }
+        return response.json();
+      })
+      .then((data) => {
+        console.log("Success:", data);
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+      });
   }
 
   return (
@@ -59,4 +83,3 @@ const LoginPage = () => {
 };
 
 export default LoginPage;
-

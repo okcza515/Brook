@@ -1,5 +1,5 @@
 from Authentication import LoginHandler, RegisterHandler, userHandler
-from app_init import app
+from App_init import app
 
 @app.route("/")
 def showAllUser():
