@@ -1,26 +1,19 @@
-import { useState, useEffect } from "react";
-import { POST } from "./util/RequestUtil";
-import { Main3DRenderer } from "./component/renderer/Main3DRenderer";
+import {useState, useEffect} from "react";
+import {POST} from "./util/RequestUtil";
+import {Main3DRenderer} from "./component/renderer/Main3DRenderer";
+import { BrookApplication } from "./core/BrookApplication";
+import { LoginPage } from "./page/LoginPage";
 
 let ROOT_URL = "http://localhost/";
 
 function App() {
 	let application = new BrookApplication(ROOT_URL);
 
-  return (
-    <>
-      <form onSubmit={handleSubmit}>
-        <input name="name"></input>
-        <input type="submit"></input>
-      </form>
-      <ul>
-        {nameList.map((item) => {
-          return <li>{item.name}</li>;
-        })}
-      </ul>
-      <p>Result: {result}</p>
-      <Main3DRenderer />
-    </>
-  );
+	return (
+		<>
+			{/* <Main3DRenderer application={application}/> */}
+			<LoginPage />
+		</>
+	);
 }
 export default App;

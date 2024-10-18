@@ -7,6 +7,7 @@ export function Main3DRenderer() {
     const container = document.getElementById("render-3d");
     application.main3DRenderer.setRenderer(window.innerWidth, window.innerHeight);
     container.appendChild(renderer.domElement);
+    
 
     return () => {
       renderer.dispose();
