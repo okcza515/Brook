@@ -4,7 +4,7 @@ from xerial.StringColumn import StringColumn
 from xerial.Children import Children
 from xerial.DateTimeColumn import DateTimeColumn
 from xerial.IntegerColumn import IntegerColumn
-from backend.model import Gender
+from model import Gender
 
 @REGISTER
 class Patient (Record):
