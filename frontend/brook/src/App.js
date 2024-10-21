@@ -15,7 +15,7 @@ function App() {
     <>
       {/* <Main3DRenderer application={application} /> */}
       {/* <UploadPage /> */}
-      <Taskmanager />
+      {/* <Taskmanager /> */}
     </>
   );
 }
