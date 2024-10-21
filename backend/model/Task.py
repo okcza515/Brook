@@ -4,7 +4,6 @@ from xerial.StringColumn import StringColumn
 from xerial.Children import Children
 from xerial.DateTimeColumn import DateTimeColumn
 from xerial.IntegerColumn import IntegerColumn
-from backend.model import Gender
 
 @REGISTER
 class Task (Record):
@@ -16,3 +15,5 @@ class Task (Record):
     projectId = IntegerColumn(foreignKey="Project.id",isIndex=True)
     assignTo = IntegerColumn(foreignKey="User.id",isIndex=True)
     diagnosingCaseId = IntegerColumn(foreignKey="DiagnosingCase.id",isIndex=True)
+    referanceTaskId = IntegerColumn(foreignKey="Task.id")
+    referanceTask = Children(reference="Task.referanceTaskId")
