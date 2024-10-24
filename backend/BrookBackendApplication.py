@@ -18,7 +18,7 @@ def hello_world():
 	print(session.get('userName', None))
 	return "<p>Hello, World!</p>"
 
-@app.route("/login", methods=['GET'])
+@app.route("/login", methods=["POST"])
 def handleLogin():
 	userName = request.args['userName']
 	print('Session', session.get('userName', None))
