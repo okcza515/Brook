@@ -1,11 +1,6 @@
-<<<<<<< HEAD
-import {useState, useEffect} from "react";
-import {POST} from "./util/RequestUtil";
-=======
 import { useState, useEffect } from "react";
 import { POST } from "./util/RequestUtil";
 import { Main3DRenderer } from "./component/renderer/Main3DRenderer";
->>>>>>> ebb0e709eecbf0353f92ec1d31472000dc5615a3
 import { BrookApplication } from "./core/BrookApplication";
 import { Main3DRenderer } from "./core/Main3DRenderer";
 import { LoginPage } from "./page/LoginPage";
