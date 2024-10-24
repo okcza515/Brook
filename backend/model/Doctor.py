@@ -10,3 +10,5 @@ class Doctor (Record):
 	firstname = StringColumn(length=255)
 	lastname = StringColumn(length=255)
 	ownedCase = Children(reference='DiagnosingCase.doctor')
+	assignedProject = Children(reference='ProjectMember.doctor')
+	assignedTask = Children(reference='Task.assignedDoctor')

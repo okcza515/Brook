@@ -3,8 +3,10 @@ from xerial.Record import Record
 from xerial.StringColumn import StringColumn
 from xerial.DateColumn import DateColumn
 from xerial.IntegerColumn import IntegerColumn
+from xerial.Children import Children
 
-from brook.model.CaseStatus import CaseStatus
+from brook.model.Status import CaseStatus
+
 
 @REGISTER
 class DiagnosingCase (Record):
@@ -16,4 +18,5 @@ class DiagnosingCase (Record):
 	startDate = DateColumn()
 	closeDate = DateColumn()
 	status = IntegerColumn(enum=CaseStatus)
+	ownedProject = Children(reference='Project.case')
 	
