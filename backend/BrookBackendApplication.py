@@ -1,4 +1,6 @@
 from flask import Flask, request, session
+# from flask_session import Session
+from flask_cors import CORS
 from flask_session import Session
 from brook.model.User import User
 from brook.model.Doctor import Doctor
@@ -7,11 +9,15 @@ from brook.model.DiagnosingCase import DiagnosingCase
 from brook.util.DatabaseUtil import getDBSession
 from faker import Faker
 from datetime import datetime
+from flask import Flask, jsonify
+import json
 
 app = Flask(__name__)
 app.config["SESSION_PERMANENT"] = False
 app.config["SESSION_TYPE"] = "filesystem"
-Session(app)
+# Session(app)
+
+CORS(app)
 
 @app.route("/")
 def hello_world():
@@ -113,3 +119,12 @@ def getPatient(id):
 	)
 	patientList[0].sayHi()
 	return [i.toDict() for i in patientList]
+
+# add
+@app.route("/testpage")
+def testpage():
+    # Open and load the JSON file
+    with open("./samplejson/testdata.json", encoding="utf-8") as json_file:
+        parsed_json = json.load(json_file)  # Fixed typo here
+    # Return the JSON data as a response
+    return jsonify(parsed_json)

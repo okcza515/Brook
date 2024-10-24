@@ -5,6 +5,8 @@ import { BrookApplication } from "./core/BrookApplication";
 import { Main3DRenderer } from "./core/Main3DRenderer";
 import { LoginPage } from "./page/LoginPage";
 import { UploadPage } from "./page/UploadPage";
+// import TestApp from "./component/Test";
+import Merge from "./component/from106/Merge";
 import { Taskmanager } from "./component/taskmanager/taskmanagerapp";
 
 
@@ -13,13 +15,12 @@ let ROOT_URL = "http://localhost/";
 function App() {
   let application = new BrookApplication(ROOT_URL);
 
-  return (
-    <>
-      {/* <Main3DRenderer application={application} /> */}
-      {/* <UploadPage /> */}
-      {/* <Taskmanager /> */}
-    </>
-  );
+	return (
+		<div style={{ overflowX: "hidden" }}>
+			{/* <Main3DRenderer application={application}/> */}
+			<Merge />
+		</div>
+	);
 }
 
 export default App;
