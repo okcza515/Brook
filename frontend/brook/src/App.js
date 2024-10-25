@@ -4,6 +4,8 @@ import {Main3DRenderer} from "./component/renderer/Main3DRenderer";
 import { BrookApplication } from "./core/BrookApplication";
 import { LoginPage } from "./page/LoginPage";
 import { UploadPage } from "./page/UploadPage";
+import AddPatientsForm from "./component/Form/AddPatientsForm";
+import PatientTable from "./component/PatientTable"
 
 
 let ROOT_URL = "http://localhost/"
@@ -15,7 +17,10 @@ function App() {
 	return (
 		<>
 			{/* <Main3DRenderer application={application}/> */}
-			<UploadPage />
+			{/* <UploadPage /> */}
+			<AddPatientsForm/>
+			{/* <PatientTable/> */}
+
 		</>
 	);
 }

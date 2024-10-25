@@ -20,25 +20,6 @@ def hello_world():
 
 @app.route("/login", methods=["POST"])
 def handleLogin():
-<<<<<<< HEAD
-    userName = request.form['userName']
-    password = request.form['password']
-    
-    print(userName,password)
-    
-    session = getDBSession()
-    
-    clause = "WHERE loginname=? AND hashedpassword=?"
-    params = [userName, password]
-
-    user = session.select(User, clause, parameter= params, limit=1)
-    print(user)
-
-    if user:
-        return {'isSuccess': True, 'message': 'Login success!'}
-    else:
-        return {'isSuccess': False, 'message': 'Invalid username or passwords.'}
-=======
 	userName = request.args['userName']
 	print('Session', session.get('userName', None))
 	print('User name', userName)
@@ -48,7 +29,6 @@ def handleLogin():
 		return {'isSuccess': True}
 	else:
 		return {'isSuccess': False, "message" : "Something was wrong"}
->>>>>>> d77d24d811b4ddefd6912d75726dacac330e5ff4
 	
 @app.route("/getUser")
 def getUser():
@@ -133,3 +113,4 @@ def getPatient(id):
 	)
 	patientList[0].sayHi()
 	return [i.toDict() for i in patientList]
+

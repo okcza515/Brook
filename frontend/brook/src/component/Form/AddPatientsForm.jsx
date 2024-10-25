@@ -3,11 +3,12 @@ import { Input } from "../reusable/Input";
 import React, { useState } from "react";
 import addPatientForm from "../../core/addPatientForm"
 
-
 const AddPatientsForm = () => {
   const patientsForm = new addPatientForm();
   
   const [formValue, setFormValue] = useState(patientsForm.getDefaultField());
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [errors, setErrors] = useState({});
 
   const setValueHandler = (e) => {
     const name = e.target.name;
@@ -17,48 +18,138 @@ const AddPatientsForm = () => {
       return { ...prev, [name]: value };
     });
   };
-
-  const onSubmit = (e) => {
-    e.preventDefault();
-    console.log("Submitted form value:", formValue);
-    patientsForm.submitForm(formValue);
-    
+  const onFileChange = (e) => {
+    setSelectedFile(e.target.files[0]);
   };
- 
- 
+
+  const handleTelephoneChange = (e) => {
+    const value = e.target.value;
+
+    if (/^\d{0,10}$/.test(value)) {
+      setFormValue((prev) => {
+        return { ...prev, telephone: value };
+      });
+    }
+  };
+
+  const validateForm = () => {
+    let formErrors = {};
+    let valid = true;
+
+    if (!formValue.hn) {
+      formErrors.hn = "required";
+      valid = false;
+    }
+    if (!formValue.firstName) {
+      formErrors.firstName = "required";
+      valid = false;
+    }
+    if (!formValue.lastName) {
+      formErrors.lastName = "required";
+      valid = false;
+    }
+    if (!formValue.birthDate) {
+      formErrors.birthDate = "required";
+      valid = false;
+    }
+    if (!formValue.gender) {
+      formErrors.gender = "required";
+      valid = false;
+    }
+    if (!formValue.email) {
+      formErrors.email = "required";
+      valid = false;
+    }
+    if (!formValue.telephone) {
+      formErrors.telephone = "required";
+      valid = false;
+    }
+    // if (!selectedFile) {
+    //   formErrors.uploadpicture = "required";
+    //   valid = false;
+    // }
+
+    setErrors(formErrors); 
+    return valid;
+  };
+
+
+  const onSubmit = async (e) => {
+    e.preventDefault();
+
+    if (validateForm()) {
+      const formData = new FormData();
+      formData.append("hn", formValue.hn);
+      formData.append("firstName", formValue.firstName);
+      formData.append("lastName", formValue.lastNameName);
+      formData.append("birthDate", formValue.birthDate);
+      formData.append("gender", formValue.gender);
+      formData.append("email", formValue.email);
+      formData.append("telephone", formValue.telephone);
+      // formData.append("uploadpicture", selectedFile);
+
+      // try {
+      //   const response = await fetch("http://127.0.0.1:5000/add_patient", {
+      //     method: "POST",
+      //     headers: {
+      //       "Content-Type": "application/json",
+      //     },
+      //     body: JSON.stringify(formData),
+      //   });
+
+      //   const result = await response.json();
+
+      //   if (response.ok) {
+  
+      //     console.log("Submitted form value:", result.data);
+      //   } else {
+      //     console.log("Failed to add patient:", result.error);
+      //   }
+      // } catch (error) {
+      //   console.error("Error during form submission:", error);
+        
+      // }
+    }
+  };
+
+
   return (
     <>
       <form
         onSubmit={onSubmit}
         style={{
           display: "grid",
-          gridTemplateColumns: "auto minmax(0, 1fr)",
+          gridTemplateColumns: "auto 1fr auto",
           maxWidth: "20rem",
           gap: ".5rem",
+          padding:"10px",
         }}
       >
-        <label htmlFor="patients-hn">patients-hn</label>
+        <label htmlFor="patients-hn">Hospital number</label>
         <Input
           value={formValue["hn"]}
           id="patients-hn"
           name="hn"
           onChange={setValueHandler}
         />
-        <label htmlFor="patients-firstName">patients-firstName</label>
+        <span style={{ color: 'red' }}>{errors.hn}</span>
+        <label htmlFor="patients-firstName">FirstName</label>
         <Input
           value={formValue["firstName"]}
           id="patients-firstName"
           name="firstName"
           onChange={setValueHandler}
         />
-        <label htmlFor="patients-lastName">patients-lastName</label>
+        <span style={{ color: 'red' }}>{errors.firstName}</span>
+        <label htmlFor="patients-lastName">LastName</label>
         <Input
           value={formValue["lastName"]}
           id="patients-lastName"
           name="lastName"
           onChange={setValueHandler}
         />
-        <label htmlFor="patients-birthDate">patients-birthDate</label>
+       <span style={{ color: 'red' }}>{errors.lastName}</span>
+        <label htmlFor="patients-birthDate">BirthDate</label>
         <Input
           value={formValue["birthDate"]}
           id="patients-birthDate"
@@ -66,33 +157,58 @@ const AddPatientsForm = () => {
           type="date"
           onChange={setValueHandler}
         />
-        <label htmlFor="patients-gender">patients-gender</label>
-        <Input
+        <span style={{ color: 'red' }}>{errors.birthDate}</span>
+        <label htmlFor="patients-gender">Gender</label>
+        <select
           value={formValue["gender"]}
           id="patients-gender"
           name="gender"
           onChange={setValueHandler}
-        />
-        <label htmlFor="patients-email">patients-email</label>
+        >
+          <option value="">Select Gender</option>
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+        </select>
+        <span style={{ color: 'red' }}>{errors.gender}</span>
+        <label htmlFor="patients-email">Email</label>
         <Input
           value={formValue["email"]}
           id="patients-email"
           name="email"
           type="email"
           inputMode="email"
+          placeholder="example@gmail.com"
           onChange={setValueHandler}
         />
-        <label htmlFor="patients-telephone">patients-telephone</label>
+        <span style={{ color: 'red' }}>{errors.email}</span>
+        <label htmlFor="patients-telephone">Telephone</label>
         <Input
           value={formValue["telephone"]}
           id="patients-telephone"
           name="telephone"
           type="tel"
           inputMode="tel"
-          onChange={setValueHandler}
+          placeholder = "0862377317"
+          onChange={handleTelephoneChange} 
         />
-        <Button type="submit">Add Patients</Button>
+        <span style={{ color: 'red' }}>{errors.telephone}</span>
+        {/* <label htmlFor="patients-picture">Upload Picture</label>
+        <input
+          type="file"
+          id="patients-picture"
+          name="uploadpicture"
+          accept="image/*"
+          onChange={onFileChange}
+        /> */}
+        <span></span>
+        {/* <span style={{ color: 'red' }}>{errors.uploadpicture}</span> */}
+       
+        
+        <Button type="submit" style={{ width: '10rem'}} >Add Patients</Button>
+       
+        
       </form>
+     
     </>
   );
 };
