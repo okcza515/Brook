@@ -6,7 +6,7 @@ from xerial.Children import Children
 
 @REGISTER
 class Doctor (Record):
-	uid = IntegerColumn(foreignKey='User.id', isIndex=True)
-	firstname = StringColumn(length=255)
-	lastname = StringColumn(length=255)
-	ownedCase = Children(reference='DiagnosingCase.doctor')
+	userId = IntegerColumn(foreignKey='User.id', isIndex=True)
+	medicalLicense = StringColumn(length=100,isNotNull=True)
+	hospital = StringColumn(length=100)
+	DiagnosingCase = Children(reference='DiagnosingCase.doctorId')
