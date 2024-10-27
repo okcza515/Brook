@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-export function Main3DRenderer() {
+export function Main3DRenderer(application) {
   useEffect(() => {
     const renderer = application.main3DRenderer.renderer;
 
