@@ -1,6 +1,8 @@
 from flask import Flask, request, session
 from flask_session import Session
 from brook.model.DiagnosingCase import DiagnosingCase
+from brook.model.Task import Task
+from brook.model.TaskMember import TaskMember
 
 from brook.util.DatabaseUtil import getDBSession
 from App_init import app
@@ -9,100 +11,106 @@ from App_init import app
 class CaseHandler:
     def __init__(self):
         self.session = getDBSession()
-                
-    def createCase(self, doctorID, patientID, description,startDate,closeDate):
-        new_case = DiagnosingCase().fromDict({
-          "doctor": doctorID,          # Ensure that the keys match the model's attributes
-          "patient": patientID,
-          "description": description,
-          "startDate": startDate,
-          "closeDate": closeDate,
-          "status": 1   # When create the case, the default status is 1 as in progress
-        })
-        
-        inserted_case = session.insert(new_case) #Add new case to the session
-        
-        if (inserted_case):  # Checks if the inserting is success
-            return{'isSuccess': True, 'message': 'Create case successfully!'}
-        else:
-            return {'isSuccess': False, 'message': 'Create case failed!'}  
-                
-    def handleCreateCaseRequest(self):
-        data = request.get_json()  # Parse the incoming JSON data
-        doctor = int(data.get('doctor', None))
-        patient = int(data.get('patient', None))
-        description = data.get('description', None)
-        startDate = data.get('startDate', None)
-        closeDate = data.get('closeDate', None)
-        
-        print(f"get form: {doctor} {patient} {description} {startDate} {closeDate}")
-                
-        return self.createCase(doctor, patient, description, startDate, closeDate)
-
+                        
     def getAllCase(self):
         caseList: list[DiagnosingCase] = self.session.select(DiagnosingCase, "")
         return [i.toDict() for i in caseList]
+          
+    def getCaseByUserInCharge(self):
+        data = request.get_json()  # Parse the incoming JSON data
+        userIdInput = int(data.get('userID', None))
         
-    def getCaseByDoctor(self, doctorID):
-        #list all case of the doctor
-        clause = "WHERE doctor=?"
-        params = [doctorID]
-        print(f"Executing query to check for case of the doctor: {doctorID}")
-
-        caseList: list[DiagnosingCase] = self.session.select(DiagnosingCase, clause, parameter=params)
+        # get cases that the user has responsible for(which is doctor's case)
+        clause = "WHERE doctor_userID=?"
+        params = [userIdInput]
+        print(f"Executing query to check for case of the user(doctor): {userIdInput}")
+        caseList: list[DiagnosingCase] = self.session.select(DiagnosingCase, clause, parameter=params, isRelated=True)
         return [i.toDict() for i in caseList]
-    
-    def getCaseByPatient(self, patientID):
-        clause = "WHERE patient=?"
-        params = [patientID]
-        print(f"Executing query to check for case of the doctor: {patientID}")
-
-        caseList: list[DiagnosingCase] = self.session.select(DiagnosingCase, clause, parameter=params)
-        return [i.toDict() for i in caseList]
-    
-    def caseExists(self, caseID):
-        clause = "WHERE id=?"
-        params = [caseID]
+        
+    def getCaseByID_backend(self, caseID):
         print(f"Executing query to check for case: {caseID}")
-        existing_case = self.session.select(DiagnosingCase, clause, parameter=params, limit=1)
+        existing_case: list[DiagnosingCase] = self.session.selectByID(DiagnosingCase, ID= caseID)
         print(f"Query result for {caseID}: {existing_case}")
+        return existing_case
         
-        return existing_case != []
+    def getCaseByID_frontend(self):
+        data = request.get_json()  # Parse the incoming JSON data
+        caseIDInput = int(data.get('caseID', None))
+        existing_case = self.getCaseByID_backend(caseIDInput)
+        return [i.toDict() for i in existing_case]
     
-    def handleEditCaseRequest(self):
+    def createCase(self):
+        data = request.get_json()  # Parse the incoming JSON data
+        projectIdInput = int(data.get('projectID', None))
+        diagnosisDescriptionInput = data.get('diagnosisDescription', None)
+        priorityInput = int(data.get('priority', None))
+        doctor_userID_Input = int(data.get('doctor_userID', None))
+        
+        print(f"get form: {projectIdInput} {diagnosisDescriptionInput} {priorityInput} {doctor_userID_Input}")
+                
+        new_case = DiagnosingCase().fromDict({
+            "projectID": projectIdInput,
+            "diagnosisDescription": diagnosisDescriptionInput,
+            "priority": priorityInput,
+            "doctor_userID": doctor_userID_Input
+            })
+                
+        if (session.insert(new_case)):  # Checks if the inserting is success
+            return{'isSuccess': True, 'message': 'Create case successfully!'}
+        else:
+            return {'isSuccess': False, 'message': 'Create case failed!'}  
+
+    def editCase(self):
+        #edit details of the case, but not the member
+        
         data = request.get_json()  # Parse the incoming JSON data
         caseIdInput = int(data.get('caseID', None))
-        doctorIdInput = int(data.get('doctor', None))
-        patientIdInput = int(data.get('patient', None))
-        descriptionInput = data.get('description', None)
-        startDateInput = data.get('startDate', None)
-        closeDateInput = data.get('closeDate', None)
+        diagnosisDescriptionInput = data.get('diagnosisDescription', None)
+        projectIdInput = int(data.get('projectID', None))
+        priorityInput = int(data.get('priority', None))
         statusInput = int(data.get('status', None))
+        doctor_userID_Input = int(data.get('doctor_userID', None))
         
-        print(f"get form: {caseIdInput} {doctorIdInput} {patientIdInput} {descriptionInput} {startDateInput} {closeDateInput} {statusInput}")        
-
-        if (not self.caseExists(caseIdInput)):
+        print(f"get form: {caseIdInput} {diagnosisDescriptionInput} {projectIdInput} {priorityInput} {statusInput} {doctor_userID_Input}")
+        
+        caseToEdit = self.getCaseByID(caseIdInput)
+                
+        if (caseToEdit == []):
             return {'isSuccess': False, 'message': 'The case doesnt exist for editing!'}
         else:
-            caseToEdit = self.session.selectByID(DiagnosingCase, ID= caseIdInput)
-            caseToEdit.doctor = doctorIdInput
-            caseToEdit.patient = patientIdInput
-            caseToEdit.description = descriptionInput
-            caseToEdit.startDate = startDateInput
-            caseToEdit.closeDate = closeDateInput
-            caseToEdit.status = statusInput
-            if(self.session.update(caseToEdit)):
+            caseToEdit[0].diagnosisDescription = diagnosisDescriptionInput
+            caseToEdit[0].projectID = projectIdInput
+            caseToEdit[0].priority = priorityInput
+            caseToEdit[0].status = statusInput
+            if(self.session.update(caseToEdit[0])):
                 return {'isSuccess': True, 'message': 'Edit case successful!'}
             else:
                 return {'isSuccess': False, 'message': 'Edit case failed!'}
     
-    def handleDeleteCaseRequest(self):
+    def deleteCase(self):
         data = request.get_json()  # Parse the incoming JSON data
-        caseIdInput = int(data.get('caseID', None))                
-        caseToDelete = self.session.selectByID(DiagnosingCase, ID= caseIdInput)
-        print(f"caseToDelete: {caseToDelete}")
+        caseIdInput = int(data.get('caseID', None))
         
-        if(self.session.drop(caseToDelete)):
+        caseToDelete = self.getCaseByID(caseIdInput)
+        if (caseToDelete == []):
+            return {'isSuccess': False, 'message': 'The case doesnt exist for deleting!'}
+        
+        #check if any member is doing any task of this caseID
+        Task_and_Member_Mapper: list[TaskMember] = self.session.select(TaskMember, f"WHERE caseID={caseIdInput}")
+        if(Task_and_Member_Mapper != []):
+            # then delete the task
+            for Task_and_Member_Pair in Task_and_Member_Mapper:
+                # delete the task
+                task: list[Task] = self.session.selectByID(Task, ID= Task_and_Member_Pair.taskID)
+                if (task != []):
+                    self.session.drop(task[0])
+                
+                # then delete the task-member mapper so that the member is no longer doing this task
+                self.session.drop(Task_and_Member_Pair)
+                        
+        
+        if(self.session.drop(caseToDelete[0])):
             return{'isSuccess': True, 'message': 'Delete Case successful!'}
         else:
             return {'isSuccess': False, 'message': 'Delete Case failed!'}
+            

@@ -1,14 +1,15 @@
 from enum import IntEnum
 
+class ProjectStatus (IntEnum):
+    IN_PROGRESS = 1
+    CLOSED = 2
+
 class CaseStatus (IntEnum):
     IN_PROGRESS = 1
     CLOSED = 2
     REJECTED  = 3
 
-# according to clickup's project, there shouldn't be ProjectStatus
-
 class TaskStatus (IntEnum):
-    IN_PROGRESS = 1
-    CLOSED = 2
-    REJECTED  = 3
-    
+    PENDING = 1
+    IN_PROGRESS = 2
+    FINISHED = 3    

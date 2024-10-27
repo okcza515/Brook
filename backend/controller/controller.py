@@ -15,7 +15,7 @@ def handleLogin():
 def handleRegister():
     return RegisterHandler().handleRegisterRequest()
 
-@app.route("/showAllUser")
+@app.route("/getAllUser")
 def handleShowAll():
     return UserHandler().getUser()
 
@@ -23,56 +23,70 @@ def handleShowAll():
 def handleDeleteUser():
     return UserHandler().deleteUserByID()
 
-@app.route("/showAllCase")
-def handleShowAllCase():
+@app.route("/getAllCase")
+def handleGetAllCase():
     return CaseHandler().getAllCase()
 
-@app.route("/getCaseByDoctor", methods=["POST"])
-def handleGetCaseByDoctor():
-    return CaseHandler().getCaseByDoctor()
+@app.route("/getCaseByUserInCharge")
+def handleGetCaseByUserInCharge():
+    return CaseHandler().getCaseByUserInCharge()
 
-@app.route("/getCaseByPatient", methods=["POST"])
-def handleShowAllCase():
-    return CaseHandler().getCaseByPatient()
+@app.route("/getCaseByID", methods=["POST"])
+def handleGetCaseByID():
+    return CaseHandler().getCaseByID_frontend()
 
-@app.route("/createNewCase", methods=["POST"])
-def handleCreateNewCase():
-    return CaseHandler().handleCreateCaseRequest()
+@app.route("/createCase", methods=["POST"])
+def handleCreateCase():
+    return CaseHandler().createCase()
 
 @app.route("/editCase", methods=["POST"])
 def handleEditCase():
-    return CaseHandler().handleEditCaseRequest()
+    return CaseHandler().editCase()
 
-@app.route("/deleteCaseByID", methods=["POST"])
-def handleDeleteCase():
-    return CaseHandler().handleDeleteCaseRequest()
+@app.route("/deleteCase", methods=["POST"])
+def handleDeleteCase(): 
+    return CaseHandler().deleteCase()
 
-@app.route("/showAllProject")
-def handerShowAllProject():
+@app.route("/getAllProject")
+def handleGetAllProject():
     return ProjectHandler().getAllProject()
 
-@app.route("/getProjectByDoctor", methods=["POST"])
-def handleGetProjectByDoctor():
-    return ProjectHandler().getProjectByDoctor()
+@app.route("/getProjectByID", methods=["POST"])
+def handleGetProjectByID():
+    return ProjectHandler().getProjectByID_frontend()
 
-@app.route("/createNewProject", methods=["POST"])
-def handleCreateNewProject():
-    return ProjectHandler().handleCreateProjectRequest()
+@app.route("/getProjectByCreatorID")
+def handleGetProjectByCreatorID():
+    return ProjectHandler().getProjectByCreatorID()
 
-@app.route("/editProject", methods=["POST"])
-def handleEditProject():
-    return ProjectHandler().handleEditProjectRequest()
+@app.route("/getProjectByPatientID")
+def handleGetProjectByPatientID():
+    return ProjectHandler().getProjectByPatientID()
 
-@app.route("/deleteProjectByID", methods=["POST"])
-def handleDeleteProject():
-    return ProjectHandler().handleDeleteProjectRequest()
+@app.route("/getProjectByProjectName")
+def handleGetProjectByProjectName():
+    return ProjectHandler().getProjectByProjectName()
 
-#add project member
+@app.route("/getProjectMember", methods=["POST"])
+def handleGetProjectMember():
+    return ProjectHandler().getProjectMember_frontend()
+
 @app.route("/addProjectMember", methods=["POST"])
 def handleAddProjectMember():
     return ProjectHandler().addProjectMember()
 
-#remove project member
-@app.route("/removeProjectMember", methods=["POST"])
-def handleRemoveProjectMember():
-    return ProjectHandler().removeProjectMember()
+@app.route("/deleteProjectMember", methods=["POST"])
+def handleDeleteProjectMember():
+    return ProjectHandler().deleteProjectMember()
+
+@app.route("/createProject", methods=["POST"])
+def handleCreateProject():
+    return ProjectHandler().createProject()
+
+@app.route("/editProject", methods=["POST"])
+def handleEditProject():
+    return ProjectHandler().editProject()
+
+@app.route("/deleteProject", methods=["POST"])
+def handleDeleteProject():
+    return ProjectHandler().deleteProject()
