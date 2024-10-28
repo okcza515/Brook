@@ -7,6 +7,7 @@ from brook.model.TaskMember import TaskMember
 from brook.util.DatabaseUtil import getDBSession
 from App_init import app
 from xerial.DateTimeColumn import DateTimeColumn
+from datetime import datetime #Datetime mockup
 
         
 
@@ -21,7 +22,7 @@ class ProjectHandler:
     
     def getProjectByID_backend(self, projectID):
         print(f"Executing query to check for project: {projectID}")
-        existing_project: list[Project] = self.session.selectByID(Project, ID= projectID)
+        existing_project: list[Project] = self.session.select(Project, "WHERE id = ? ",parameter= [projectID])
         print(f"Query result for {projectID}: {existing_project}")
         
         return existing_project
@@ -134,7 +135,8 @@ class ProjectHandler:
         priorityInput = int(data.get('priority', None))
         createdByUserIdInput = int(data.get('createdByUserID', None))
         
-        startDateTimeInput = DateTimeColumn().getNow() # this data is not fetched from the input form
+        startDateTimeInput = DateTimeColumn().getNowString() # this data is not fetched from the input form
+
         
         print(f"get form: {projectNameInput} {descriptionInput} {patientIdInput} {priorityInput} {createdByUserIdInput} {startDateTimeInput}")
                 
@@ -143,11 +145,10 @@ class ProjectHandler:
             "description": descriptionInput,
             "patientID": patientIdInput,
             "priority": priorityInput,
-            "createdByUserID": createdByUserIdInput,
-            "startDateTime": startDateTimeInput
+            "createdByUserID": createdByUserIdInput
           })
                 
-        if (session.insert(new_project)):  # Checks if the inserting is success
+        if (self.session.insert(new_project)):  # Checks if the inserting is success
             return{'isSuccess': True, 'message': 'Create project successfully!'}
         else:
             return {'isSuccess': False, 'message': 'Create project failed!'}  
@@ -184,7 +185,7 @@ class ProjectHandler:
     def deleteProject(self):
         data = request.get_json()  # Parse the incoming JSON data
         projectIdInput = int(data.get('projectID', None))                
-        projectToDelete = self.getProjectByID_backend(projectIdInput)
+        projectToDelete = self.session.select(Project,"WHERE id= ?",parameter=[projectIdInput])
         
         if (projectToDelete == []):
             return {'isSuccess': False, 'message': 'The project doesnt exist for deleting!'}

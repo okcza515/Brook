@@ -11,6 +11,7 @@ from App_init import app
 class CaseHandler:
     def __init__(self):
         self.session = getDBSession()
+        print(self.session)
                         
     def getAllCase(self):
         caseList: list[DiagnosingCase] = self.session.select(DiagnosingCase, "")
@@ -29,7 +30,7 @@ class CaseHandler:
         
     def getCaseByID_backend(self, caseID):
         print(f"Executing query to check for case: {caseID}")
-        existing_case: list[DiagnosingCase] = self.session.selectByID(DiagnosingCase, ID= caseID)
+        existing_case: list[DiagnosingCase] = self.session.select(DiagnosingCase, "WHERE id =?", parameter=[caseID])
         print(f"Query result for {caseID}: {existing_case}")
         return existing_case
         
@@ -54,8 +55,8 @@ class CaseHandler:
             "priority": priorityInput,
             "doctor_userID": doctor_userID_Input
             })
-                
-        if (session.insert(new_case)):  # Checks if the inserting is success
+        print(self.session.insert(new_case))
+        if ():  # Checks if the inserting is success
             return{'isSuccess': True, 'message': 'Create case successfully!'}
         else:
             return {'isSuccess': False, 'message': 'Create case failed!'}  
@@ -73,7 +74,8 @@ class CaseHandler:
         
         print(f"get form: {caseIdInput} {diagnosisDescriptionInput} {projectIdInput} {priorityInput} {statusInput} {doctor_userID_Input}")
         
-        caseToEdit = self.getCaseByID(caseIdInput)
+        caseToEdit = self.getCaseByID_backend(caseIdInput)
+        print(caseToEdit)
                 
         if (caseToEdit == []):
             return {'isSuccess': False, 'message': 'The case doesnt exist for editing!'}
@@ -82,7 +84,8 @@ class CaseHandler:
             caseToEdit[0].projectID = projectIdInput
             caseToEdit[0].priority = priorityInput
             caseToEdit[0].status = statusInput
-            if(self.session.update(caseToEdit[0])):
+            
+            if(self.session.update(caseToEdit[0]) == None): #รอถาม อจ เรื่อง update
                 return {'isSuccess': True, 'message': 'Edit case successful!'}
             else:
                 return {'isSuccess': False, 'message': 'Edit case failed!'}
@@ -91,12 +94,12 @@ class CaseHandler:
         data = request.get_json()  # Parse the incoming JSON data
         caseIdInput = int(data.get('caseID', None))
         
-        caseToDelete = self.getCaseByID(caseIdInput)
+        caseToDelete = self.getCaseByID_backend(caseIdInput)
         if (caseToDelete == []):
             return {'isSuccess': False, 'message': 'The case doesnt exist for deleting!'}
         
         #check if any member is doing any task of this caseID
-        Task_and_Member_Mapper: list[TaskMember] = self.session.select(TaskMember, f"WHERE caseID={caseIdInput}")
+        Task_and_Member_Mapper: list[TaskMember] = self.session.select(TaskMember, "WHERE caseID= ?",parameter=[caseIdInput])
         if(Task_and_Member_Mapper != []):
             # then delete the task
             for Task_and_Member_Pair in Task_and_Member_Mapper:
@@ -109,7 +112,7 @@ class CaseHandler:
                 self.session.drop(Task_and_Member_Pair)
                         
         
-        if(self.session.drop(caseToDelete[0])):
+        if(self.session.drop(caseToDelete[0])): #No Response รอถาม อจ
             return{'isSuccess': True, 'message': 'Delete Case successful!'}
         else:
             return {'isSuccess': False, 'message': 'Delete Case failed!'}
