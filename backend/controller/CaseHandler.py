@@ -11,7 +11,7 @@ from App_init import app
 class CaseHandler:
     def __init__(self):
         self.session = getDBSession()
-        print(self.session)
+        # print(self.session)
                         
     def getAllCase(self):
         caseList: list[DiagnosingCase] = self.session.select(DiagnosingCase, "")
@@ -55,8 +55,7 @@ class CaseHandler:
             "priority": priorityInput,
             "doctor_userID": doctor_userID_Input
             })
-        print(self.session.insert(new_case))
-        if ():  # Checks if the inserting is success
+        if (self.session.insert(new_case)):  # Checks if the inserting is success
             return{'isSuccess': True, 'message': 'Create case successfully!'}
         else:
             return {'isSuccess': False, 'message': 'Create case failed!'}  
@@ -75,7 +74,7 @@ class CaseHandler:
         print(f"get form: {caseIdInput} {diagnosisDescriptionInput} {projectIdInput} {priorityInput} {statusInput} {doctor_userID_Input}")
         
         caseToEdit = self.getCaseByID_backend(caseIdInput)
-        print(caseToEdit)
+        # print(caseToEdit)
                 
         if (caseToEdit == []):
             return {'isSuccess': False, 'message': 'The case doesnt exist for editing!'}
