@@ -9,10 +9,10 @@ export function Main3DRenderer({application}) {
     container.appendChild(renderer.domElement);
     
 
-    return () => {
-      renderer.dispose();
-      container.removeChild(renderer.domElement);
-    };
-  }, []); 
-  return <div id="render-3d"></div>;
+        return () => {
+        renderer.dispose();
+        container.removeChild(renderer.domElement);
+        };
+    }, []); 
+    return <div id="render-3d"></div>;
 }
