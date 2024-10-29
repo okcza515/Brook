@@ -4,7 +4,7 @@ class addPatientForm {
         hn: "",
         firstName: "",
         lastName: "",
-        birthDate: "",
+        dateOfBirth: "",
         gender: "",
         email: "",
         telephone: "",

@@ -5,8 +5,9 @@ import { BrookApplication } from "./core/BrookApplication";
 import { LoginPage } from "./page/LoginPage";
 import { UploadPage } from "./page/UploadPage";
 // import TestApp from "./component/Test";
-import Merge from "./component/from106/Merge";
+// import Merge from "./component/from106/Merge";
 import { Taskmanager } from "./component/taskmanager/taskmanagerapp";
+import AddPatientsForm from "./component/Form/AddPatientsForm";
 
 let ROOT_URL = "http://localhost/"
 
@@ -17,7 +18,8 @@ function App() {
 	return (
 		<div style={{ overflowX: "hidden" }}>
 			{/* <Main3DRenderer application={application}/> */}
-			<Merge />
+			{/* <Merge /> */}
+			<AddPatientsForm/>
 		</div>
 	);
 }
