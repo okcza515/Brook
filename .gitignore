@@ -1,5 +1,6 @@
 backend/venv
 backend/flask_session
+backend/controller/flask_session
 backend/config/Database.json
 __pycache__
 

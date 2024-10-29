@@ -4,16 +4,21 @@ from xerial.StringColumn import StringColumn
 from xerial.Children import Children
 from xerial.DateTimeColumn import DateTimeColumn
 from xerial.IntegerColumn import IntegerColumn
+from brook.model.Priority import TaskPriority
+from brook.model.Status import TaskStatus
+
 
 @REGISTER
 class Task (Record):
     name = StringColumn(length=128,isNotNull=True)
     description = StringColumn(length=-1)
     completedAt = DateTimeColumn()
-    createdAt = DateTimeColumn()
-    updatedAt = DateTimeColumn()
-    projectId = IntegerColumn(foreignKey="Project.id",isIndex=True)
-    assignTo = IntegerColumn(foreignKey="User.id",isIndex=True)
-    diagnosingCaseId = IntegerColumn(foreignKey="DiagnosingCase.id",isIndex=True)
-    referanceTaskId = IntegerColumn(foreignKey="Task.id")
-    referanceTask = Children(reference="Task.referanceTaskId")
+    startDateTime = DateTimeColumn()
+    comepletedDateTime = DateTimeColumn()
+    caseID = IntegerColumn(foreignKey="DiagnosingCase.id",isIndex=True)
+    priority = IntegerColumn(enum=TaskPriority,isNotNull=True,default=1)
+    status = IntegerColumn(enum=TaskStatus,isNotNull=True,default=1)
+    referenceTaskID = IntegerColumn(foreignKey="Task.id")
+
+    referenceTask = Children(reference="Task.referenceTaskID")
+    assignTo = Children(reference="TaskMember.userID")
