@@ -1,6 +1,6 @@
 from flask import Flask, request, session
 # from flask_session import Session
-from flask_cors import CORS
+# from flask_cors import CORS
 from flask_session import Session
 from brook.model.User import User
 from brook.model.Doctor import Doctor
@@ -17,7 +17,7 @@ app.config["SESSION_PERMANENT"] = False
 app.config["SESSION_TYPE"] = "filesystem"
 # Session(app)
 
-CORS(app)
+# CORS(app)
 
 @app.route("/")
 def hello_world():
@@ -128,3 +128,9 @@ def testpage():
         parsed_json = json.load(json_file)  # Fixed typo here
     # Return the JSON data as a response
     return jsonify(parsed_json)
+
+@app.route("/getTasks", methods=["GET"])
+def getTasks():
+    session = getDBSession()
+    taskList = session.select(Task, isRelated=True)  # ดึงข้อมูล Task ทั้งหมด พร้อมข้อมูลที่เกี่ยวข้อง
+    return jsonify([task.toDict() for task in taskList])# แปลงข้อมูล Task แต่ละรายการเป็น Dictionary แล้วส่งกลับในรูปแบบ JSON
