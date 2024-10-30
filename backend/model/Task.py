@@ -14,11 +14,10 @@ class Task (Record):
     description = StringColumn(length=-1)
     completedAt = DateTimeColumn()
     startDateTime = DateTimeColumn()
-    comepletedDateTime = DateTimeColumn()
+    completedDateTime = DateTimeColumn()
     caseID = IntegerColumn(foreignKey="DiagnosingCase.id",isIndex=True)
     priority = IntegerColumn(enum=TaskPriority,isNotNull=True,default=1)
     status = IntegerColumn(enum=TaskStatus,isNotNull=True,default=1)
     referenceTaskID = IntegerColumn(foreignKey="Task.id")
-
     referenceTask = Children(reference="Task.referenceTaskID")
     assignTo = Children(reference="TaskMember.userID")
