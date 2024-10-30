@@ -1,6 +1,5 @@
 from flask import Flask, request, session
-
-# from flask_session import Session
+from flask_session import Session
 from flask_cors import CORS
 from flask_session import Session
 from brook.model.User import User
@@ -131,3 +130,8 @@ def testpage():
     # Return the JSON data as a response
     return jsonify(parsed_json)
 
+@app.route("/getTasks", methods=["GET"])
+def getTasks():
+    session = getDBSession()
+    taskList = session.select(Task, isRelated=True)  # ดึงข้อมูล Task ทั้งหมด พร้อมข้อมูลที่เกี่ยวข้อง
+    return jsonify([task.toDict() for task in taskList])# แปลงข้อมูล Task แต่ละรายการเป็น Dictionary แล้วส่งกลับในรูปแบบ JSON
