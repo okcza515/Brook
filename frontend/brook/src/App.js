@@ -16,8 +16,8 @@ function App() {
   return (
     <div style={{ overflowX: "hidden" }}>
       {/* <Main3DRenderer application={application}/> */}
-      <Merge />
-      {/*<Taskmanager />*/}
+      {/* <Merge /> */}
+      {/* <Taskmanager /> */}
     </div>
   );
 }
