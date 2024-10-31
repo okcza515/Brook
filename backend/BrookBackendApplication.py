@@ -125,6 +125,114 @@ def getPatient(id):
 def testpage():
     # Open and load the JSON file
     with open("./samplejson/testdata.json", encoding="utf-8") as json_file:
-        parsed_json = json.load(json_file)  # Fixed typo here
+        parsed_json = json.load(json_file)  # Fixed type here
     # Return the JSON data as a response
     return jsonify(parsed_json)
+
+# create_task106
+@app.route("/create_task", methods=['POST'])
+def create_task():
+	weekday = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']
+	with open("./samplejson/testdata.json", encoding="utf-8") as json_file:
+		jsonData = json.load(json_file)
+	data = request.get_json()
+	currentDate = datetime.now().date()
+	day,month,year = map(int, data['date'].split('/'))
+	print(data)
+	modifyDate = datetime(year,month,day).date() 
+	differenceDay = (currentDate - modifyDate).days
+	if differenceDay == 0:
+		jsonData['tasks']['today'].append({
+			"HP_Num": data['number'],
+			"task": data['task'],
+			"dueDate": "Today",
+			"stage": data['stage'],
+			"team": data['team'],
+			"assignee": data['assignee'] 
+		})
+	elif differenceDay == -1:
+		jsonData['tasks']['tomorrow'].append({
+			"HP_Num": data['number'],
+			"task": data['task'],
+			"dueDate": "Tomorrow",
+			"stage": data['stage'],
+			"team": data['team'],
+			"assignee": data['assignee'] 
+		})
+	elif differenceDay <= 7 and differenceDay > 0:
+		jsonData['tasks']['thisWeek'].append({
+			"HP_Num": data['number'],
+			"task": data['task'],
+			"dueDate": weekday[modifyDate.weekday()],
+			"stage": data['stage'],
+			"team": data['team'],
+			"assignee": data['assignee'] 
+		})
+	else : 
+		jsonData['tasks']['other'].append({
+			"HP_Num": data['number'],
+			"task": data['task'],
+			"dueDate": weekday[modifyDate.weekday()],
+			"stage": data['stage'],
+			"team": data['team'],
+			"assignee": data['assignee'] 
+		})
+
+	with open("./samplejson/testdata.json", encoding="utf-8", mode="w") as json_file:
+		json.dump(jsonData, json_file, indent=4)
+
+	return jsonify({"success": "Create task successfully"})
+
+# Update_task106
+@app.route("/update_task", methods=['POST'])
+def update_task():
+
+	with open("./samplejson/testdata.json", encoding="utf-8") as json_file:
+		jsonData = json.load(json_file)
+
+	data = request.get_json()
+	HP_Num = data['number']
+	date = data['date']
+	typeDate = ""
+	if date.lower() == "today" or date.lower() == "tomorrow":
+		typeDate = date.capitalize()
+	else :
+		typeDate = "thisWeek"
+
+	jsonData['tasks']['today'] = [tasks for tasks in jsonData['tasks']['today'] if tasks['HP_Num'] != HP_Num] 
+	jsonData['tasks']['tomorrow'] = [tasks for tasks in jsonData['tasks']['tomorrow'] if tasks['HP_Num'] != HP_Num] 
+	jsonData['tasks']['thisWeek'] = [tasks for tasks in jsonData['tasks']['thisWeek'] if tasks['HP_Num'] != HP_Num] 
+	jsonData['tasks']['other'] = [tasks for tasks in jsonData['tasks']['other'] if tasks['HP_Num'] != HP_Num]
+
+	jsonData['tasks'][typeDate if typeDate == "thisWeek" else date.lower()].append({
+		"HP_Num": data['number'],
+		"task": data['task'],
+		"dueDate": date,
+		"stage": data['stage'],
+		"team": data['team'],
+		"assignee": data['assignee']
+	})
+
+	with open("./samplejson/testdata.json", encoding="utf-8", mode="w") as json_file:
+		json.dump(jsonData, json_file, indent=4)
+
+	return jsonify({"success": "Update task successfully"})
+
+# Delete_task106
+@app.route("/delete_task", methods=['DELETE'])
+def delete_task():
+
+	with open("./samplejson/testdata.json", encoding="utf-8") as json_file:
+		jsonData = json.load(json_file)
+
+	HP_NUM = request.json.get('HP_NUM')
+	jsonData['tasks']['today'] = [tasks for tasks in jsonData['tasks']['today'] if tasks['HP_Num'] != HP_NUM] 
+	jsonData['tasks']['tomorrow'] = [tasks for tasks in jsonData['tasks']['tomorrow'] if tasks['HP_Num'] != HP_NUM] 
+	jsonData['tasks']['thisWeek'] = [tasks for tasks in jsonData['tasks']['thisWeek'] if tasks['HP_Num'] != HP_NUM] 
+	jsonData['tasks']['other'] = [tasks for tasks in jsonData['tasks']['other'] if tasks['HP_Num'] != HP_NUM] 
+
+	with open("./samplejson/testdata.json", encoding="utf-8", mode="w") as json_file:
+		json.dump(jsonData, json_file, indent=4)
+		
+	return jsonify({"success": "Delete task successfully"})
+	

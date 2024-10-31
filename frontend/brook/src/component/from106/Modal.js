@@ -43,8 +43,22 @@ export const Modal = ({ closeModal, onSubmit, defaultValue }) => {
     });
   };
 
-  const handleSubmit = (e) => {
+  // Create Task
+  const handleSubmit = async(e) => {
     e.preventDefault();
+    try {
+      const response = await fetch(`http://127.0.0.1:5000/${defaultValue ? "update_task" : "create_task"}`, {
+        method: "POST",
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(formState)
+      });
+      const data = await response.json();
+      console.log(data)
+    } catch (error) {
+      console.error("error", error);
+    }
     if (!validateForm()) return;
 
     onSubmit(formState);
@@ -67,6 +81,7 @@ export const Modal = ({ closeModal, onSubmit, defaultValue }) => {
               name="number"
               value={formState.number}
               onChange={handleChange}
+              readOnly={defaultValue ? true : false}
             />
           </div>
           <div className="form-group">
