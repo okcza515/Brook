@@ -1,5 +1,5 @@
 from flask import Flask, request, session
-# from flask_session import Session
+from flask_session import Session
 from flask_cors import CORS
 from flask_session import Session
 from brook.model.User import User
@@ -11,6 +11,7 @@ from faker import Faker
 from datetime import datetime
 from flask import Flask, jsonify
 import json
+from brook.model.Task import Task
 
 app = Flask(__name__)
 app.config["SESSION_PERMANENT"] = False
@@ -236,3 +237,8 @@ def delete_task():
 		
 	return jsonify({"success": "Delete task successfully"})
 	
+@app.route("/getTasks", methods=["GET"])
+def getTasks():
+    session = getDBSession()
+    taskList = session.select(Task, isRelated=True)  # ดึงข้อมูล Task ทั้งหมด พร้อมข้อมูลที่เกี่ยวข้อง
+    return jsonify([task.toDict() for task in taskList])# แปลงข้อมูล Task แต่ละรายการเป็น Dictionary แล้วส่งกลับในรูปแบบ JSON

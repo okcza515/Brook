@@ -9,4 +9,5 @@ class Doctor (Record):
 	userId = IntegerColumn(foreignKey='User.id', isIndex=True)
 	medicalLicense = StringColumn(length=100,isNotNull=True)
 	hospital = StringColumn(length=100)
-	DiagnosingCase = Children(reference='DiagnosingCase.doctorId')
+ 
+	ownedCase = Children(reference='DiagnosingCase.doctorID')

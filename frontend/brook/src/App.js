@@ -13,12 +13,13 @@ let ROOT_URL = "http://localhost/";
 function App() {
   let application = new BrookApplication(ROOT_URL);
 
-	return (
-		<div style={{ overflowX: "hidden" }}>
-			{/* <Main3DRenderer application={application}/> */}
-			<Merge />
-		</div>
-	);
+  return (
+    <div style={{ overflowX: "hidden" }}>
+      {/* <Main3DRenderer application={application}/> */}
+      {/* <Merge /> */}
+      {/* <Taskmanager /> */}
+    </div>
+  );
 }
 
 export default App;

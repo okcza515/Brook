@@ -3,13 +3,20 @@ from xerial.Record import Record
 from xerial.StringColumn import StringColumn
 from xerial.IntegerColumn import IntegerColumn
 from xerial.Children import Children
+from brook.model.Priority import ProjectPriority
+from brook.model.Status import ProjectStatus
+from xerial.DateTimeColumn import DateTimeColumn
+
 
 @REGISTER
 class Project (Record):
-    name = StringColumn(length=128,isNotNull=True)
+    projectName = StringColumn(length=128,isNotNull=True)
     description = StringColumn(length=-1)
-    lastname = StringColumn(length=255)
-    patientId = IntegerColumn(foreignKey="Patient.id",isIndex=True)
-    createdBy = IntegerColumn(foreignKey="User.id",isIndex=True)
-    Task = Children(reference='Task.projectId')
-    ProjectUser = Children(reference='ProjectUser.projectId')
+    patientID = IntegerColumn(foreignKey="Patient.id",isIndex=True)
+    priority = IntegerColumn(enum=ProjectPriority,isNotNull=True,default=1)
+    status = IntegerColumn(enum=ProjectStatus,isNotNull=True,default=1)
+    createdByUserID = IntegerColumn(foreignKey="User.id",isIndex=True)
+    startDateTime = DateTimeColumn()
+    completedDateTime = DateTimeColumn()
+    
+    ownedCase = Children(reference='DiagnosingCase.projectID')
