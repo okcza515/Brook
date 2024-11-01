@@ -2,3 +2,5 @@ flask
 xerial-orm
 faker
 flask_session
+flask_cors
+argon2-cffi
