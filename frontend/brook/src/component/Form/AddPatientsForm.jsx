@@ -1,9 +1,9 @@
 import Button from "../reusable/Button";
 import { Input } from "../reusable/Input";
 import React, { useState,useEffect } from "react";
-import addPatientForm from "../../core/addPatientForm"
+import addPatientForm from "../../core/PatientHandler"
 
-const AddPatientsForm = () => {
+const AddPatientsForm = (application) => {
   const patientsForm = new addPatientForm();
 
   const [formValue, setFormValue] = useState(patientsForm.getDefaultField());
