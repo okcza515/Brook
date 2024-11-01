@@ -7,7 +7,7 @@ from brook.util.Router import route
 def helloWorld():
     return "<p>This is backend homepage, nothing else!</p>"
 
-@route("/login", methods=["POST"])
+@route("/user/login", methods=["POST"])
 def handleLogin():
     return LoginHandler().handleLoginRequest()
 
