@@ -8,7 +8,7 @@ from model import Gender
 
 @REGISTER
 class Patient (Record):
-	hn = IntegerColumn(unique=True)
+	hn = IntegerColumn()
 	firstname = StringColumn(length=255)
 	lastname = StringColumn(length=255)
 	dateOfBirth = DateTimeColumn()
