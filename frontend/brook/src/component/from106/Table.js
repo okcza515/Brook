@@ -19,11 +19,6 @@ export const Table = ({ rows, deleteRow, editRow }) => {
         </thead>
         <tbody>
           {rows.map((row, idx) => {
-            // Delete part
-            
-
-            // Edit part
-
             const stageText =
               row.stage.charAt(0).toUpperCase() + row.stage.slice(1);
             return (
