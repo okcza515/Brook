@@ -1,7 +1,6 @@
 from flask import Flask, request, session
 from flask_session import Session
 from flask_cors import CORS
-from flask_session import Session
 from brook.model.User import User
 from brook.model.Doctor import Doctor
 from brook.model.Patient import Patient
