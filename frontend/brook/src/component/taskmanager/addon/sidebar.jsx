@@ -18,7 +18,6 @@ const Sidebar = () => {
         >
           Dashboard
         </div>
-        <hr className="divider" />
         <div
           className={`sidebar-item ${activeItem === "My Tasks" ? "active" : ""}`}
           onClick={() => handleItemClick("My Tasks")}

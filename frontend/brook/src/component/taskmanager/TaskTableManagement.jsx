@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import Header from "./addon/header";
-import Sidebar from "./sidebar";
+// import Header from "./addon/header";
+// import Sidebar from "./addon/sidebar";
 import MainContent from "./maincontent";
 import "./style.css";
 
@@ -16,9 +16,9 @@ export function Taskmanager() {
 
   return (
     <div className="app-container">
-      <Header user={user} />
+      {/* <Header user={user} /> */}
       <div className="main-layout">
-        <Sidebar open={sidebarOpen} toggleSidebar={toggleSidebar} />
+        {/* <Sidebar open={sidebarOpen} toggleSidebar={toggleSidebar} /> */}
         <MainContent />
       </div>
     </div>

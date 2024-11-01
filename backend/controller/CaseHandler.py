@@ -5,8 +5,6 @@ from brook.model.Task import Task
 from brook.model.TaskMember import TaskMember
 
 from brook.util.DatabaseUtil import getDBSession
-from App_init import app
-        
 
 class CaseHandler:
     def __init__(self):
