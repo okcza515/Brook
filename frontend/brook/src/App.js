@@ -3,11 +3,11 @@ import { POST } from "./util/RequestUtil";
 import { Main3DRenderer } from "./component/renderer/Main3DRenderer";
 import { BrookApplication } from "./core/BrookApplication";
 // import { Main3DRenderer } from "./core/Main3DRenderer";
-import { LoginPage } from "./page/LoginPage";
-import { UploadPage } from "./page/UploadPage";
-import Merge from "./component/from106/Merge";
-import { Taskmanager } from "./component/taskmanager/taskmanagerapp";
-import AddPatientsForm from "./component/FormPatient/AddPatientsForm";
+//import { LoginPage } from "./page/LoginPage";
+//import { UploadPage } from "./page/UploadPage";
+//import Merge from "./component/from106/Merge";
+import { Taskmanager } from "./component/taskmanager/TaskTableManager";
+//import AddPatientsForm from "./component/FormPatient/AddPatientsForm";
 
 let ROOT_URL = "http://localhost/"
 
@@ -18,7 +18,7 @@ function App() {
     <div style={{ overflowX: "hidden" }}>
       {/* <Main3DRenderer application={application}/> */}
       {/* <Merge /> */}
-      {/* <Taskmanager /> */}
+      <Taskmanager />
     </div>
   );
 }
