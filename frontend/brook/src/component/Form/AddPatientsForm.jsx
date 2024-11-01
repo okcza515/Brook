@@ -81,33 +81,40 @@ const AddPatientsForm = () => {
       const formData = new FormData();
       formData.append("hn", formValue.hn);
       formData.append("firstName", formValue.firstName);
-      formData.append("lastName", formValue.lastNameName);
-      formData.append("birthDate", formValue.dateOfBirth);
+      formData.append("lastName", formValue.lastName);
+      formData.append("dateOfBirth", formValue.dateOfBirth);
       formData.append("gender", formValue.gender);
       formData.append("email", formValue.email);
       formData.append("telephone", formValue.telephone);
       // formData.append("uploadpicture", selectedFile);
 
-      try {
-        const response = await fetch("http://127.0.0.1:5000/add_patient", {
-          method: "POST",
-          headers: {
-            "Accept": "application/json"
-          },
-          body: formData,  // ส่งข้อมูลจากฟอร์มไปยัง backend
-        });
+      console.log("Submitting the following data:", {
+        hn: formValue.hn,
+        firstName: formValue.firstName,
+        lastName:formValue.lastName,
+        dateOfBirth:formValue.dateOfBirth,
+        gender:formValue.gender,
+        email:formValue.email,
+        telephone:formValue.telephone
+    });
+
+      // try {
+      //   const response = await fetch("http://127.0.0.1:5000/add_patient", {
+      //     method: "POST",
+      //     body: formData,  // ส่งข้อมูลจากฟอร์มไปยัง backend
+      //   });
   
-        const result = await response.json();
+      //   const result = await response.json();
   
-        if (response.ok) {
-          console.log("Patient added successfully!");
-          console.log("Submitted form value:", result.data);  // ข้อมูลที่ส่งไป
-        } else {
-          console.log("Failed to add patient: " + result.error);  // แจ้งเตือนใน console กรณีไม่สำเร็จ
-        }
-      } catch (error) {
-        console.error("Error during form submission:", error);  // แจ้งเตือนข้อผิดพลาดใน console
-      }
+      //   if (response.ok) {
+      //     console.log("Patient added successfully!");
+      //     console.log("Submitted form value:", result.data);  // ข้อมูลที่ส่งไป
+      //   } else {
+      //     console.log("Failed to add patient: " + result.error);  // แจ้งเตือนใน console กรณีไม่สำเร็จ
+      //   }
+      // } catch (error) {
+      //   console.error("Error during form submission:", error);  // แจ้งเตือนข้อผิดพลาดใน console
+      // }
     }
   };
 
@@ -115,7 +122,7 @@ const AddPatientsForm = () => {
   return (
     <>
       <form
-        onSubmit={onSubmit}
+        onSubmit={onSubmit} method="POST"
         style={{
           display: "grid",
           gridTemplateColumns: "auto 1fr auto",
