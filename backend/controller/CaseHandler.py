@@ -1,10 +1,10 @@
 from flask import Flask, request, session
 from flask_session import Session
-from brook.model.DiagnosingCase import DiagnosingCase
-from brook.model.Task import Task
-from brook.model.TaskMember import TaskMember
+from model.DiagnosingCase import DiagnosingCase
+from model.Task import Task
+from model.TaskMember import TaskMember
 
-from brook.util.DatabaseUtil import getDBSession
+from util.DatabaseUtil import getDBSession
 from App_init import app
         
 
