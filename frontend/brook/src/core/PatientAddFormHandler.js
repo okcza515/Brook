@@ -1,4 +1,4 @@
-class addPatientForm {
+export class PatientAddFormHandler {
     constructor() {
       this.defaultField = {
         hn: "",
@@ -32,7 +32,4 @@ class addPatientForm {
     resetForm() {
       this.formValue = { ...this.defaultField };
     }
-  }
-  
-  export default addPatientForm;
-  
+}
