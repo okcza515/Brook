@@ -1,11 +1,12 @@
 from flask import Flask, request, session
 from flask_session import Session
 from flask_cors import CORS
-from model.User import User
-from model.Doctor import Doctor
-from model.Patient import Patient
-from model.DiagnosingCase import DiagnosingCase
-from util.DatabaseUtil import getDBSession
+from flask_session import Session
+from brook.model.User import User
+from brook.model.Doctor import Doctor
+from brook.model.Patient import Patient
+from brook.model.DiagnosingCase import DiagnosingCase
+from brook.util.DatabaseUtil import getDBSession
 from faker import Faker
 from datetime import datetime
 from flask import Flask, jsonify

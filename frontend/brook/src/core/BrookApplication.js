@@ -1,5 +1,5 @@
 import { Main3DRenderer } from "./Main3DRenderer";
-import { PatientAddFormHandler } from "./PatientAddFormHandler"
+import { PatientAddFormHandler } from "./PatientHandler"
 
 export class BrookApplication{
 	constructor(rootURL){
