@@ -2,8 +2,8 @@ from xerial.DBSessionBase import REGISTER
 from xerial.Record import Record
 from xerial.StringColumn import StringColumn
 from xerial.IntegerColumn import IntegerColumn
-from model import UserRole
 from xerial.Children import Children
+from brook.model import UserRole
 
 @REGISTER
 class User (Record):
