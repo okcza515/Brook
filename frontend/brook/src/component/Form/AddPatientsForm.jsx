@@ -1,7 +1,7 @@
 import Button from "../reusable/Button";
 import { Input } from "../reusable/Input";
 import React, { useState,useEffect } from "react";
-import addPatientForm from "../../core/PatientAddFormHandler"
+import addPatientForm from "../../core/PatientHandler"
 
 const AddPatientsForm = (application) => {
   const patientsForm = new addPatientForm();
