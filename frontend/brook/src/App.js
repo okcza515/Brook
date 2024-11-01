@@ -19,7 +19,7 @@ function App() {
       {/* <Main3DRenderer application={application}/> */}
       {/* <Merge /> */}
       {/* <Taskmanager /> */}
-      <AddPatientsForm/>
+      <AddPatientsForm application={application}/>
     </div>
   );
 }

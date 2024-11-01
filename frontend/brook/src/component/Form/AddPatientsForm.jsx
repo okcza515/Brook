@@ -1,11 +1,11 @@
 import Button from "../reusable/Button";
 import { Input } from "../reusable/Input";
 import React, { useState,useEffect } from "react";
-import addPatientForm from "../../core/PatientHandler"
+import {PatientHandler} from "../../core/PatientHandler"
 
 const AddPatientsForm = (application) => {
-  const patientsForm = new addPatientForm();
-
+  const patientsForm = application.patient.addFormHandler;
+  
   const [formValue, setFormValue] = useState(patientsForm.getDefaultField());
   const [selectedFile, setSelectedFile] = useState(null);
   const [errors, setErrors] = useState({});
@@ -13,112 +13,41 @@ const AddPatientsForm = (application) => {
   const setValueHandler = (e) => {
     const name = e.target.name;
     const value = e.target.value;
+    
+    // Update both local state and the handler
+    patientsForm.setFormValue(name, value); // Update the handler first
+    setFormValue(patientsForm.getFormValue()); // Then update the local state
+};
 
-    setFormValue((prev) => {
-      return { ...prev, [name]: value };
-    });
-  };
+useEffect(() => {
+}, [patientsForm.formValue]); // Depend on formValue inside PatientHandler
+
+  
   const onFileChange = (e) => {
-    setSelectedFile(e.target.files[0]);
+    const file = e.target.files[0];
+    setSelectedFile(file);
+    patientsForm.setSelectedFile(file); // Update the handler
   };
 
   const handleTelephoneChange = (e) => {
     const value = e.target.value;
-
-    if (/^\d{0,10}$/.test(value)) {
-      setFormValue((prev) => {
-        return { ...prev, telephone: value };
-      });
-    }
+    setFormValue((prev) => ({ ...prev, telephone: value })); // Update state
+    patientsForm.handleTelephoneChange(value); // Call the method from the handler
   };
-
-  const validateForm = () => {
-    let formErrors = {};
-    let valid = true;
-
-    if (!formValue.hn) {
-      formErrors.hn = "required";
-      valid = false;
-    }
-    if (!formValue.firstName) {
-      formErrors.firstName = "required";
-      valid = false;
-    }
-    if (!formValue.lastName) {
-      formErrors.lastName = "required";
-      valid = false;
-    }
-    if (!formValue.dateOfBirth) {
-      formErrors.dateOfBirth = "required";
-      valid = false;
-    }
-    if (!formValue.gender) {
-      formErrors.gender = "required";
-      valid = false;
-    }
-    if (!formValue.email) {
-      formErrors.email = "required";
-      valid = false;
-    }
-    if (!formValue.telephone) {
-      formErrors.telephone = "required";
-      valid = false;
-    }
-    // if (!selectedFile) {
-    //   formErrors.uploadpicture = "required";
-    //   valid = false;
-    // }
-
-    setErrors(formErrors);
-    return valid;
-  };
-
 
   const onSubmit = async (e) => {
     e.preventDefault();
 
-    if (validateForm()) {
-      const formData = new FormData();
-      formData.append("hn", formValue.hn);
-      formData.append("firstName", formValue.firstName);
-      formData.append("lastName", formValue.lastName);
-      formData.append("dateOfBirth", formValue.dateOfBirth);
-      formData.append("gender", formValue.gender);
-      formData.append("email", formValue.email);
-      formData.append("telephone", formValue.telephone);
-      // formData.append("uploadpicture", selectedFile);
-
-      console.log("Submitting the following data:", {
-        hn: formValue.hn,
-        firstName: formValue.firstName,
-        lastName:formValue.lastName,
-        dateOfBirth:formValue.dateOfBirth,
-        gender:formValue.gender,
-        email:formValue.email,
-        telephone:formValue.telephone
-    });
-
-      // try {
-      //   const response = await fetch("http://127.0.0.1:5000/add_patient", {
-      //     method: "POST",
-      //     body: formData,  // ส่งข้อมูลจากฟอร์มไปยัง backend
-      //   });
-  
-      //   const result = await response.json();
-  
-      //   if (response.ok) {
-      //     console.log("Patient added successfully!");
-      //     console.log("Submitted form value:", result.data);  // ข้อมูลที่ส่งไป
-      //   } else {
-      //     console.log("Failed to add patient: " + result.error);  // แจ้งเตือนใน console กรณีไม่สำเร็จ
-      //   }
-      // } catch (error) {
-      //   console.error("Error during form submission:", error);  // แจ้งเตือนข้อผิดพลาดใน console
-      // }
+    if (patientsForm.validateForm()) { // Validate the form
+      console.log("Form is valid!"); // Form is valid
+      patientsForm.submitForm(); // Call submitForm to log the submitted data
+      setErrors({});
+    } else {
+      console.log("Form errors: ",patientsForm.errors); // Log any validation errors
+      setErrors({ ...patientsForm.errors });
     }
   };
-
-
+  
   return (
     <>
       <form
@@ -198,15 +127,15 @@ const AddPatientsForm = (application) => {
           onChange={handleTelephoneChange}
         />
         <span style={{ color: 'red' }}>{errors.telephone}</span>
-        {/* <label htmlFor="patients-picture">Upload Picture</label> */}
-        {/* <input
+        <label htmlFor="patients-picture">Upload Picture</label>
+        <input
           type="file"
           id="patients-picture"
           name="image"
           accept="image/*"
           onChange={onFileChange}
         />
-        <span style={{ color: 'red' }}>{errors.uploadpicture}</span> */}
+        <span style={{ color: 'red' }}>{errors.uploadpicture}</span>
         <div style={{ gridColumn: "1 / span 3", marginTop: '1rem' }} >
           <Button type="submit" style={{ width: '10rem' }} >Add Patients</Button>
         </div>
