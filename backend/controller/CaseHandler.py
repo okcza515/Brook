@@ -4,7 +4,7 @@ from model.DiagnosingCase import DiagnosingCase
 from model.Task import Task
 from model.TaskMember import TaskMember
 
-from util.DatabaseUtil import getDBSession
+from brook.util.DatabaseUtil import getDBSession
 from App_init import app
         
 
