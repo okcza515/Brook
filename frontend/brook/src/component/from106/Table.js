@@ -19,6 +19,11 @@ export const Table = ({ rows, deleteRow, editRow }) => {
         </thead>
         <tbody>
           {rows.map((row, idx) => {
+            // Delete part
+            
+
+            // Edit part
+
             const stageText =
               row.stage.charAt(0).toUpperCase() + row.stage.slice(1);
             return (
@@ -33,7 +38,7 @@ export const Table = ({ rows, deleteRow, editRow }) => {
                   <span className="actions">
                     <BsFillTrashFill
                       className="delete-btn"
-                      onClick={() => deleteRow(idx)}
+                      onClick={() => deleteRow(idx,row.number)} 
                     />
                     <BsFillPencilFill
                       className="edit-btn"
