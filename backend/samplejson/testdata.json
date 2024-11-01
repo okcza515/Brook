@@ -1,0 +1,60 @@
+{
+    "tasks": {
+        "today": [
+            {
+                "HP_Num": "HP099",
+                "task": "Edit me me",
+                "dueDate": "Today",
+                "stage": "in progress",
+                "team": "Hi",
+                "assignee": "Kub"
+            },
+            {
+                "HP_Num": "HP006",
+                "task": "Hen",
+                "dueDate": "Today",
+                "stage": "in progress",
+                "team": "June",
+                "assignee": "Kim"
+            }
+        ],
+        "tomorrow": [
+            {
+                "HP_Num": "HP005",
+                "task": "Gum",
+                "dueDate": "Tomorrow",
+                "stage": "in progress",
+                "team": "Hi",
+                "assignee": "Gone"
+            },
+            {
+                "HP_Num": "HP001",
+                "task": "Report1-002",
+                "dueDate": "Tomorrow",
+                "stage": "in progress",
+                "team": "Operations",
+                "assignee": "Gelly Lames"
+            }
+        ],
+        "thisWeek": [
+            {
+                "HP_Num": "HP003",
+                "task": "Order check-ins",
+                "dueDate": "Wednesday",
+                "stage": "In progress",
+                "team": "Retails",
+                "assignee": "Emily Davis"
+            }
+        ],
+        "other": [
+            {
+                "HP_Num": "HP040",
+                "task": "ada",
+                "dueDate": "Thursday",
+                "stage": "in progress",
+                "team": "kim",
+                "assignee": "man"
+            }
+        ]
+    }
+}

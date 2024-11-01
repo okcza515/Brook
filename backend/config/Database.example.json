@@ -1,8 +1,0 @@
-{
-	"host": "localhost",
-	"port": 5432,
-	"user": "DB_USER",
-	"password": "SECRETE_PASSWORD",
-	"database": "DB_NAME",
-	"vendor": 1
-}
