@@ -12,8 +12,8 @@ class Patient (Record):
 	firstname = StringColumn(length=255)
 	lastname = StringColumn(length=255)
 	dateOfBirth = DateTimeColumn()
+	telephone = StringColumn(length=255)
 	project = Children(reference="Project.patientId")
 	gender = IntegerColumn(enum=Gender)
 	image = StringColumn(length=64)
- 
 	medicalHistory = Children(reference="Project.patientID")

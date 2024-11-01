@@ -13,11 +13,10 @@ class addPatientForm {
       this.formValue = { ...this.defaultField };
     }
   
-    // ส่งคืนค่า defaultField ให้กับ AddPatientsForm
     getDefaultField() {
       return this.defaultField;
     }
-    //   update value in fromvalue
+    
     setFormValue(field, value) {
       this.formValue[field] = value;
     }
@@ -29,7 +28,7 @@ class addPatientForm {
     submitForm() {
       console.log("Submitted form: ", this.formValue);
     }
-    // รีเซ็ตค่าในฟอร์มกลับไปยังค่าที่ตั้งไว้ใน defaultField
+    
     resetForm() {
       this.formValue = { ...this.defaultField };
     }
