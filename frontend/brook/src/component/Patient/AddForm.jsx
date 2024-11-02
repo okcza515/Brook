@@ -1,11 +1,11 @@
 import Button from "../reusable/Button";
 import { Input } from "../reusable/Input";
-import React, { useState,useEffect } from "react";
-import {PatientHandler} from "../../core/PatientHandler"
-
-const AddPatientsForm = (application) => {
+import React, { useState, useEffect } from "react";
+import { Select } from "../reusable/Select"
+// import Form from "../reusable/Form"
+const AddPatientsForm = ({ application }) => {
   const patientsForm = application.patient.addFormHandler;
-  
+
   const [formValue, setFormValue] = useState(patientsForm.getDefaultField());
   const [selectedFile, setSelectedFile] = useState(null);
   const [errors, setErrors] = useState({});
@@ -13,16 +13,16 @@ const AddPatientsForm = (application) => {
   const setValueHandler = (e) => {
     const name = e.target.name;
     const value = e.target.value;
-    
+
     // Update both local state and the handler
     patientsForm.setFormValue(name, value); // Update the handler first
     setFormValue(patientsForm.getFormValue()); // Then update the local state
-};
+  };
 
-useEffect(() => {
-}, [patientsForm.formValue]); // Depend on formValue inside PatientHandler
+  useEffect(() => {
+  }, [patientsForm.formValue]); // Depend on formValue inside PatientHandler
 
-  
+
   const onFileChange = (e) => {
     const file = e.target.files[0];
     setSelectedFile(file);
@@ -31,8 +31,10 @@ useEffect(() => {
 
   const handleTelephoneChange = (e) => {
     const value = e.target.value;
-    setFormValue((prev) => ({ ...prev, telephone: value })); // Update state
-    patientsForm.handleTelephoneChange(value); // Call the method from the handler
+    if (/^\d{0,10}$/.test(value)) { // ตรวจสอบเงื่อนไขใน component เอง
+      setFormValue((prev) => ({ ...prev, telephone: value }));
+      patientsForm.handleTelephoneChange(value); // อัปเดตค่าใน handler ด้วย
+    }
   };
 
   const onSubmit = async (e) => {
@@ -43,11 +45,11 @@ useEffect(() => {
       patientsForm.submitForm(); // Call submitForm to log the submitted data
       setErrors({});
     } else {
-      console.log("Form errors: ",patientsForm.errors); // Log any validation errors
+      console.log("Form errors: ", patientsForm.errors); // Log any validation errors
       setErrors({ ...patientsForm.errors });
     }
   };
-  
+
   return (
     <>
       <form
@@ -94,16 +96,17 @@ useEffect(() => {
         />
         <span style={{ color: 'red' }}>{errors.birthDate}</span>
         <label htmlFor="patients-gender">Gender</label>
-        <select
+        <Select
           value={formValue["gender"]}
           id="patients-gender"
           name="gender"
+          options={[
+            { value: '', label: 'Select Gender' },
+            { value: 'male', label: 'Male' },
+            { value: 'female', label: 'Female' }
+          ]}
           onChange={setValueHandler}
-        >
-          <option value="">Select Gender</option>
-          <option value="male">Male</option>
-          <option value="female">Female</option>
-        </select>
+        />
         <span style={{ color: 'red' }}>{errors.gender}</span>
         <label htmlFor="patients-email">Email</label>
         <Input
@@ -136,12 +139,11 @@ useEffect(() => {
           onChange={onFileChange}
         />
         <span style={{ color: 'red' }}>{errors.uploadpicture}</span>
-        <div style={{ gridColumn: "1 / span 3", marginTop: '1rem' }} >
-          <Button type="submit" style={{ width: '10rem' }} >Add Patients</Button>
+        <div >
+          <Button type="submit">Add Patient</Button>
         </div>
 
       </form>
-
     </>
   );
 };
