@@ -1,92 +1,92 @@
-from Authentication import LoginHandler, RegisterHandler, UserHandler
-from CaseHandler import CaseHandler
-from ProjectHandler import ProjectHandler
-from App_init import app
+from brook.controller.Authentication import LoginHandler, RegisterHandler, UserHandler
+from brook.controller.CaseHandler import CaseHandler
+from brook.controller.ProjectHandler import ProjectHandler
+from brook.util.Router import route
 
-@app.route("/")
+@route("/")
 def helloWorld():
     return "<p>This is backend homepage, nothing else!</p>"
 
-@app.route("/login", methods=["POST"])
+@route("/user/login", methods=["POST"])
 def handleLogin():
     return LoginHandler().handleLoginRequest()
 
-@app.route("/register", methods=["POST"])
+@route("/register", methods=["POST"])
 def handleRegister():
     return RegisterHandler().handleRegisterRequest()
 
-@app.route("/getAllUser")
+@route("/getAllUser")
 def handleShowAll():
     return UserHandler().getUser()
 
-@app.route("/deleteUserByID", methods=["POST"])
+@route("/deleteUserByID", methods=["POST"])
 def handleDeleteUser():
     return UserHandler().deleteUserByID()
 
-@app.route("/getAllCase")
+@route("/getAllCase")
 def handleGetAllCase():
     return CaseHandler().getAllCase()
 
-@app.route("/getCaseByUserInCharge")
+@route("/getCaseByUserInCharge")
 def handleGetCaseByUserInCharge():
     return CaseHandler().getCaseByUserInCharge()
 
-@app.route("/getCaseByID", methods=["POST"])
+@route("/getCaseByID", methods=["POST"])
 def handleGetCaseByID():
     return CaseHandler().getCaseByID_frontend()
 
-@app.route("/createCase", methods=["POST"])
+@route("/createCase", methods=["POST"])
 def handleCreateCase():
     return CaseHandler().createCase()
 
-@app.route("/editCase", methods=["POST"])
+@route("/editCase", methods=["POST"])
 def handleEditCase():
     return CaseHandler().editCase()
 
-@app.route("/deleteCase", methods=["POST"])
+@route("/deleteCase", methods=["POST"])
 def handleDeleteCase(): 
     return CaseHandler().deleteCase()
 
-@app.route("/getAllProject")
+@route("/getAllProject")
 def handleGetAllProject():
     return ProjectHandler().getAllProject()
 
-@app.route("/getProjectByID", methods=["POST"])
+@route("/getProjectByID", methods=["POST"])
 def handleGetProjectByID():
     return ProjectHandler().getProjectByID_frontend()
 
-@app.route("/getProjectByCreatorID")
+@route("/getProjectByCreatorID")
 def handleGetProjectByCreatorID():
     return ProjectHandler().getProjectByCreatorID()
 
-@app.route("/getProjectByPatientID")
+@route("/getProjectByPatientID")
 def handleGetProjectByPatientID():
     return ProjectHandler().getProjectByPatientID()
 
-@app.route("/getProjectByProjectName")
+@route("/getProjectByProjectName")
 def handleGetProjectByProjectName():
     return ProjectHandler().getProjectByProjectName()
 
-@app.route("/getProjectMember", methods=["POST"])
+@route("/getProjectMember", methods=["POST"])
 def handleGetProjectMember():
     return ProjectHandler().getProjectMember_frontend()
 
-@app.route("/addProjectMember", methods=["POST"])
+@route("/addProjectMember", methods=["POST"])
 def handleAddProjectMember():
     return ProjectHandler().addProjectMember()
 
-@app.route("/deleteProjectMember", methods=["POST"])
+@route("/deleteProjectMember", methods=["POST"])
 def handleDeleteProjectMember():
     return ProjectHandler().deleteProjectMember()
 
-@app.route("/createProject", methods=["POST"])
+@route("/createProject", methods=["POST"])
 def handleCreateProject():
     return ProjectHandler().createProject()
 
-@app.route("/editProject", methods=["POST"])
+@route("/editProject", methods=["POST"])
 def handleEditProject():
     return ProjectHandler().editProject()
 
-@app.route("/deleteProject", methods=["POST"])
+@route("/deleteProject", methods=["POST"])
 def handleDeleteProject():
     return ProjectHandler().deleteProject()

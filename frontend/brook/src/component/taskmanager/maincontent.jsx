@@ -4,11 +4,7 @@ class MainContent extends React.Component {
   constructor(props) {
     super(props);
     this.state = {
-      tasks: {
-        today: [],
-        tomorrow: [],
-        thisWeek: [],
-      },
+      tasks: [],
       searchQuery: "",
     };
   }
@@ -17,8 +13,7 @@ class MainContent extends React.Component {
     fetch("/test.json")
       .then((response) => response.json())
       .then((data) => {
-        console.log(data.tasks);
-        this.setState({ tasks: data.tasks });
+        this.setState({ tasks: data });
       })
       .catch((error) => {
         console.error("Error fetching tasks:", error);
@@ -29,86 +24,36 @@ class MainContent extends React.Component {
     this.setState({ searchQuery: event.target.value });
   };
 
-  filterTasks = (tasks) => {
-    const { searchQuery } = this.state;
+  filterTasks = () => {
+    const { searchQuery, tasks } = this.state;
     return tasks.filter((task) =>
-      task.task.toLowerCase().includes(searchQuery.toLowerCase())
+      task.name.toLowerCase().includes(searchQuery.toLowerCase())
     );
   };
 
-  renderTaskTable(category, tasks) {
-    const filteredTasks = this.filterTasks(tasks);
-    return (
-      <>
-        <h3 className="category-state">{category}</h3>
-        <div className="task-category">
-          <table className="task-table">
-            <thead>
-              <tr>
-                <th>HP Number</th>
-                <th>Task</th>
-                <th>Due Date</th>
-                <th>Stage</th>
-                <th>Team</th>
-                <th>Assignee</th>
-                <th>Other</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredTasks.length > 0 ? (
-                filteredTasks.map((task, index) => (
-                  <tr key={index}>
-                    <td>{task.HP_Num}</td>
-                    <td>
-                      <a href="#" className="task-link">
-                        {task.task}
-                      </a>
-                    </td>
-                    <td>{task.dueDate}</td>
-                    <td style={{ color: this.getStageColor(task.stage) }}>
-                      {task.stage}
-                    </td>
-                    <td>{task.team}</td>
-                    <td>{task.assignee}</td>
-                    <td className="other-tools">
-                      <button>Edit</button>
-                      <button>Duplicate</button>
-                      <button>Delete</button>
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan="6">No tasks available</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </>
-    );
-  }
-
-  getStageColor(stage) {
-    switch (stage) {
-      case "In progress":
-        return "DarkGoldenRod";
-      case "Not started":
-        return "red";
+  getStatusLabel(status) {
+    switch (status) {
+      case 1:
+        return <span className="status-not-started">Not Started</span>;
+      case 2:
+        return <span className="status-in-progress">In Progress</span>;
+      case 3:
+        return <span className="status-completed">Completed</span>;
       default:
-        return "black";
+        return <span>Unknown</span>;
     }
   }
 
   render() {
-    const { today, tomorrow, thisWeek } = this.state.tasks;
+    const filteredTasks = this.filterTasks();
+
     return (
       <main className="main-content">
         <div className="search-bar">
           <div className="search-container">
             <input
               type="text"
-              placeholder="Search Task"
+              placeholder="Search by name"
               className="search-input"
               value={this.state.searchQuery}
               onChange={this.handleSearchChange}
@@ -134,9 +79,46 @@ class MainContent extends React.Component {
           <button className="new-task-button">New Task</button>
         </div>
 
-        {this.renderTaskTable("Today's Tasks", today)}
-        {this.renderTaskTable("Tomorrow's Tasks", tomorrow)}
-        {this.renderTaskTable("This Week's Tasks", thisWeek)}
+        {filteredTasks.length > 0 ? (
+          <div className="task-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Description</th>
+                  <th>Project ID</th>
+                  <th>Assigned To</th>
+                  <th>Diagnosing Case ID</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                  <th>Created At</th>
+                  <th>Completed At</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredTasks.map((task, index) => (
+                  <tr key={index}>
+                    <td>
+                      <a href="#" className="task-link">
+                        {task.name}
+                      </a>
+                    </td>
+                    <td>{task.description}</td>
+                    <td>{task.projectID}</td>
+                    <td>{task.assignTo}</td>
+                    <td>{task.diagnosingCaseID}</td>
+                    <td>{task.priority}</td>
+                    <td>{this.getStatusLabel(task.status)}</td>
+                    <td>{task.createdAt}</td>
+                    <td>{task.completedAt || "N/A"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="no-tasks">No Tasks</div>
+        )}
       </main>
     );
   }

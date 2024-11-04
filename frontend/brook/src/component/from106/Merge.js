@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Table } from "./Table";
 import { Modal } from "./Modal";
 import "./Merge.css";
+import Swal from 'sweetalert2'; //Using in delete page
 
 function Merge() {
     const [modalOpen, setModalOpen] = useState(false);
@@ -48,8 +49,39 @@ function Merge() {
             });
     }, []);
 
-    const handleDeleteRow = (targetIndex) => {
-        setRows(rows.filter((_, idx) => idx !== targetIndex));
+    const handleDeleteRow = (targetIndex, HP_Num) => {
+        console.log(HP_Num)
+        Swal.fire({
+            title: "Are you sure?",
+            text: "You won't be able to revert this!",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#d33",
+            confirmButtonText: "Yes, delete it!"
+          }).then(async (result) => {
+            if (result.isConfirmed) {
+                setRows(rows.filter((_, idx) => idx !== targetIndex));
+                try {
+                    const response = await fetch('http://127.0.0.1:5000/delete_task', {
+                        method: 'DELETE',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({'HP_NUM': HP_Num})
+                    });
+                    const data = await response.json();
+                    console.log(data)
+                } catch (error) {
+                    console.log('error: ', error);
+                }
+                Swal.fire({
+                    title: "Deleted!",
+                    text: "Your file has been deleted.",
+                    icon: "success"
+                });
+            }
+          });
     };
 
     const handleEditRow = (idx) => {
