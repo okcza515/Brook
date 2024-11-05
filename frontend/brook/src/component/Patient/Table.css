@@ -1,65 +1,74 @@
 /* การตั้งค่าทั่วไป */
 body {
-    font-family: Arial, sans-serif;
-    background-color: #f4f6f8; 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f4f6f8;
     margin: 0;
     padding: 20px;
+    color: #333;
 }
 
 /* การจัดรูปแบบตารางผู้ป่วย */
 .PatientTable {
     width: 100%;
-    max-width: 1000px; /* จำกัดความกว้างสูงสุดของตาราง */
-    margin: 20px auto; /* จัดตำแหน่งให้ตารางอยู่ตรงกลาง */
+    max-width: 1200px; /* กำหนดขนาดที่สมดุลสำหรับความกว้าง */
+    margin: 20px auto;
     border-collapse: collapse;
-    background-color: white;
-    border-radius: 8px; 
-    overflow: hidden;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); 
+    background-color: #ffffff;
+    border-radius: 0px;
+    overflow: hidden; /* ช่วยทำให้ border-radius เห็นชัดขึ้น */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
+/* หัวตารางและเซลล์ข้อมูล */
 .PatientTable th,
 .PatientTable td {
-    padding: 15px; /* เพิ่มระยะห่างภายในเซลล์ */
+    padding: 15px 10px; /* เพิ่มระยะห่างให้สมดุล */
     text-align: left;
     border-bottom: 1px solid #e0e0e0;
 }
 
 .PatientTable th {
-    background-color: #007bff;
+    background-color: #3a4b61; /* โทนสีสุภาพ */
     color: #ffffff;
-    font-weight: bold;
-    text-transform: uppercase; 
+    font-weight: 600;
+    text-transform: none; /* ใช้ตัวพิมพ์ปกติให้ดูสบายตา */
+    font-size: 15px; /* ขนาดตัวอักษรที่อ่านง่าย */
+}
+
+.PatientTable td {
+    color: #555; /* ใช้สีที่ดูเป็นธรรมชาติ */
+    font-size: 14px;
 }
 
 .PatientTable tr:last-child td {
-    border-bottom: none; 
+    border-bottom: none;
 }
 
 /* สไตล์สำหรับรูปภาพผู้ป่วย */
 .PatientPicture {
-    border-radius: 50%;
-    width: 50px;
-    height: 50px;
-    object-fit: cover; /* ทำให้รูปภาพไม่บิดเบี้ยว */
+    border-radius: 50%; /* ทำให้รูปภาพกลม */
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
 }
 
 /* สไตล์เมื่อโฮเวอร์บนแถวตาราง */
 .PatientTable tr:hover {
-    background-color: #f8faff; 
+    background-color: #eef3f8; /* สีโฮเวอร์ที่เบาและเป็นมิตร */
 }
 
-/* ปรับปรุงรูปแบบหน้าจอเล็ก */
+/* การตอบสนองสำหรับหน้าจอเล็ก */
 @media (max-width: 768px) {
     .PatientTable {
-        font-size: 14px;
+        font-size: 12px;
     }
     .PatientTable th,
     .PatientTable td {
-        padding: 10px; /* ลดระยะห่างภายในเซลล์ */
+        padding: 8px;
     }
     .PatientPicture {
-        width: 40px;
-        height: 40px;
+        width: 36px;
+        height: 36px;
     }
 }
