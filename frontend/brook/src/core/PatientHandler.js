@@ -70,6 +70,10 @@ export class PatientHandler {
           formErrors.telephone = "required";
           valid = false;
       }
+      if (!this.formValue.image) {
+        formErrors.image = "required";
+        valid = false;
+    }
 
       this.errors = formErrors;
       return valid;
@@ -79,7 +83,7 @@ export class PatientHandler {
     console.log("Submitted form: ", this.formValue);
   }
     
-    resetForm() {
+  resetForm() {
       this.formValue = { ...this.defaultField };
     }
     

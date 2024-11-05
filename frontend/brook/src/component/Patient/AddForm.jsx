@@ -1,14 +1,17 @@
 import Button from "../reusable/Button";
 import { Input } from "../reusable/Input";
 import React, { useState, useEffect } from "react";
-import { Select } from "../reusable/Select"
-// import Form from "../reusable/Form"
+import  SelectComponent  from "../reusable/Select"
+import Form from "../reusable/Form"
+import '../../styles/form.css'
 const AddPatientsForm = ({ application }) => {
   const patientsForm = application.patient.addFormHandler;
 
   const [formValue, setFormValue] = useState(patientsForm.getDefaultField());
   const [selectedFile, setSelectedFile] = useState(null);
   const [errors, setErrors] = useState({});
+
+
 
   const setValueHandler = (e) => {
     const name = e.target.name;
@@ -52,15 +55,9 @@ const AddPatientsForm = ({ application }) => {
 
   return (
     <>
-      <form
+      <Form
         onSubmit={onSubmit} method="POST"
-        style={{
-          display: "grid",
-          gridTemplateColumns: "auto 1fr auto",
-          maxWidth: "25rem",
-          gap: ".5rem",
-          padding: "10px",
-        }}
+        className={"form-container"}
       >
         <label htmlFor="patients-hn">Hospital number</label>
         <Input
@@ -69,7 +66,7 @@ const AddPatientsForm = ({ application }) => {
           name="hn"
           onChange={setValueHandler}
         />
-        <span style={{ color: 'red' }}>{errors.hn}</span>
+        <div className="error-text">{errors.hn}</div>
         <label htmlFor="patients-firstName">FirstName</label>
         <Input
           value={formValue["firstName"]}
@@ -77,7 +74,7 @@ const AddPatientsForm = ({ application }) => {
           name="firstName"
           onChange={setValueHandler}
         />
-        <span style={{ color: 'red' }}>{errors.firstName}</span>
+        <div className="error-text">{errors.firstName}</div>
         <label htmlFor="patients-lastName">LastName</label>
         <Input
           value={formValue["lastName"]}
@@ -85,7 +82,7 @@ const AddPatientsForm = ({ application }) => {
           name="lastName"
           onChange={setValueHandler}
         />
-        <span style={{ color: 'red' }}>{errors.lastName}</span>
+        <div className="error-text">{errors.lastName}</div>
         <label htmlFor="patients-birthDate">BirthDate</label>
         <Input
           value={formValue["dateOfBirth"]}
@@ -94,20 +91,18 @@ const AddPatientsForm = ({ application }) => {
           type="date"
           onChange={setValueHandler}
         />
-        <span style={{ color: 'red' }}>{errors.birthDate}</span>
+        <div className="error-text">{errors.dateOfBirth}</div>
         <label htmlFor="patients-gender">Gender</label>
-        <Select
-          value={formValue["gender"]}
-          id="patients-gender"
-          name="gender"
+        <SelectComponent
+          placeholder="Select Gender"
           options={[
-            { value: '', label: 'Select Gender' },
-            { value: 'male', label: 'Male' },
-            { value: 'female', label: 'Female' }
+            { label: "Male", value: "male" },
+            { label: "Female", value: "female" }
           ]}
-          onChange={setValueHandler}
+          value={formValue["gender"]}
+          onValueChange={(value) => setValueHandler({ target: { name: 'gender', value } })}
         />
-        <span style={{ color: 'red' }}>{errors.gender}</span>
+        <div className="error-text">{errors.gender}</div>
         <label htmlFor="patients-email">Email</label>
         <Input
           value={formValue["email"]}
@@ -118,7 +113,7 @@ const AddPatientsForm = ({ application }) => {
           placeholder="example@gmail.com"
           onChange={setValueHandler}
         />
-        <span style={{ color: 'red' }}>{errors.email}</span>
+        <div className="error-text">{errors.email}</div>
         <label htmlFor="patients-telephone">Telephone</label>
         <Input
           value={formValue["telephone"]}
@@ -129,7 +124,7 @@ const AddPatientsForm = ({ application }) => {
           placeholder="0862377317"
           onChange={handleTelephoneChange}
         />
-        <span style={{ color: 'red' }}>{errors.telephone}</span>
+        <div className="error-text">{errors.telephone}</div>
         <label htmlFor="patients-picture">Upload Picture</label>
         <input
           type="file"
@@ -138,12 +133,13 @@ const AddPatientsForm = ({ application }) => {
           accept="image/*"
           onChange={onFileChange}
         />
-        <span style={{ color: 'red' }}>{errors.uploadpicture}</span>
+        <div className="error-text">{errors.image}</div>
         <div >
-          <Button type="submit">Add Patient</Button>
+          <Button type="submit" >AddPatient</Button>
         </div>
 
-      </form>
+      </Form>
+
     </>
   );
 };

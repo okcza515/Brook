@@ -1,6 +1,7 @@
 from brook.controller.Authentication import LoginHandler, RegisterHandler, UserHandler
 from brook.controller.CaseHandler import CaseHandler
 from brook.controller.ProjectHandler import ProjectHandler
+from brook.controller.PatientHandler import PatientHandler
 from brook.util.Router import route
 
 @route("/")
@@ -90,3 +91,4 @@ def handleEditProject():
 @route("/deleteProject", methods=["POST"])
 def handleDeleteProject():
     return ProjectHandler().deleteProject()
+
