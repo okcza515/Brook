@@ -1,11 +1,8 @@
 from flask import Flask, request, session
-from flask_session import Session
 from brook.model.User import User
 from brook.util.DatabaseUtil import getDBSession
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
-from App_init import app
-
 
 class LoginHandler:
     def __init__(self):
