@@ -15,7 +15,7 @@ const MainContent = () => {
 	const [tasks, setTasks] = useState([]);
 	const [searchQuery, setSearchQuery] = useState("");
 	const [showNewTaskForm, setShowNewTaskForm] = useState(false);
-
+	console.log(tasks);
 	useEffect(() => {
 		fetch("/test.json")
 			.then((response) => response.json())
@@ -101,7 +101,11 @@ const MainContent = () => {
 					<TableBody>
 						{filteredTasks.map((task, index) => (
 							<TableRow key={index}>
-								<TableCell>{task.name}</TableCell>
+								<TableCell>
+									<a href="#" className="task-link">
+										{task.name}
+									</a>
+								</TableCell>
 								<TableCell>{task.description}</TableCell>
 								<TableCell>{task.projectID}</TableCell>
 								<TableCell>{task.assignTo}</TableCell>
