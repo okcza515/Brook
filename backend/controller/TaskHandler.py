@@ -16,3 +16,5 @@ class TaskHandler:
     def getTask(self):
         taskList: list[Task] = self.session.select(Task, "")
         return [i.toDict() for i in taskList]
+        
+    
