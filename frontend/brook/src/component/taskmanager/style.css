@@ -141,14 +141,20 @@
   .search-button {
     position: absolute;
     left: 90%; 
-    top: 55%;
+    top: 53%;
     transform: translateY(-50%);
-    background: none;
-    border: none;
+    background: none !important;
+    border: none !important;
     cursor: pointer;
     font-size: 14px;
-    color: #333;
-  }  
+    color: #333 !important;
+  }
+  
+  .search-button:hover {
+    background-color: transparent !important;
+  }
+  
+
   
   .search-bar input[type="text"]::placeholder {
     color: #999;
@@ -226,6 +232,26 @@
 	color: #007bff; 
 }
 
+.icon-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+}
+
+.icon-size-edit {
+  transform: scale(0.6); 
+  background-color: #70a7e2;
+  border: none;
+  
+}
+
+.icon-size-delete {
+  transform: scale(0.6); 
+  background-color: #bd1f1f;
+  border: none;
+}
+
 
 /* Modal overlay background */
 .modal-overlay {
@@ -264,6 +290,9 @@
 	color: #333;
 }
 
+.modal-close-button:hover {
+  background-color: transparent !important;
+}
 /* Form input styling */
 .modal-content input {
 	width: 100%;
