@@ -7,7 +7,7 @@ import { LoginPage } from "./page/LoginPage";
 import { UploadPage } from "./page/UploadPage";
 import Merge from "./component/from106/Merge";
 import { Taskmanager } from "./component/taskmanager/TaskTableManagement";
-import AddPatientsForm from './component/FormPatient/AddPatientsForm';
+// import AddPatientsForm from './component/FormPatient/AddPatientsForm';
 
 
 let ROOT_URL = "http://localhost/"
@@ -19,7 +19,7 @@ function App() {
     <div style={{ overflowX: "hidden" }}>
       {/* <Main3DRenderer application={application}/> */}
       {/* <Merge /> */}
-      {/* <Taskmanager /> */}
+      <Taskmanager />
     </div>
   );
 }
