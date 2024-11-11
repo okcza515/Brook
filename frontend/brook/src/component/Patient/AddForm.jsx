@@ -40,15 +40,56 @@ const AddPatientsForm = ({ application }) => {
     }
   };
 
+  // const onSubmit = async (e) => {
+  //   e.preventDefault();
+
+  //   if (patientsForm.validateForm()) { // Validate the form
+  //     console.log("Form is valid!"); // Form is valid
+  //     patientsForm.submitForm(); // Call submitForm to log the submitted data
+  //     setErrors({});
+  //   } else {
+  //     console.log("Form errors: ", patientsForm.errors); // Log any validation errors
+  //     setErrors({ ...patientsForm.errors });
+  //   }
+  // };
   const onSubmit = async (e) => {
     e.preventDefault();
-
-    if (patientsForm.validateForm()) { // Validate the form
-      console.log("Form is valid!"); // Form is valid
-      patientsForm.submitForm(); // Call submitForm to log the submitted data
+  
+    if (patientsForm.validateForm()) {
+      console.log("Form is valid!");
+  
+      // สร้าง FormData เพื่อส่งข้อมูลฟอร์ม รวมถึงไฟล์
+      const formData = new FormData();
+      formData.append("hn", formValue.hn);
+      formData.append("firstName", formValue.firstName);
+      formData.append("lastName", formValue.lastName);
+      formData.append("dateOfBirth", formValue.dateOfBirth);
+      formData.append("gender", formValue.gender);
+      formData.append("email", formValue.email);
+      formData.append("telephone", formValue.telephone);
+      if (selectedFile) {
+        formData.append("image", selectedFile); // ส่งไฟล์
+      }
+  
+      try {
+        const response = await fetch('/patient', {
+          method: 'POST',
+          body: formData,
+        });
+  
+        if (response.ok) {
+          alert("Patient added successfully!");
+        } else {
+          alert("Failed to add patient.");
+        }
+      } catch (error) {
+        console.error("Error submitting form:", error);
+        alert("An error occurred while submitting the form.");
+      }
+  
       setErrors({});
     } else {
-      console.log("Form errors: ", patientsForm.errors); // Log any validation errors
+      console.log("Form errors:", patientsForm.errors);
       setErrors({ ...patientsForm.errors });
     }
   };

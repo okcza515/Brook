@@ -15,5 +15,6 @@ class Patient (Record):
 	telephone = StringColumn(length=255)
 	project = Children(reference="Project.patientId")
 	gender = IntegerColumn(enum=Gender)
+	email = StringColumn(length=255)
 	image = StringColumn(length=64)
 	medicalHistory = Children(reference="Project.patientID")

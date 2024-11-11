@@ -70,10 +70,10 @@ export class PatientHandler {
           formErrors.telephone = "required";
           valid = false;
       }
-      if (!this.formValue.image) {
-        formErrors.image = "required";
-        valid = false;
-    }
+    //   if (!this.formValue.image) {
+    //     formErrors.image = "required";
+    //     valid = false;
+    // }
 
       this.errors = formErrors;
       return valid;
