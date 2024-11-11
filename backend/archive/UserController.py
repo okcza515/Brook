@@ -7,22 +7,6 @@ from brook.util.Router import route
 def helloWorld():
     return "<p>This is backend homepage, nothing else!</p>"
 
-@route("/user/login", methods=["POST"])
-def handleLogin():
-    return LoginHandler().handleLoginRequest()
-
-@route("/register", methods=["POST"])
-def handleRegister():
-    return RegisterHandler().handleRegisterRequest()
-
-@route("/getAllUser")
-def handleShowAll():
-    return UserHandler().getUser()
-
-@route("/deleteUserByID", methods=["POST"])
-def handleDeleteUser():
-    return UserHandler().deleteUserByID()
-
 @route("/getAllCase")
 def handleGetAllCase():
     return CaseHandler().getAllCase()

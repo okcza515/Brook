@@ -104,3 +104,21 @@ class UserHandler:
         print(f"userToDelete: {userToDelete}")
         self.session.drop(userToDelete)
         return{'isSuccess': True, 'message': 'Delete User successful!'}
+
+
+
+@route("/user/login", methods=["POST"])
+def handleLogin():
+    return LoginHandler().handleLoginRequest()
+
+@route("/register", methods=["POST"])
+def handleRegister():
+    return RegisterHandler().handleRegisterRequest()
+
+@route("/getAllUser")
+def handleShowAll():
+    return UserHandler().getUser()
+
+@route("/deleteUserByID", methods=["POST"])
+def handleDeleteUser():
+    return UserHandler().deleteUserByID()
