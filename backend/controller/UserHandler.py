@@ -25,12 +25,21 @@ def login():
     if user:
         try:
             ph.verify(user[0].hashedPassword, passwordInput)
+            session['user_id'] = user['id']
+            session['user_name'] = user['userName']
             return {'isSuccess': True, 'message': 'Login success!'} 
         except VerifyMismatchError:
             return {'isSuccess': False, 'message': 'Invalid username or password.'} # Wrong password
         
     return {'isSuccess': False, 'message': 'Invalid username or password.'}  # User not found
-                
+
+@route("/user/logout")
+def logout():
+    if(not session.get('user_id') or not session.get('user_name')):
+        return {'isSuccess': False, 'message': 'Please logged in first'}
+    session.pop('user_id', None)
+    session.pop('user_name', None)
+    return {'isSuccess': True, 'message': 'Logout successful!'}
 
 def getUserByName_backend(userName):
     # checks if the username already exists

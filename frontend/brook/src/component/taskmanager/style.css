@@ -140,15 +140,21 @@
 
   .search-button {
     position: absolute;
-    right: 10px; 
-    top: 55%;
+    left: 90%; 
+    top: 53%;
     transform: translateY(-50%);
-    background: none;
-    border: none;
+    background: none !important;
+    border: none !important;
     cursor: pointer;
     font-size: 14px;
-    color: #333;
-  }  
+    color: #333 !important;
+  }
+  
+  .search-button:hover {
+    background-color: transparent !important;
+  }
+  
+
   
   .search-bar input[type="text"]::placeholder {
     color: #999;
@@ -217,11 +223,108 @@
   
 }
 
-.task-link{
-  text-decoration: none;
+.task-link {
+	text-decoration: none;
+  color: #000000;
 }
 
-.other-tools{
+.task-link:hover {
+	color: #007bff; 
+}
+
+.icon-display {
   display: flex;
-  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  
+}
+
+.icon-size-edit {
+  transform: scale(0.6); 
+  background-color: #70a7e2;
+  border: none;
+  
+}
+
+.icon-size-delete {
+  transform: scale(0.6); 
+  background-color: #bd1f1f;
+  border: none;
+}
+
+
+/* Modal overlay background */
+.modal-overlay {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100vw;
+	height: 100vh;
+	background-color: rgba(0, 0, 0, 0.5);
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	z-index: 1000;
+}
+
+/* Modal content box */
+.modal-content {
+	background-color: #fff;
+	padding: 20px;
+	border-radius: 8px;
+	width: 90%;
+	max-width: 500px;
+	box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+	position: relative;
+}
+
+/* Close button */
+.modal-close-button {
+	position: absolute;
+	top: 15px;
+	left: 90%;
+	background: none;
+	border: none;
+	font-size: 1.5rem;
+	cursor: pointer;
+	color: #333;
+}
+
+.modal-close-button:hover {
+  background-color: transparent !important;
+}
+/* Form input styling */
+.modal-content input {
+	width: 100%;
+	padding: 10px;
+	margin: 8px 0;
+	border: 1px solid #ccc;
+	border-radius: 4px;
+}
+
+/* Form button styling */
+.modal-content button[type="submit"] {
+	width: 100%;
+	padding: 10px;
+	background-color: #007bff;
+	color: white;
+	border: none;
+	border-radius: 4px;
+	cursor: pointer;
+	margin-top: 10px;
+}
+
+.modal-content button[type="submit"]:hover {
+	background-color: #0056b3;
+}
+
+.modal-content button[type="button"] {
+	margin-top: 10px;
+	background-color: rgb(239, 43, 43);
+  border: none;
+	cursor: pointer;
+}
+
+.modal-content button[type="button"]:hover {
+	background-color: rgb(123, 30, 30);
 }
