@@ -8,13 +8,12 @@ from model.Task import Task
 
 from util.DatabaseUtil import getDBSession
 from xerial.DateTimeColumn import DateTimeColumn
+from brook.util.Router import route
 
-class TaskHandler:
-    def __init__(self):
-        self.session = getDBSession()
-                        
-    def getTask(self):
-        taskList: list[Task] = self.session.select(Task, "")
-        return [i.toDict() for i in taskList]
+@route("/getAllTasks")                        
+def getTask(self):
+    session = getDBSession()
+    taskList: list[Task] = self.session.select(Task, "")
+    return [i.toDict() for i in taskList]
         
     
