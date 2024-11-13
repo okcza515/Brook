@@ -8,7 +8,7 @@ from model import Gender
 
 @REGISTER
 class Patient (Record):
-	hn = IntegerColumn(unique=True)
+	hn = IntegerColumn()
 	firstname = StringColumn(length=255)
 	lastname = StringColumn(length=255)
 	dateOfBirth = DateTimeColumn()
@@ -16,4 +16,5 @@ class Patient (Record):
 	project = Children(reference="Project.patientId")
 	gender = IntegerColumn(enum=Gender)
 	image = StringColumn(length=64)
+ 
 	medicalHistory = Children(reference="Project.patientID")

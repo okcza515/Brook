@@ -1,11 +1,11 @@
 import { Main3DRenderer } from "./Main3DRenderer";
-import { PatientAddFormHandler } from "./PatientHandler"
+import { PatientHandler } from "./PatientHandler"
 
 export class BrookApplication{
 	constructor(rootURL){
 		this.rootURL = rootURL;
 		this.main3DRenderer = new Main3DRenderer();
 		this.patient = {};
-		this.patient.addFormHandler = new PatientAddFormHandler();
+		this.patient.addFormHandler = new PatientHandler();
 	}
 }

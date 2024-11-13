@@ -176,10 +176,7 @@ install_menu() {
         1) install_all ;;
         2) install_dependencies ;;
         3) install_frontend ;;
-        4)
-            install_backend
-            create_symlink
-            ;;
+        4) install_backend ;;
         5) setup_database ;;
         6) setup_nginx ;;
         7) create_symlink ;;
