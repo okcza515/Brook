@@ -42,8 +42,8 @@ export function UploadPage() {
       for (let i = 0; i < container.length; i++) {
         const mesh = new THREE.Mesh(geometry, material);
         const scene = new THREE.Scene();
-        scene.background = new THREE.Color( 0xbfe3dd );
-        const light = new THREE.AmbientLight( 0x404040 , 1);
+        scene.background = new THREE.Color(0xbfe3dd);
+        const light = new THREE.AmbientLight(0x404040, 1);
         scene.add(light);
         const camera = new THREE.PerspectiveCamera(
           75,
@@ -57,7 +57,7 @@ export function UploadPage() {
         // Appending rendered to each container
         container[i].innerHTML = ""; // Clear previous render
         container[i].appendChild(renderer.domElement);
-        mesh.rotation.x = -90 * Math.PI/180;
+        mesh.rotation.x = -90 * Math.PI / 180;
         mesh.position.set(0, -yOffset, 0);
         camera.position.set(0, 90, 300);
         scene.add(mesh);
@@ -103,24 +103,33 @@ export function UploadPage() {
   };
 
   return (
-    <div>
-      <div id="upload-button" style={{ margin: "20px 0 0 20px" }}>
-        <input
-          type="file"
-          ref={fileInputRef}
-          style={{ display: "none" }}
-          accept=".stl,.nii,.dicom,.dcm"
-          onChange={handleFileUpload}
-        />
-        <Button onClick={triggerFileInput}>
-          Upload 3D File
-        </Button>
-      </div>
-      <div className="containers">
-        <div className="stl-render" id="stl-render" style={{ width: "400px", height: "300px", margin: "20px" }} />
-        <div className="stl-render" id="stl-render" style={{ width: "400px", height: "300px", margin: "20px" }} />
-        <div className="stl-render" id="stl-render" style={{ width: "400px", height: "300px", margin: "20px" }} />
-        <div className="stl-render" id="stl-render" style={{ width: "400px", height: "300px", margin: "20px" }} />
+    <div style={{ alignContent: "center" }}>
+      <h1 style={{textAlign: "center"}}> Upload Page </h1>
+      <div style={{ display: "flex" }}>
+        <div className="containers">
+          <div className="stl-render" id="stl-render" />
+          <div className="stl-render" id="stl-render" />
+          <div className="stl-render" id="stl-render" />
+          <div className="stl-render" id="stl-render" />
+        </div>
+        <div className="info-box">
+          <div id="upload-button">
+            <input
+              type="file"
+              ref={fileInputRef}
+              style={{ display: "none" }}
+              accept=".stl,.nii,.dicom,.dcm"
+              onChange={handleFileUpload}
+            />
+            <Button onClick={triggerFileInput}>
+              Upload 3D File
+            </Button>
+          </div>
+          <h2 style={{margin: "30px 0 10px 0"}}> Patient Information</h2>
+          <p>Name: xxxxxx</p>
+          <p>Age: xxxxxx</p>
+          <p>ID: xxxxxx</p>
+        </div>
       </div>
     </div>
   );
