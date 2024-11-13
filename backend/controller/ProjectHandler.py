@@ -5,7 +5,6 @@ from brook.model.ProjectMember import ProjectMember
 from brook.model.TaskMember import TaskMember
 
 from brook.util.DatabaseUtil import getDBSession
-from App_init import app
 from xerial.DateTimeColumn import DateTimeColumn
 from datetime import datetime #Datetime mockup
 

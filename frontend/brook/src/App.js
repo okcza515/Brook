@@ -1,27 +1,27 @@
 import { useState, useEffect } from "react";
 import { POST } from "./util/RequestUtil";
-import { Main3DRenderer } from "./component/renderer/Main3DRenderer";
 import { BrookApplication } from "./core/BrookApplication";
-// import { Main3DRenderer } from "./core/Main3DRenderer";
+import { Main3DRenderer } from "./core/Main3DRenderer";
 import { LoginPage } from "./page/LoginPage";
 import { UploadPage } from "./page/UploadPage";
-import Merge from "./component/from106/Merge";
+// import Merge from "./component/from106/Merge";
+//import Merge from "./component/from106/Merge";
 import { Taskmanager } from "./component/taskmanager/TaskTableManagement";
-// import AddPatientsForm from './component/FormPatient/AddPatientsForm';
+import PatientTable from "./component/Patient/Table";
+import AddPatientsForm from "./component/Patient/AddForm";
 
-
-let ROOT_URL = "http://localhost/"
+let ROOT_URL = "http://localhost/";
 
 function App() {
-  let application = new BrookApplication(ROOT_URL);
+	let application = new BrookApplication(ROOT_URL);
 
-  return (
-    <div style={{ overflowX: "hidden" }}>
-      {/* <Main3DRenderer application={application}/> */}
-      {/* <Merge /> */}
-      <Taskmanager />
-    </div>
-  );
+	return (
+		<div style={{ overflowX: "hidden" }}>
+			{/* <Main3DRenderer application={application}/> */}
+			{/* <Merge /> */}
+			<Taskmanager />
+		</div>
+	);
 }
 
 export default App;
