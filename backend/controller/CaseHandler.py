@@ -5,7 +5,8 @@ from brook.model.Project import Project
 from brook.util.DatabaseUtil import getDBSession
 from brook.util.Router import route
 
-@route("/case/getAllCase")
+# test already 1076 paramet !pass
+@route("/case/getAllCase") 
 def getAllCase():
     session = getDBSession()
     caseList: list[DiagnosingCase] = session.select(DiagnosingCase, "")
@@ -42,7 +43,8 @@ def getCaseByID_backend(caseID):
     existing_case: list[DiagnosingCase] = session.select(DiagnosingCase, "WHERE id =?", parameter=[caseID])
     print(f"Query result for {caseID}: {existing_case}")
     return existing_case
-        
+
+# test already 1076 paramet !pass
 @route("/case/getCaseByID", methods=["POST"])
 def getCaseByID_frontend():
     data = request.get_json()  # Parse the incoming JSON data
@@ -50,7 +52,7 @@ def getCaseByID_frontend():
     existing_case = getCaseByID_backend(caseIDInput)
     return [i.toDict() for i in existing_case]
     
-
+# test already 1076 paramet !pass
 @route("/case/createCase", methods=["POST"])
 def createCase():
     session = getDBSession()
@@ -73,6 +75,7 @@ def createCase():
     else:
         return {'isSuccess': False, 'message': 'Create case failed!'}  
 
+# test already 1076 paramet !pass
 @route("/case/editCase", methods=["POST"])
 def editCase():
     #edit details of the case, but not the member
@@ -102,8 +105,10 @@ def editCase():
         else:
             return {'isSuccess': False, 'message': 'Edit case failed!'}
 
-@route("/case/deleteCaseByID", methods=["POST"])
+# test already 1076 paramet !not pass 
+@route("/case/deleteCaseByID", methods=["DELETE"])
 def deleteCaseByID():
+    session = getDBSession()
     data = request.get_json()  # Parse the incoming JSON data
     caseIdInput = int(data.get('caseID', None))
         
@@ -112,13 +117,14 @@ def deleteCaseByID():
         return {'isSuccess': False, 'message': 'The case doesnt exist for deleting!'}
         
     #check if there is any project in this case, if there is, do not delete
-    if (session.select(Project,"WHERE caseID= ?",parameter=[caseIdInput]) != []):
-        return {'isSuccess': False, 'message': 'The case has project(s), cannot delete!'}
+    if session.drop(caseToDelete[0]):
+        print(caseToDelete)
+        return {'isSuccess': True, 'message': 'Delete Case successful!'}
     else:                        
-        if(session.drop(caseToDelete[0])): #No Response รอถาม อจ
-            return{'isSuccess': True, 'message': 'Delete Case successful!'}
-        else:
-            return {'isSuccess': False, 'message': 'Delete Case failed!'}
+        # if(session.drop(caseToDelete[0])): #No Response รอถาม อจ
+        #     return{'isSuccess': True, 'message': 'Delete Case successful!'}
+        # else:
+        return {'isSuccess': False, 'message': 'Delete Case failed!'}
             
 
 
