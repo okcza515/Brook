@@ -7,7 +7,7 @@ import { LoginPage } from "./page/LoginPage";
 import { UploadPage } from "./page/UploadPage";
 import Merge from "./component/from106/Merge";
 import { Taskmanager } from "./component/taskmanager/taskmanagerapp";
-import AddPatientsForm from "./component/Form/AddPatientsForm";
+// import AddPatientsForm from "./component/Form/AddPatientsForm";
 
 let ROOT_URL = "http://localhost/"
 
@@ -17,7 +17,7 @@ function App() {
   return (
     <div style={{ overflowX: "hidden" }}>
       {/* <Main3DRenderer application={application}/> */}
-      {/* <Merge /> */}
+      <Merge />
       {/* <Taskmanager /> */}
     </div>
   );
