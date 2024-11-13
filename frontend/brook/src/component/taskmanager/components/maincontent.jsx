@@ -15,6 +15,8 @@ const MainContent = () => {
 	const [tasks, setTasks] = useState([]);
 	const [searchQuery, setSearchQuery] = useState("");
 	const [showNewTaskForm, setShowNewTaskForm] = useState(false);
+	const [selectedTask, setSelectedTask] = useState(null); //add state to get task
+
 	console.log(tasks);
 	useEffect(() => {
 		fetch("/test.json")
@@ -35,6 +37,10 @@ const MainContent = () => {
 
 	const handleAddTask = (task) => {
 		setTasks((prevTasks) => [...prevTasks, task]);
+	};
+
+	const handleTaskClick = (task) => {
+		setSelectedTask(task); // storage choose task
 	};
 
 	const filteredTasks = filterTasks();
@@ -83,6 +89,22 @@ const MainContent = () => {
 				/>
 			)}
 
+			{selectedTask && ( //see detail in task name 
+				<div className="task-details">
+					<h3>รายละเอียดเพิ่มเติมสำหรับ: {selectedTask.name}</h3>
+					<p><strong>Created At:</strong> {selectedTask.createdAt}</p>
+					<p><strong>Description:</strong> {selectedTask.description}</p>
+					<p><strong>Project ID:</strong> {selectedTask.projectID}</p>
+					<p><strong>Assigned To:</strong> {selectedTask.assignTo}</p>
+					<p><strong>DiagnosingCase ID:</strong> {selectedTask.diagnosingCaseID}</p>
+					<p><strong>Priority:</strong> {selectedTask.priority}</p>
+					<p><strong>Status:</strong> {selectedTask.status}</p>
+					<p><strong>Updated At:</strong> {selectedTask.updatedAt}</p>
+					<p><strong>Completed At:</strong> {selectedTask.completedAt}</p>
+					<Button onClick={() => setSelectedTask(null)}>Close</Button>
+				</div>
+			)}
+
 			{filteredTasks.length > 0 ? (
 				<Table>
 					<TableHeader>
@@ -103,7 +125,11 @@ const MainContent = () => {
 						{filteredTasks.map((task, index) => (
 							<TableRow key={index}>
 								<TableCell>
-									<a href="#" className="task-link">
+									<a href="#" className="task-link" onClick={(e) => {
+											e.preventDefault(); // prevent refresh page
+											handleTaskClick(task);
+										}}
+									>
 										{task.name}
 									</a>
 								</TableCell>
