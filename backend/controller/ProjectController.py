@@ -139,6 +139,7 @@ def createProject():
         "projectName": projectNameInput,
         "description": descriptionInput,
         "priority": priorityInput,
+        "startDateTime": startDateTimeInput
     })
                 
     if (session.insert(new_project)):  # Checks if the inserting is success
@@ -186,7 +187,7 @@ def editProject():
             return {'isSuccess': False, 'message': 'Edit project failed!'}
 
 # test already 1076 paramet !pass 
-@route("/project/deleteProjectByID", methods=["POST"])
+@route("/project/deleteProjectByID", methods=["DELETE"])
 def deleteProjectByID():
     session = getDBSession()
     data = request.get_json()  # Parse the incoming JSON data
