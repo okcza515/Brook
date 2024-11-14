@@ -43,8 +43,8 @@ export function UploadPage() {
         const mesh = new THREE.Mesh(geometry, material);
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(0xbfe3dd);
-        const light = new THREE.AmbientLight(0x404040, 1);
-        scene.add(light);
+        // const light = new THREE.AmbientLight(0x404040, 1);
+        // scene.add(light);
         const camera = new THREE.PerspectiveCamera(
           75,
           4 / 3,
@@ -103,10 +103,10 @@ export function UploadPage() {
   };
 
   return (
-    <div style={{ alignContent: "center" }}>
-      <h1 style={{textAlign: "center"}}> Upload Page </h1>
-      <div style={{ display: "flex" }}>
-        <div className="containers">
+    <div>
+      <h1> Upload Page </h1>
+      <div className="boxcontainer">
+        <div className="render-container">
           <div className="stl-render" id="stl-render" />
           <div className="stl-render" id="stl-render" />
           <div className="stl-render" id="stl-render" />
@@ -117,7 +117,7 @@ export function UploadPage() {
             <input
               type="file"
               ref={fileInputRef}
-              style={{ display: "none" }}
+              className="hidden-input"
               accept=".stl,.nii,.dicom,.dcm"
               onChange={handleFileUpload}
             />
@@ -125,7 +125,8 @@ export function UploadPage() {
               Upload 3D File
             </Button>
           </div>
-          <h2 style={{margin: "30px 0 10px 0"}}> Patient Information</h2>
+          <br />
+          <h2> Patient Information</h2> {/* To be modified */}
           <p>Name: xxxxxx</p>
           <p>Age: xxxxxx</p>
           <p>ID: xxxxxx</p>
