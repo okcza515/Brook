@@ -17,7 +17,7 @@ const MainContent = () => {
 	const [showNewTaskForm, setShowNewTaskForm] = useState(false);
 	console.log(tasks);
 	useEffect(() => {
-		fetch("/test.json")
+		fetch("http://127.0.0.1:5000/sampledata")
 			.then((response) => response.json())
 			.then((data) => setTasks(data))
 			.catch((error) => console.error("Error fetching tasks:", error));
@@ -38,6 +38,26 @@ const MainContent = () => {
 	};
 
 	const filteredTasks = filterTasks();
+
+	const handleAlert = (taskName) => {
+		alert(taskName);
+	 };
+
+	const handleDelete = (projectname) => {
+        // Send DELETE request to Flask backend
+        fetch(`http://127.0.0.1:5000/delete_task/${projectname}`, {
+            method: 'DELETE',
+        })
+            .then(response => response.json())
+            .then(data => {
+                console.log(data.message);
+                // Remove deleted task from the state
+                setTasks(tasks.filter(task => task.name !== projectname));
+            })
+            .catch(error => {
+                console.error('There was an error deleting the task!', error);
+            });
+    };
 
 	return (
 		<main className="main-content">
@@ -145,7 +165,7 @@ const MainContent = () => {
 										</a>
 									</Button>
 
-									<Button className="icon-size-delete">
+									<Button className="icon-size-delete" onClick={() => handleDelete(task.name)}>
 										<a href="#">
 											<svg
 												viewBox="0 0 24 24"
