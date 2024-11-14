@@ -1,5 +1,5 @@
 import React from 'react';
-import './Table.css'; // ตรวจสอบว่าคุณได้ import ไฟล์ CSS เข้ามาด้วย
+import '../../styles/patientTable.css'; // ตรวจสอบว่าคุณได้ import ไฟล์ CSS เข้ามาด้วย
 
 const PatientTable = () => {
   const patients = [
