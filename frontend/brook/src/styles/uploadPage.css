@@ -1,40 +1,149 @@
-h1 {
-    text-align: center;
+body {
+    background-color: #d2f7dc;
 }
 
-.boxcontainer {
+.top-bar {
     display: flex;
-    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.top-bar-item {
+    padding: 10px 20px;
+    font-size: 16px;
+    color: #666;
+    border-bottom: 2px solid transparent;
+}
+
+.top-bar-item.active {
+    color: #333;
+    font-weight: bold;
+    border-bottom: 2px solid #4caf50;
+}
+
+.top-bar-item.passive {
+    border-bottom: 2px solid #a3a3a3;
+}
+
+.page-box {
+    display: flex;
+    justify-content: center;
+}
+
+.page-button {
+    height: 50px;
+    font-size: 22px;
+    margin: 5px 20px;
+    
+}
+
+.page-button.active {
+    background-color: #f9fd0e;
+    border: #2f8000 solid;
+    color: #1e5300;
+}
+
+.box-container {
+    display: flex;
+    /* flex-wrap: wrap; */
+}
+
+.toolsbox {
+    display: flex;
+    width: 120px;
+    margin: 20px 10px 20px 20px;
+    flex-direction: column;
+    align-content: space-evenly;
+}
+
+.tool-button {
+    height: 50px;
+    margin-bottom: 10px;
+    text-align: center;
 }
 
 .render-container {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    width: 70%;
-    margin: 20px;
+    width: 60%;
+    margin: 20px 10px 20px 10px;
     padding: 20px;
-    outline-style: solid;
-    outline-color: red;
+    border-radius: 0.25rem;
+    outline: #619874 solid;
 }
 
 .stl-render {
     width: 400px;
     height: 300px;
-    margin: 20px;
+    /* margin: 20px; */
     outline-style: solid;
-    outline-color: lightblue;
+    outline-color: rgb(200, 200, 200);
 }
 
 .info-box {
     width: 350px;
-    /* height: 500px; */
-    margin: 20px;
+    margin: 20px 20px 20px 10px;
     padding: 20px;
+    outline: #619874 solid;
+    border-radius: 0.25rem;
+    color: #333333;
+}
+
+.info-box h2 {
+    color: #4d8383;
+}
+
+.upload-button {
+    background-color:#4caf50;
+    border: #4caf50 solid;
+}
+
+.upload-button:hover {
+    background-color:#4dca52;
+    border: #4dca52 solid;
+}
+
+.button-container {
+    display: flex;
+    justify-content: center;
+}
+
+.instruction-box {
+    width: 70%;
+    margin: auto;
+    padding: 20px;
+    border-radius: 10px;
+    color: #333333;
+}
+
+.instruction-box h2 {
+    margin-bottom: 10px;
+    color: #4d8383;
+}
+
+.instruction-box p {
+    margin: 5px 0;
+}
+
+.textbox {
+    background-color: #eeeeee;
+    outline-color: #c4c4c4;
     outline-style: solid;
-    outline-color: red;
+    outline-width: 1px;
+    border-radius: 10px;
+    padding: 10px;
 }
 
 .hidden-input {
     display: none;
 }
+
+Button:disabled {
+    background-color: #c4e3d1;
+    color: #67a28f;
+    border: #619874 solid;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
