@@ -57,23 +57,25 @@ def getCaseByID_frontend():
 def createCase():
     session = getDBSession()
     data = request.get_json()  # Parse the incoming JSON data
-    projectIdInput = int(data.get('projectID', None))
+    # projectIdInput = int(data.get('projectID', None))
     diagnosisDescriptionInput = data.get('diagnosisDescription', None)
     priorityInput = int(data.get('priority', None))
     doctor_userID_Input = int(data.get('doctor_userID', None))
-        
-    print(f"get form: {projectIdInput} {diagnosisDescriptionInput} {priorityInput} {doctor_userID_Input}")
-                
+    patientID_Input = int(data.get('patientID', None))
+
+    print(f"get form: {patientID_Input} {diagnosisDescriptionInput} {priorityInput} {doctor_userID_Input}")
+
     new_case = DiagnosingCase().fromDict({
-        "projectID": projectIdInput,
+        # "projectID": projectIdInput,
         "diagnosisDescription": diagnosisDescriptionInput,
         "priority": priorityInput,
-        "doctor_userID": doctor_userID_Input
+        "doctor_userID": doctor_userID_Input,
+        "patientID": patientID_Input
         })
     if (session.insert(new_case)):  # Checks if the inserting is success
         return{'isSuccess': True, 'message': 'Create case successfully!'}
     else:
-        return {'isSuccess': False, 'message': 'Create case failed!'}  
+        return {'isSuccess': False, 'message': 'Create case failed!'}
 
 # test already 1076 paramet !pass
 @route("/case/editCase", methods=["POST"])
