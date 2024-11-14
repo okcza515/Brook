@@ -1,8 +1,9 @@
-import React from 'react';
-import './Table.css'; // ตรวจสอบว่าคุณได้ import ไฟล์ CSS เข้ามาด้วย
+import React, { useState } from 'react';
+import '../../styles/patientTable.css';
+import Button from "../reusable/Button";
 
-const PatientTable = () => {
-  const patients = [
+const PatientTable = ({ application }) => {
+  const [patients, setPatients] = useState([
     {
       hn: '001',
       firstName: 'John',
@@ -23,10 +24,15 @@ const PatientTable = () => {
       tel: '987-654-3210',
       picture: 'https://via.placeholder.com/50',
     },
-  ];
+  ]);
+
+  // Handler to delete a patient entry
+  const handleDelete = (hn) => {
+    setPatients(patients.filter((patient) => patient.hn !== hn));
+  };
 
   return (
-    <div>
+    <div className="table-container">
       <table className="PatientTable" cellPadding="10" cellSpacing="0">
         <thead>
           <tr>
@@ -38,11 +44,12 @@ const PatientTable = () => {
             <th>Email</th>
             <th>Tel</th>
             <th>Picture</th>
+            <th>Action</th>
           </tr>
         </thead>
         <tbody>
-          {patients.map((patient, index) => (
-            <tr key={index}>
+          {patients.map((patient) => (
+            <tr key={patient.hn}>
               <td>{patient.hn}</td>
               <td>{patient.firstName}</td>
               <td>{patient.lastName}</td>
@@ -51,7 +58,20 @@ const PatientTable = () => {
               <td>{patient.email}</td>
               <td>{patient.tel}</td>
               <td>
-                <img className="PatientPicture" src={patient.picture} alt={`${patient.firstName} ${patient.lastName}`} />
+                <img
+                  className="PatientPicture"
+                  src={patient.picture}
+                  alt={`${patient.firstName} ${patient.lastName}`}
+                />
+              </td>
+              <td>
+                <Button 
+                  type="button" 
+                  onClick={() => handleDelete(patient.hn)} 
+                  className="delete-button"
+                >
+                  Delete
+                </Button>
               </td>
             </tr>
           ))}
