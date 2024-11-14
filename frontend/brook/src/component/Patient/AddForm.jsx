@@ -3,7 +3,7 @@ import { Input } from "../reusable/Input";
 import React, { useState, useEffect } from "react";
 import  SelectComponent  from "../reusable/Select"
 import Form from "../reusable/Form"
-import '../../styles/form.css'
+import '../../styles/patientForm.css'
 const AddPatientsForm = ({ application }) => {
   const patientsForm = application.patient.addFormHandler;
 

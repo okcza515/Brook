@@ -28,7 +28,7 @@ def getProjectByID_backend(projectID):
 
 
 # test already 1076 paramet !pass
-@route("/project/getProjectByID", methods=["POST"])
+@route("/project/getProjectByID")
 def getProjectByID_frontend():
     data = request.get_json()  # Parse the incoming JSON data
     projectID = int(data.get('projectID', None))
@@ -36,7 +36,7 @@ def getProjectByID_frontend():
         
     return [i.toDict() for i in existing_project]
 
-@route("/project/getProjectByProjectName", methods=["POST"])
+@route("/project/getProjectByProjectName")
 def getProjectByProjectName():
     session = getDBSession()
     #list all project of the projectID
@@ -58,7 +58,7 @@ def getProjectMember_backend(projectID, userID):
         
     return existing_project_member
 
-@route("/project/getProjectMember", methods=["POST"])    
+@route("/project/getProjectMember")    
 def getProjectMember_frontend():
     data = request.get_json()  # Parse the incoming JSON data
     projectID = int(data.get('projectID', None))
