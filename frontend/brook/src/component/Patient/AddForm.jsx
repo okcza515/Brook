@@ -40,56 +40,15 @@ const AddPatientsForm = ({ application }) => {
     }
   };
 
-  // const onSubmit = async (e) => {
-  //   e.preventDefault();
-
-  //   if (patientsForm.validateForm()) { // Validate the form
-  //     console.log("Form is valid!"); // Form is valid
-  //     patientsForm.submitForm(); // Call submitForm to log the submitted data
-  //     setErrors({});
-  //   } else {
-  //     console.log("Form errors: ", patientsForm.errors); // Log any validation errors
-  //     setErrors({ ...patientsForm.errors });
-  //   }
-  // };
   const onSubmit = async (e) => {
     e.preventDefault();
-  
-    if (patientsForm.validateForm()) {
-      console.log("Form is valid!");
-  
-      // สร้าง FormData เพื่อส่งข้อมูลฟอร์ม รวมถึงไฟล์
-      const formData = new FormData();
-      formData.append("hn", formValue.hn);
-      formData.append("firstName", formValue.firstName);
-      formData.append("lastName", formValue.lastName);
-      formData.append("dateOfBirth", formValue.dateOfBirth);
-      formData.append("gender", formValue.gender);
-      formData.append("email", formValue.email);
-      formData.append("telephone", formValue.telephone);
-      if (selectedFile) {
-        formData.append("image", selectedFile); // ส่งไฟล์
-      }
-  
-      try {
-        const response = await fetch('/patient', {
-          method: 'POST',
-          body: formData,
-        });
-  
-        if (response.ok) {
-          alert("Patient added successfully!");
-        } else {
-          alert("Failed to add patient.");
-        }
-      } catch (error) {
-        console.error("Error submitting form:", error);
-        alert("An error occurred while submitting the form.");
-      }
-  
+
+    if (patientsForm.validateForm()) { // Validate the form
+      console.log("Form is valid!"); // Form is valid
+      patientsForm.submitForm(); // Call submitForm to log the submitted data
       setErrors({});
     } else {
-      console.log("Form errors:", patientsForm.errors);
+      console.log("Form errors: ", patientsForm.errors); // Log any validation errors
       setErrors({ ...patientsForm.errors });
     }
   };
@@ -108,19 +67,19 @@ const AddPatientsForm = ({ application }) => {
           onChange={setValueHandler}
         />
         <div className="error-text">{errors.hn}</div>
-        <label htmlFor="patients-firstName">FirstName</label>
+        <label htmlFor="patients-firstname">FirstName</label>
         <Input
-          value={formValue["firstName"]}
-          id="patients-firstName"
-          name="firstName"
+          value={formValue["firstname"]}
+          id="patients-firstname"
+          name="firstname"
           onChange={setValueHandler}
         />
         <div className="error-text">{errors.firstName}</div>
-        <label htmlFor="patients-lastName">LastName</label>
+        <label htmlFor="patients-lastname">LastName</label>
         <Input
-          value={formValue["lastName"]}
-          id="patients-lastName"
-          name="lastName"
+          value={formValue["lastname"]}
+          id="patients-lastname"
+          name="lastname"
           onChange={setValueHandler}
         />
         <div className="error-text">{errors.lastName}</div>

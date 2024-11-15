@@ -8,7 +8,7 @@ import { UploadPage } from "./page/UploadPage";
 //import Merge from "./component/from106/Merge";
 //import { Taskmanager } from "./component/taskmanager/TaskTableManagement";
 import PatientTable from "./component/Patient/Table";
-import AddPatientsForm from "./component/Patient/AddForm";
+import AddPatientsForm from "./component/Patient/TryAddForm";
 
 let ROOT_URL = "http://localhost/";
 
