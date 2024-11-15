@@ -18,14 +18,15 @@ export class PatientHandler {
   getDefaultField() {
     return this.defaultField;
   }
-  
+
   setFormValue(field, value) {
     this.formValue = { ...this.formValue, [field]: value }; // Create a new object
-}
+  }
 
   getFormValue() {
     return this.formValue;
   }
+
   setSelectedFile(file) {
     this.selectedFile = file;
   }
@@ -49,16 +50,15 @@ export class PatientHandler {
       }
     });
 
-    this.errors = formErrors;
+    this.errors = formErrors; // เก็บข้อผิดพลาดใน errors
     return valid;
-}
+  }
 
-submitForm() {
-  console.log("Submitted form: ", this.formValue);
-}
-  
-resetForm() {
+  submitForm() {
+    console.log("Submitted form: ", this.formValue);
+  }
+
+  resetForm() {
     this.formValue = { ...this.defaultField };
   }
-  
 }

@@ -1,4 +1,5 @@
 import React from 'react';
+import '../../styles/patientForm.css';
 
 const Form = ({ children, onSubmit, className }) => {
   // สร้างกลุ่ม form-group สำหรับทุกสอง children ต่อเนื่อง (label + input)

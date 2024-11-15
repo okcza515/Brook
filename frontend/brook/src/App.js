@@ -24,6 +24,7 @@ function App() {
           <Route path="/" element={<LoginPage />} />
           {/* <Route path="/register" element={<RegisterPage />} /> */}
           <Route path="/upload" element={<UploadPage />} />
+          <Route path="/PatientForm" element ={<AddPatientsForm application={application} />}/>
           {/* Add more routes as needed */}
         </Routes>
       </div>
