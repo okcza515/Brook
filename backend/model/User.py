@@ -3,7 +3,7 @@ from xerial.Record import Record
 from xerial.StringColumn import StringColumn
 from xerial.IntegerColumn import IntegerColumn
 from xerial.Children import Children
-from brook.model import UserRole
+from model.UserRole import UserRole
 
 @REGISTER
 class User (Record):

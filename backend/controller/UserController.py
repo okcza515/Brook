@@ -1,7 +1,7 @@
-from brook.controller.Authentication import LoginHandler, RegisterHandler, UserHandler
-from brook.controller.CaseHandler import CaseHandler
-from brook.controller.ProjectHandler import ProjectHandler
-from brook.util.Router import route
+from controller.Authentication import LoginHandler, RegisterHandler, UserHandler
+from controller.CaseHandler import CaseHandler
+from controller.ProjectHandler import ProjectHandler
+from util.Router import route
 
 @route("/")
 def helloWorld():
