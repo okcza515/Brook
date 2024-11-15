@@ -328,3 +328,89 @@
 .modal-content button[type="button"]:hover {
 	background-color: rgb(123, 30, 30);
 }
+
+/* Modal AddTask ขนาดปกติสำหรับหน้าจอใหญ่ */
+.form-label {
+	display: flex;
+	flex-direction: column;
+	font-size: 0.8rem;
+	margin-bottom: 0.5rem;
+	color: #333;
+}
+
+.form-input {
+	padding: 8px;
+	margin-top: 0.3rem;
+	border: 1px solid #ccc;
+	border-radius: 4px;
+	font-size: 0.5rem;
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.modal-content h2 {
+	margin-bottom: 1rem;
+	font-size: 1.2rem;
+}
+
+.modal-content button[type="submit"],
+.modal-content button[type="button"] {
+	margin-top: 0.5rem;
+	font-size: 0.9rem;
+}
+
+/* Responsive Design สำหรับหน้าจอที่กว้างไม่เกิน 1600px */
+@media (max-width: 1600px) {
+	.form-label {
+		font-size: 0.5rem; /* ปรับขนาด font ให้เล็กลง */
+		margin-bottom: 0.2rem;
+	}
+
+	.form-input {
+		padding: 4px; /* ลด padding ของ input */
+		font-size: 0.5rem; /* ลดขนาด font ของ input */
+	}
+
+	.modal-content h2 {
+		margin-bottom: 0.5rem;
+		font-size: 0.6rem; /* ปรับขนาด font ของหัวเรื่อง */
+	}
+
+	.modal-content button[type="submit"],
+	.modal-content button[type="button"] {
+		margin-top: 0.3rem;
+		font-size: 0.5rem; /* ลดขนาด font ของปุ่ม */
+	}
+}
+
+/* Modal EditTask ขนาดปกติสำหรับหน้าจอใหญ่ */
+.edit-form-label {
+	display: flex;
+	flex-direction: column;
+	font-size: 0.8rem;
+	margin-bottom: 0.2rem;
+	color: #333;
+}
+
+.edit-form-input {
+	padding: 8px;
+	margin-top: 0.3rem;
+	border: 1px solid #ccc;
+	border-radius: 4px;
+	font-size: 0.8rem;
+	width: 100%;
+	box-sizing: border-box;
+}
+
+/* Responsive Design สำหรับหน้าจอที่กว้างไม่เกิน 1600px */
+@media (max-width: 1600px) {
+	.edit-form-label {
+		font-size: 0.5rem; /* ปรับขนาด font ให้เล็กลง */
+		margin-bottom: 0.2rem;
+	}
+
+	.edit-form-input {
+		padding: 4px; /* ลด padding ของ input */
+		font-size: 0.5rem; /* ลดขนาด font ของ input */
+	}
+}
