@@ -50,9 +50,10 @@ textarea:focus {
 
 /* Submit Button Container */
 .submit-button-container {
-  grid-column: 1;
   margin-top: 1rem;
-  text-align: center;
+  display:flex;
+  gap: 1rem;
+  justify-content: center;
 }
 
 /* Error Text */

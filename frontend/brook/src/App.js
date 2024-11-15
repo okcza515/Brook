@@ -10,7 +10,7 @@ import { UploadPage } from "./page/UploadPage";
 //import Merge from "./component/from106/Merge";
 //import { Taskmanager } from "./component/taskmanager/TaskTableManagement";
 import PatientTable from "./component/Patient/Table";
-import AddPatientsForm from "./component/Patient/TryAddForm";
+import AddPatientsForm from "./component/Patient/AddForm";
 
 let ROOT_URL = "http://localhost/";
 
@@ -25,6 +25,7 @@ function App() {
           {/* <Route path="/register" element={<RegisterPage />} /> */}
           <Route path="/upload" element={<UploadPage />} />
           <Route path="/PatientForm" element ={<AddPatientsForm application={application} />}/>
+          <Route path="/PatientTable" element ={<PatientTable application={application} />}/>
           {/* Add more routes as needed */}
         </Routes>
       </div>
