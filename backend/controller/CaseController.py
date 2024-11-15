@@ -1,9 +1,9 @@
 from flask import Flask, request, session
 from flask_session import Session
-from brook.model.DiagnosingCase import DiagnosingCase
-from brook.model.Project import Project
-from brook.util.DatabaseUtil import getDBSession
-from brook.util.Router import route
+from model.DiagnosingCase import DiagnosingCase
+from model.Project import Project
+from util.DatabaseUtil import getDBSession
+from util.Router import route
 
 # test already 1076 paramet !pass
 @route("/case/getAllCase") 

@@ -1,14 +1,14 @@
 from flask import Flask, request, session
 from flask_session import Session
-from brook.model.Project import Project
-from brook.model.ProjectMember import ProjectMember
-from brook.model.TaskMember import TaskMember
-from brook.model.Task import Task
+from model.Project import Project
+from model.ProjectMember import ProjectMember
+from model.TaskMember import TaskMember
+from model.Task import Task
 
-from brook.util.DatabaseUtil import getDBSession
+from util.DatabaseUtil import getDBSession
 from xerial.DateTimeColumn import DateTimeColumn
 from datetime import datetime #Datetime mockup
-from brook.util.Router import route
+from util.Router import route
 
         
 # test already 1076 paramet !pass 
@@ -100,7 +100,8 @@ def deleteProjectMember():
     projectIdInput = int(data.get('projectID', None))
     userIdInput = int(data.get('userID', None))
         
-    existing_project_member = self.getProjectMember_backend(projectIdInput)
+    #existing_project_member = self.getProjectMember_backend(projectIdInput)
+    existing_project_member = getProjectMember_backend(projectIdInput)
 
     if (existing_project_member == []):
         return {'isSuccess': False, 'message': 'The project member doesnt exist!'}

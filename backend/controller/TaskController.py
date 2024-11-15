@@ -9,7 +9,7 @@ import json
 
 from util.DatabaseUtil import getDBSession
 from xerial.DateTimeColumn import DateTimeColumn
-from brook.util.Router import route
+from util.Router import route
 
 @route("/getAllTasks")                        
 def getTask(self):
@@ -17,7 +17,8 @@ def getTask(self):
     taskList: list[Task] = self.session.select(Task, "")
     return [i.toDict() for i in taskList]
 
-DATA_FILE = "/home/kalamapraw/Brook/frontend/brook/public/test.json"
+#DATA_FILE = "/home/kalamapraw/Brook/frontend/brook/public/test.json"
+DATA_FILE = "/home/phonlakit/Brook/backend/test.json"
 
 @route("/sampledata")
 def sampledata():
