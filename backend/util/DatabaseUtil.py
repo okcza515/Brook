@@ -4,7 +4,7 @@ from xerial.DBSessionBase import DBSessionBase
 import json
 
 def getDBSession() -> DBSessionBase:
-	path = '../config/Database.json'
+	path = 'config/Database.json'
 	with open(path) as fd:
 		config = json.load(fd)
 	session: PostgresDBSession = PostgresDBSession(config)
