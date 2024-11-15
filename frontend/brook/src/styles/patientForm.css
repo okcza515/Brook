@@ -1,0 +1,77 @@
+/* General Form Container */
+.form-container {
+  display: grid;
+  grid-template-columns: 1fr;
+  max-width: 1000px;
+  gap: 1rem;
+  padding: 20px;
+  background-color: hsl(0, 0%, 100%);
+  border-radius: 12px; 
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15); 
+  margin: 20px auto;
+  color: #333;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Form Group */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem; 
+}
+
+/* Labels */
+.form-group label {
+  font-size: 14px;
+  color: #3a4b61;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+/* Input Fields */
+input,
+select,
+textarea {
+  padding: 12px; 
+  font-size: 14px;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  background-color: #f4f6f8;
+  color: #555;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #3a4b61;
+  background-color: #eef3f8;
+}
+
+/* Submit Button Container */
+.submit-button-container {
+  grid-column: 1;
+  margin-top: 1rem;
+  text-align: center;
+}
+
+/* Error Text */
+.error-text {
+  color: red;
+  font-size: 12px;
+  margin-top: 0.25rem;
+}
+
+/* Responsive Adjustments for Smaller Screens */
+@media (max-width: 768px) {
+  .form-container {
+    padding: 15px;
+  }
+
+  input,
+  select,
+  textarea {
+    padding: 10px;
+    font-size: 12px;
+  }
+}

@@ -1,4 +1,4 @@
-export class PatientAddFormHandler {
+export class PatientHandler {
     constructor() {
       this.defaultField = {
         hn: "",
@@ -11,6 +11,8 @@ export class PatientAddFormHandler {
         doctorId: "",
       };
       this.formValue = { ...this.defaultField };
+      this.errors = {};
+      this.selectedFile = null;
     }
   
     getDefaultField() {
@@ -18,18 +20,74 @@ export class PatientAddFormHandler {
     }
     
     setFormValue(field, value) {
-      this.formValue[field] = value;
-    }
+      this.formValue = { ...this.formValue, [field]: value }; // Create a new object
+  }
+  
   
     getFormValue() {
       return this.formValue;
     }
-  
-    submitForm() {
-      console.log("Submitted form: ", this.formValue);
+    setSelectedFile(file) {
+      this.selectedFile = file;
     }
+
+    handleTelephoneChange(value) {
+      // Validate telephone input to allow up to 10 digits
+      if (/^\d{0,10}$/.test(value)) {
+        this.setFormValue("telephone", value);
+      }
+    }
+
+    validateForm() {
+      let formErrors = {};
+      let valid = true;
+
+      if (!this.formValue.hn) {
+          formErrors.hn = "required";
+          valid = false;
+      }
+      if (!this.formValue.firstName) {
+          formErrors.firstName = "required";
+          valid = false;
+      }
+      if (!this.formValue.lastName) {
+          formErrors.lastName = "required";
+          valid = false;
+      }
+      if (!this.formValue.dateOfBirth) {
+          formErrors.dateOfBirth = "required";
+          valid = false;
+      }
+      if (!this.formValue.gender) {
+          formErrors.gender = "required";
+          valid = false;
+      }
+      if (!this.formValue.email) {
+          formErrors.email = "required";
+          valid = false;
+      }
+      if (!this.formValue.telephone) {
+          formErrors.telephone = "required";
+          valid = false;
+      }
+      if (!this.formValue.image) {
+        formErrors.image = "required";
+        valid = false;
+    }
+
+      this.errors = formErrors;
+      return valid;
+  }
+  
+  submitForm() {
+    console.log("Submitted form: ", this.formValue);
+  }
     
-    resetForm() {
+  resetForm() {
       this.formValue = { ...this.defaultField };
     }
+    
 }
+
+
+

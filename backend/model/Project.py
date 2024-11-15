@@ -10,13 +10,12 @@ from xerial.DateTimeColumn import DateTimeColumn
 
 @REGISTER
 class Project (Record):
+    caseID = IntegerColumn(foreignKey="DiagnosingCase.id",isIndex=True)
     projectName = StringColumn(length=128,isNotNull=True)
     description = StringColumn(length=-1)
-    patientID = IntegerColumn(foreignKey="Patient.id",isIndex=True)
     priority = IntegerColumn(enum=ProjectPriority,isNotNull=True,default=1)
     status = IntegerColumn(enum=ProjectStatus,isNotNull=True,default=1)
-    createdByUserID = IntegerColumn(foreignKey="User.id",isIndex=True)
     startDateTime = DateTimeColumn()
     completedDateTime = DateTimeColumn()
     
-    ownedCase = Children(reference='DiagnosingCase.projectID')
+    task = Children(reference="Task.projectID")
