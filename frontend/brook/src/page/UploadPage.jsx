@@ -7,7 +7,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 export function UploadPage() {
   const fileInputRef = useRef(null);
-  // const [scene, setScene] = useState(null);
+  const [activeProcess, setActiveProcess] = useState("Pre-processing");
+  const [isUpload, setIsUpload] = useState(false);
 
   const handleFileUpload = (event) => {
     const file = event.target.files[0];
@@ -42,9 +43,9 @@ export function UploadPage() {
       for (let i = 0; i < container.length; i++) {
         const mesh = new THREE.Mesh(geometry, material);
         const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0xbfe3dd);
-        const light = new THREE.AmbientLight(0x404040, 1);
-        scene.add(light);
+        scene.background = new THREE.Color(0xecfffa);
+        // const light = new THREE.AmbientLight(0x404040, 1);
+        // scene.add(light);
         const camera = new THREE.PerspectiveCamera(
           75,
           4 / 3,
@@ -93,6 +94,7 @@ export function UploadPage() {
       }
     };
     reader.readAsArrayBuffer(file);
+    setIsUpload(true)
   };
 
   const loadNIFTIFile = (file) => { }
@@ -103,32 +105,76 @@ export function UploadPage() {
   };
 
   return (
-    <div style={{ alignContent: "center" }}>
-      <h1 style={{textAlign: "center"}}> Upload Page </h1>
-      <div style={{ display: "flex" }}>
-        <div className="containers">
-          <div className="stl-render" id="stl-render" />
-          <div className="stl-render" id="stl-render" />
-          <div className="stl-render" id="stl-render" />
-          <div className="stl-render" id="stl-render" />
+    <div>
+      <div className="top-bar">
+        <div
+          className={`top-bar-item ${activeProcess === "Pre-processing" ? "active" : "passive"}`}
+        >
+          Pre-processing
+        </div>
+        <div
+          className={`top-bar-item ${activeProcess === "Processing" ? "active" : "passive"}`}
+        >
+          Processing
+        </div>
+        <div
+          className={`top-bar-item ${activeProcess === "Post-processing" ? "active" : "passive"}`}
+        >
+          Post-processing
+        </div>
+      </div>
+      <div className="page-box">
+      <Button className="page-button active" disabled>Upload</Button>
+      <Button className="page-button" disabled>Segmentation</Button>
+      <Button className="page-button" disabled>Clean</Button>
+      </div>
+      <div className="box-container">
+        <div className="toolsbox">
+          <Button className="tool-button" disabled>Marker</Button>
+          <Button className="tool-button" disabled>Section</Button>
+          <Button className="tool-button" disabled>Plane</Button>
+          <Button className="tool-button" disabled>Dimension</Button>
+        </div>
+        <div className="render-container">
+          <div className={`${isUpload ? "stl-render" : ""}`} id="stl-render" />
+          <div className={`${isUpload ? "stl-render" : ""}`} id="stl-render" />
+          <div className={`${isUpload ? "stl-render" : ""}`} id="stl-render" />
+          <div className={`${isUpload ? "stl-render" : ""}`} id="stl-render" />
         </div>
         <div className="info-box">
-          <div id="upload-button">
+          <div className="button-container">
             <input
               type="file"
               ref={fileInputRef}
-              style={{ display: "none" }}
+              className="hidden-input"
               accept=".stl,.nii,.dicom,.dcm"
               onChange={handleFileUpload}
             />
-            <Button onClick={triggerFileInput}>
+            <Button className="upload-button" onClick={triggerFileInput}>
               Upload 3D File
             </Button>
           </div>
-          <h2 style={{margin: "30px 0 10px 0"}}> Patient Information</h2>
-          <p>Name: xxxxxx</p>
-          <p>Age: xxxxxx</p>
-          <p>ID: xxxxxx</p>
+          <br />
+          {
+            isUpload ? (
+              <>
+                <h2> Patient Information</h2>
+                <div className="textbox">
+                  <p>Name: xxxxxx</p>
+                  <p>Age: xxxxxx</p>
+                  <p>ID: xxxxxx</p>
+                </div>
+              </>
+            ) : null
+          }
+        </div>
+      </div>
+      <div className="instruction-box">
+        <h2>Instructions</h2>
+        <div className="textbox">
+          <p>1. Click on "Upload 3D File" to upload your STL, NIFTI, or DICOM file.</p>
+          <p>2. The 3D model will be displayed in multiple views.</p>
+          <p>3. Make sure the file is in a supported format.</p>
         </div>
       </div>
     </div>

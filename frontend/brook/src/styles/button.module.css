@@ -16,6 +16,7 @@
 
 .default:hover {
   background-color: #282828;
+  cursor: pointer;
 }
 
 .outline {
@@ -27,3 +28,11 @@
 .outline:hover {
   background-color: #12121214;
 }
+
+/* .btn:disabled {
+  background-color: #c4e3d1;
+  color: #67a28f;
+  border: #619874 solid;
+  cursor: not-allowed;
+  pointer-events: none;
+} */

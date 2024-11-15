@@ -11,7 +11,7 @@ from datetime import datetime #Datetime mockup
 from brook.util.Router import route
 
         
-
+# test already 1076 paramet !pass 
 @route("/project/getAllProject")
 def getAllProject():
     session = getDBSession()
@@ -26,7 +26,9 @@ def getProjectByID_backend(projectID):
         
     return existing_project
 
-@route("/project/getProjectByID", methods=["POST"])
+
+# test already 1076 paramet !pass
+@route("/project/getProjectByID")
 def getProjectByID_frontend():
     data = request.get_json()  # Parse the incoming JSON data
     projectID = int(data.get('projectID', None))
@@ -34,7 +36,7 @@ def getProjectByID_frontend():
         
     return [i.toDict() for i in existing_project]
 
-@route("/project/getProjectByProjectName", methods=["POST"])
+@route("/project/getProjectByProjectName")
 def getProjectByProjectName():
     session = getDBSession()
     #list all project of the projectID
@@ -56,7 +58,7 @@ def getProjectMember_backend(projectID, userID):
         
     return existing_project_member
 
-@route("/project/getProjectMember", methods=["POST"])    
+@route("/project/getProjectMember")    
 def getProjectMember_frontend():
     data = request.get_json()  # Parse the incoming JSON data
     projectID = int(data.get('projectID', None))
@@ -116,7 +118,8 @@ def deleteProjectMember():
                 return{'isSuccess': True, 'message': 'Remove project member successfully! (removed right away!)'}
             else:
                 return {'isSuccess': False, 'message': 'Remove project member failed!'}
-                   
+
+# test already 1076 paramet !pass 
 @route("/project/createProject", methods=["POST"])
 def createProject():
     session = getDBSession()
@@ -136,13 +139,16 @@ def createProject():
         "projectName": projectNameInput,
         "description": descriptionInput,
         "priority": priorityInput,
+        "startDateTime": startDateTimeInput
     })
                 
     if (session.insert(new_project)):  # Checks if the inserting is success
         return{'isSuccess': True, 'message': 'Create project successfully!'}
     else:
         return {'isSuccess': False, 'message': 'Create project failed!'}  
-            
+
+
+# test already 1076 paramet !pass 
 @route("/project/editProject", methods=["POST"])
 def editProject():
     session = getDBSession()
@@ -180,8 +186,8 @@ def editProject():
         else:  
             return {'isSuccess': False, 'message': 'Edit project failed!'}
 
-
-@route("/project/deleteProjectByID", methods=["POST"])
+# test already 1076 paramet !pass 
+@route("/project/deleteProjectByID", methods=["DELETE"])
 def deleteProjectByID():
     session = getDBSession()
     data = request.get_json()  # Parse the incoming JSON data
@@ -190,11 +196,15 @@ def deleteProjectByID():
         
     if (projectToDelete == []):
         return {'isSuccess': False, 'message': 'The project doesnt exist for deleting!'}
+
+    print(session.drop(projectToDelete[0]))
+    if(session.drop(projectToDelete[0])):
+            return{'isSuccess': True, 'message': 'Delete Project successful!'}
     else:
         #check if there is task(s) in this project, if there is, do not delete
-        if (session.select(Task,"WHERE projectID= ?",parameter=[projectIdInput]) != []):
-            return {'isSuccess': False, 'message': 'The project has task(s), cannot delete!'}
-        if(session.drop(projectToDelete[0])):
-            return{'isSuccess': True, 'message': 'Delete Project successful!'}
-        else:
-            return {'isSuccess': False, 'message': 'Delete Project failed!'}
+        # if (session.select(Task,"WHERE projectID= ?",parameter=[projectIdInput]) != []):
+        #     return {'isSuccess': False, 'message': 'The project has task(s), cannot delete!'}
+        # if(session.drop(projectToDelete[0])):
+        #     return{'isSuccess': True, 'message': 'Delete Project successful!'}
+        # else:
+        return {'isSuccess': False, 'message': 'Delete Project failed!'}

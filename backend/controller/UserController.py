@@ -17,16 +17,16 @@ def login():
     print(f"get form: {userNameInput} {passwordInput}")
         
 
-    clause = "WHERE loginname=?"
+    clause = "WHERE userName=?"
     params = [userNameInput]   
     user = session.select(User, clause, parameter=params, limit=1)
         
     # Verify
     if user:
         try:
-            ph.verify(user[0].hashedPassword, passwordInput)
-            session['user_id'] = user['id']
-            session['user_name'] = user['userName']
+            ph.verify(user[0].password, passwordInput)
+            # session['user_id'] = user['id']
+            # session['user_name'] = user['userName']
             return {'isSuccess': True, 'message': 'Login success!'} 
         except VerifyMismatchError:
             return {'isSuccess': False, 'message': 'Invalid username or password.'} # Wrong password
@@ -44,7 +44,7 @@ def logout():
 def getUserByName_backend(userName):
     # checks if the username already exists
     session = getDBSession()
-    clause = "WHERE loginname=?"
+    clause = "WHERE userName=?"
     params = [userName]
     print(f"Executing query to check for user: {userName}")
     existing_user = session.select(User, clause, parameter=params, limit=1)
@@ -56,6 +56,7 @@ def getUserByName_backend(userName):
 def getUserByName_frontend():    
     data = request.get_json()  # Parse the incoming JSON data
     userNameInput = data.get('userName', None)
+    print(userNameInput)
     existing_user = getUserByName_backend(userNameInput)
     return existing_user
 
@@ -74,6 +75,8 @@ def register():
     userName = data.get('userName', None)
     password = data.get('password', None)
     email = data.get('email', None)
+    firstName = data.get('firstName', None)
+    lastName = data.get('lastName', None)
 
     print(f"get form: {userName} {password} {email}")
                 
@@ -83,15 +86,17 @@ def register():
         
     hashed_password = ph.hash(password)
     new_user = User().fromDict({
-        "loginName": userName,          # Ensure that the keys match the model's attributes
-        "hashedPassword": hashed_password,
+        "firstName": firstName,
+        "lastName": lastName,
+        "userName": userName,          # Ensure that the keys match the model's attributes
+        "password": hashed_password,
         "email": email
     })
     session.insert(new_user)  # Add new user to the session
                 
     return{'isSuccess': True, 'message': 'Registration successful!'}
 
-@route("/user/deleteUserByID", methods=["POST"])
+@route("/user/deleteUserByID", methods=["DELETE"])
 def deleteUserByID():
     session = getDBSession()
     data = request.get_json()  # Parse the incoming JSON data
