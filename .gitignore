@@ -10,3 +10,5 @@ frontend/brook/package-lock.json
 frontend/brook/.env
 script/
 .DS_Store
+
+node_modules

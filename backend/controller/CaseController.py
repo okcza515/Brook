@@ -45,7 +45,7 @@ def getCaseByID_backend(caseID):
     return existing_case
 
 # test already 1076 paramet !pass
-@route("/case/getCaseByID", methods=["POST"])
+@route("/case/getCaseByID")
 def getCaseByID_frontend():
     data = request.get_json()  # Parse the incoming JSON data
     caseIDInput = int(data.get('caseID', None))

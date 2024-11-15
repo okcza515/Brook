@@ -17,7 +17,8 @@ def getTask(self):
     taskList: list[Task] = self.session.select(Task, "")
     return [i.toDict() for i in taskList]
 
-DATA_FILE = "/home/kalamapraw/Brook/frontend/brook/public/test.json"
+## Please change path file
+DATA_FILE = "/home/newdawn/Brook/frontend/brook/public/test.json"
 
 @route("/sampledata")
 def sampledata():
