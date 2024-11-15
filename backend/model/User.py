@@ -15,7 +15,6 @@ class User (Record):
 	email = StringColumn(length=128,isNotNull=True)
 	role = IntegerColumn(enum=UserRole,isNotNull=True,default=3)
 	specialize = IntegerColumn(foreignKey='Specialize.id', isIndex=True)
- 	
 	doctorID = Children(reference="Doctor.userID")
 	ownedProject = Children(reference="Project.createdByUserID")
 	isMemberOfProject = Children(reference="ProjectMember.userID")

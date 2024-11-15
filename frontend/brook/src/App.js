@@ -10,10 +10,10 @@ import { Taskmanager } from "./component/taskmanager/TaskTableManagement";
 // import AddForm from "./component/Patient/AddForm";
 // import PatientTable from "./component/Patient/Table";
 
-let ROOT_URL = "http://localhost/"
+let ROOT_URL = "http://localhost/";
 
 function App() {
-  let application = new BrookApplication(ROOT_URL);
+	let application = new BrookApplication(ROOT_URL);
 
   return (
     <div style={{ overflowX: "hidden" }}>

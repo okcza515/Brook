@@ -1,23 +1,66 @@
 .table {
+	width: 100%;
+	caption-side: bottom;
+	font-size: 1rem;
+	border: solid black;
+	border-radius: 0.25rem;
+	display: table;
+	border-collapse: collapse;
+	border-spacing: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	font-size: 100%;
+	font: inherit;
+	vertical-align: baseline;
 }
 
 .tableHeader {
+    font-weight: 800;
 }
 
-.tableBody {
+.tableBody tr:last-child {
+	border: 0;
 }
 
 .tableFooter {
+	border-top: 1px solid #000;
+	background-color: rgba(0, 0, 0, 0.2);
+	font-weight: 500;
+}
+
+.tableFooter tr:last-child {
+	border-bottom: 0;
 }
 
 .tableRow {
+	border-bottom: 1px solid #000;
+	transition: color 0.2s;
+}
+
+.tableRow:hover {
+	background-color: rgba(0, 0, 0, 0.2);
+}
+
+.tableRow[data-state="selected"] {
+	background-color: rgba(0, 0, 0, 0.2);
 }
 
 .tableHead {
+	height: 3rem;
+	text-align: left;
+	padding: 0.5rem;
+	vertical-align: middle;
+	color: #111111;
 }
 
 .tableCell {
+	padding: 0.5rem;
+	vertical-align: middle;
 }
 
 .tableCaption {
+	margin-top: 1rem;
+	font-size: 0.875rem;
+	color: rgba(107, 114, 128, 1);
 }
