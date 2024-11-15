@@ -291,11 +291,11 @@
 .modal-content input,
 .modal-content textarea {
   width: 100%;
-  padding: 12px;
+  padding: 8px;
   margin: 10px 0;
   border: 1px solid #ddd;
   border-radius: 8px;
-  font-size: 1rem;
+  font-size: 0.6rem;
   box-sizing: border-box;
   transition: border-color 0.3s ease;
 }
@@ -351,6 +351,10 @@
   background-color: #cc0000;
 }
 
+.form-group {
+  gap: 10 px;
+}
+
 /* Header styling for modal */
 .modal-content h2 {
   font-size: 1.8rem;
@@ -359,35 +363,41 @@
   font-weight: bold;
 }
 
+
+
 /* Modal AddTask ขนาดปกติสำหรับหน้าจอใหญ่ */
 .form-label {
 	display: flex;
 	flex-direction: column;
 	font-size: 0.8rem;
-	margin-bottom: 0.5rem;
+	/* margin-bottom: 0.1rem; */
 	color: #333;
 }
 
 .form-input {
 	padding: 8px;
-	margin-top: 0.3rem;
+	margin-top: 0.2rem;
 	border: 1px solid #ccc;
 	border-radius: 4px;
-	font-size: 0.5rem;
+	font-size: 0.4rem;
 	width: 100%;
 	box-sizing: border-box;
 }
 
 .modal-content h2 {
-	margin-bottom: 1rem;
-	font-size: 1.2rem;
+	margin-bottom: 0.5rem;
+	font-size: 0.8rem;
 }
 
 .modal-content button[type="submit"],
 .modal-content button[type="button"] {
-	margin-top: 0.5rem;
-	font-size: 0.9rem;
+	margin-top: 0.3rem;
+	font-size: 0.5rem;
 }
+
+/* .modal-content button[type="submit"] {
+  margin-left: 1rem;
+} */
 
 /* Responsive Design สำหรับหน้าจอที่กว้างไม่เกิน 1600px */
 @media (max-width: 1600px) {
@@ -398,18 +408,18 @@
 
 	.form-input {
 		padding: 4px; /* ลด padding ของ input */
-		font-size: 0.5rem; /* ลดขนาด font ของ input */
+		font-size: 0.2rem; /* ลดขนาด font ของ input */
 	}
 
 	.modal-content h2 {
-		margin-bottom: 0.5rem;
-		font-size: 0.6rem; /* ปรับขนาด font ของหัวเรื่อง */
+		margin-bottom: 0.3rem;
+		font-size: 0.4rem; /* ปรับขนาด font ของหัวเรื่อง */
 	}
 
 	.modal-content button[type="submit"],
 	.modal-content button[type="button"] {
-		margin-top: 0.3rem;
-		font-size: 0.5rem; /* ลดขนาด font ของปุ่ม */
+		margin-top: 0.2rem;
+		font-size: 0.3rem; /* ลดขนาด font ของปุ่ม */
 	}
 }
 
@@ -423,11 +433,11 @@
 }
 
 .edit-form-input {
-	padding: 8px;
+	padding: 4px;
 	margin-top: 0.3rem;
 	border: 1px solid #ccc;
 	border-radius: 4px;
-	font-size: 0.8rem;
+	font-size: 0.1rem;
 	width: 100%;
 	box-sizing: border-box;
 }
@@ -435,12 +445,12 @@
 /* Responsive Design สำหรับหน้าจอที่กว้างไม่เกิน 1600px */
 @media (max-width: 1600px) {
 	.edit-form-label {
-		font-size: 0.5rem; /* ปรับขนาด font ให้เล็กลง */
+		font-size: 0.3rem; /* ปรับขนาด font ให้เล็กลง */
 		margin-bottom: 0.2rem;
 	}
 
 	.edit-form-input {
 		padding: 4px; /* ลด padding ของ input */
-		font-size: 0.5rem; /* ลดขนาด font ของ input */
+		font-size: 0.3rem; /* ลดขนาด font ของ input */
 	}
 }
