@@ -1,12 +1,12 @@
 export class PatientHandler {
   constructor() {
     this.defaultField = {
-      hn: "",          // Hospital number
-      firstname: "",   // Name
-      lastname: "",    // Surname
-      telephone: "",   // Telephone number
-      gender: "",      // Gender
-      email: "",       // Email field
+      hn: "",          
+      firstname: "",   
+      lastname: "",    
+      telephone: "",   
+      gender: "",      
+      email: "",       
       imge:"",
     };
     this.formValue = { ...this.defaultField };
@@ -34,28 +34,28 @@ export class PatientHandler {
   // ตรวจสอบความถูกต้องของข้อมูล (ไม่เช็คการกรอกข้อมูล)
   validateField(field) {
     switch (field) {
-      case 'hn': // Hospital number validation (only numbers)
+      case 'hn': 
         if (this.formValue.hn && !/^\d+$/.test(this.formValue.hn)) {
           this.errors.hn = 'Hospital number must be numbers only';
         } else {
           delete this.errors.hn;
         }
         break;
-      case 'firstname': // Name validation (supports both Thai and English)
+      case 'firstname': 
         if (this.formValue.firstname && !/^[a-zA-Zก-์]+$/.test(this.formValue.firstname)) {
           this.errors.firstname = 'Name must only contain letters (English or Thai)';
         } else {
           delete this.errors.firstname;
         }
         break;
-      case 'lastname': // Surname validation (supports both Thai and English)
+      case 'lastname': 
         if (this.formValue.lastname && !/^[a-zA-Zก-์]+$/.test(this.formValue.lastname)) {
           this.errors.lastname = 'Surname must only contain letters (English or Thai)';
         } else {
           delete this.errors.lastname;
         }
         break;
-      case 'telephone': // Telephone number validation
+      case 'telephone': 
         if (this.formValue.telephone && !/^\d{10}$/.test(this.formValue.telephone)) {
           this.errors.telephone = 'Telephone number must be 10 digits';
         } else {
