@@ -13,47 +13,51 @@ from email.mime.text import MIMEText
 
 @route("/user/login", methods=["POST"])
 def login():
-    session = getDBSession()
+    db_session = getDBSession()
     ph = PasswordHasher()
 
     data = request.get_json()  # Parse the incoming JSON data
     userNameInput = data.get('userName', None)
     passwordInput = data.get('password', None)
 
+    # for test
     print(f"get form: {userNameInput} {passwordInput}")
         
 
     clause = "WHERE userName=?"
     params = [userNameInput]   
-    user = session.select(User, clause, parameter=params, limit=1)
+    getUser = db_session.select(User, clause, parameter=params, limit=1)
+    user = getUser[0]
         
     # Verify
     if user:
         try:
-            ph.verify(user[0].password, passwordInput)
-            # session['user_id'] = user['id']
-            # session['user_name'] = user['userName']
+            ph.verify(user.password, passwordInput)
+            session['userId'] = user.id
+            session['userName'] = user.username
             return {'isSuccess': True, 'message': 'Login success!'} 
         except VerifyMismatchError:
             return {'isSuccess': False, 'message': 'Invalid username or password.'} # Wrong password
         
     return {'isSuccess': False, 'message': 'Invalid username or password.'}  # User not found
 
-@route("/user/logout")
+@route("/user/logout", methods=["POST"])
 def logout():
-    if(not session.get('user_id') or not session.get('user_name')):
+    print(session.get('userId'))
+    print(session.get('userName'))
+    if(not session.get('userId') or not session.get('userName')):
         return {'isSuccess': False, 'message': 'Please logged in first'}
-    session.pop('user_id', None)
-    session.pop('user_name', None)
+    session.pop('userId', None)
+    session.pop('userName', None)
     return {'isSuccess': True, 'message': 'Logout successful!'}
 
 def getUserByName_backend(userName):
     # checks if the username already exists
-    session = getDBSession()
+    db_session = getDBSession()
     clause = "WHERE userName=?"
     params = [userName]
     print(f"Executing query to check for user: {userName}")
-    existing_user = session.select(User, clause, parameter=params, limit=1)
+    existing_user = db_session.select(User, clause, parameter=params, limit=1)
     print(f"Query result for {userName}: {existing_user}")
     
     return existing_user
@@ -68,17 +72,17 @@ def getUserByName_frontend():
 
 @route("/user/getAllUser")
 def getAllUser():
-    session = getDBSession()
-    userList: list[User] = session.select(User, "")
+    db_session = getDBSession()
+    userList: list[User] = db_session.select(User, "")
     return [i.toDict() for i in userList]
 
 @route("/user/register", methods=["POST"])
 def register():
-    session = getDBSession()
+    db_session = getDBSession()
     ph = PasswordHasher()
 
     data = request.get_json()  # Parse the incoming JSON data
-    usernameInput = data.get('username', None)
+    usernameInput = data.get('userName', None)
     passwordInput = data.get('password', None)
     emailInput = data.get('email', None)
     firstNameInput = data.get('firstName', None)
@@ -98,7 +102,7 @@ def register():
         "password": hashed_password,
         "email": emailInput
     })
-    session.insert(new_user)  # Add new user to the session
+    db_session.insert(new_user)  # Add new user to the session
                 
     return{'isSuccess': True, 'message': 'Registration successful!'}
 
@@ -155,7 +159,7 @@ def send_otp():
 
 @route("/user/reset-password", methods=["POST"])
 def reset_password():
-    session = getDBSession()
+    db_session = getDBSession()
     ph = PasswordHasher()
 
     data = request.get_json()
@@ -187,7 +191,7 @@ def reset_password():
     hashed_password = ph.hash(passwordInput)
     userToUpdate = user[0]
     userToUpdate.password = hashed_password
-    session.update(userToUpdate)
+    db_session.update(userToUpdate)
 
     # Clear the OTP after successful reset
     otp_dict.pop(userNameInput, None)
@@ -199,7 +203,7 @@ def reset_password():
 
 @route("/user/deleteUserByID", methods=["DELETE"])
 def deleteUserByID():
-    session = getDBSession()
+    db_session = getDBSession()
     data = request.get_json()  # Parse the incoming JSON data
     userIdInput = int(data.get('userId', None))
     try:
@@ -211,7 +215,7 @@ def deleteUserByID():
     except ValueError:
         return {"error": "Invalid userId. Must be an integer."}  # Error if conversion fails
                 
-    userToDelete = session.selectByID(User, ID= userId)
+    userToDelete = db_session.selectByID(User, ID= userId)
     print(f"userToDelete: {userToDelete}")
-    session.drop(userToDelete)
+    db_session.drop(userToDelete)
     return{'isSuccess': True, 'message': 'Delete User successful!'}
