@@ -12,4 +12,4 @@ class Doctor (Record):
     medicalLicense = StringColumn(length=128,isNotNull=True)
     hospital = StringColumn(length=128)
     
-    ownedCase = Children(reference='DiagnosingCase.doctorID')
+    ownedCase = Children(reference='DiagnosingCase.doctorId')

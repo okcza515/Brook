@@ -17,4 +17,4 @@ class Patient (Record):
 	image = StringColumn(length=64)
 	age = IntegerColumn()
  
-	medicalHistory = Children(reference="DiagnosingCase.patientID")
+	medicalHistory = Children(reference="DiagnosingCase.patientId")

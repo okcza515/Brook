@@ -9,13 +9,13 @@ from xerial.DateTimeColumn import DateTimeColumn
 
 
 @REGISTER
-class Project (Record):
-    caseID = IntegerColumn(foreignKey="DiagnosingCase.id",isIndex=True)
-    projectName = StringColumn(length=128,isNotNull=True)
+class Phase (Record):
+    caseId = IntegerColumn(foreignKey="DiagnosingCase.id",isIndex=True)
+    phaseName = StringColumn(length=128,isNotNull=True)
     description = StringColumn(length=-1)
     priority = IntegerColumn(enum=ProjectPriority,isNotNull=True,default=1)
     status = IntegerColumn(enum=ProjectStatus,isNotNull=True,default=1)
     startDateTime = DateTimeColumn()
     completedDateTime = DateTimeColumn()
     
-    task = Children(reference="Task.projectID")
+    task = Children(reference="Task.phaseID")
