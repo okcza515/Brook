@@ -1,30 +1,33 @@
-import { useState, useEffect } from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
-import { POST } from "./util/RequestUtil";
 import { BrookApplication } from "./core/BrookApplication";
 import { Main3DRenderer } from "./core/Main3DRenderer";
 import { LoginPage } from "./page/LoginPage";
-// import { RegisterPage } from "./page/RegisterPage";
+import { RegisterPage } from "./page/RegisterPage";
+import { ResetPasswordPage } from "./page/ResetPasswordPage";
+import { HomePage } from "./page/HomePage";
+import { PatientsPage } from "./page/PatientsPage";
+import { PatientOverviwPage } from "./page/PatientOverviewPage";
 import { UploadPage } from "./page/UploadPage";
-// import Merge from "./component/from106/Merge";
-// import AddPatientsForm from "./component/Form/AddPatientsForm";
-import { Taskmanager } from "./component/taskmanager/TaskTableManagement";
 
-let ROOT_URL = "http://localhost/";
+let ROOT_URL = "http://localhost/api";
 
 function App() {
     let application = new BrookApplication(ROOT_URL);
 
-    return (
-    //<Router>
+  return (
+    <Router>
       <div style={{ overflowX: "hidden" }}>
-        {/* <Routes>
-          <Route path="/" element={<LoginPage />} />
+        <Routes>
+          <Route path="/login" element={<LoginPage application={application}/>} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/" element={<HomePage />} />
+          <Route path="/patients" element={<PatientsPage />} />
+          <Route path="/patients/patient/:id" element={<PatientOverviwPage />} />
           <Route path="/upload" element={<UploadPage />} />
-        </Routes> */}
-        <Taskmanager/>
+        </Routes>
       </div>
-    //</Router>
+    </Router>
   );
 }
 

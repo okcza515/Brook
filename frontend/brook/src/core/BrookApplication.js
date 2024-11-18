@@ -1,5 +1,7 @@
 import { Main3DRenderer } from "./Main3DRenderer";
 import { PatientHandler } from "./PatientHandler"
+import { UserHandler } from "./UserHandler";
+import { LoginHandler } from "./LoginHandler";
 
 export class BrookApplication{
 	constructor(rootURL){
@@ -7,5 +9,7 @@ export class BrookApplication{
 		this.main3DRenderer = new Main3DRenderer();
 		this.patient = {};
 		this.patient.addFormHandler = new PatientHandler();
+		this.userHandler = new UserHandler(rootURL);
+		this.loginHandler = new LoginHandler(rootURL);
 	}
 }

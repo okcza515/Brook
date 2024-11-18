@@ -4,218 +4,295 @@ from brook.util.DatabaseUtil import getDBSession
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 from brook.util.Router import route
-import string
-import smtplib
-import random
 from datetime import datetime, timedelta
-from email.mime.multipart import MIMEMultipart
-from email.mime.text import MIMEText
+from brook.util.UserQuery import getUserByEmail_backend, getUserByUserId_backend, query_user, generate_otp, send_otp_email
+
+otp_dict = {} 
+otp_verified_users = set() 
+
+#############################################
 
 @route("/user/login", methods=["POST"])
 def login():
-    db_session = getDBSession()
-    ph = PasswordHasher()
+    try:
+        db_session = getDBSession()
+        ph = PasswordHasher()
 
-    data = request.get_json()  # Parse the incoming JSON data
-    userNameInput = data.get('userName', None)
-    passwordInput = data.get('password', None)
+        data = request.get_json()
+        emailInput = data.get('email', None)
+        passwordInput = data.get('password', None)
 
-    # for test
-    print(f"get form: {userNameInput} {passwordInput}")
-        
+        print(f"get form: {emailInput} {passwordInput}")
+            
+        clause = "WHERE email=?"
+        params = [emailInput]   
+        getUser = db_session.select(User, clause, parameter=params, limit=1)
+        user = getUser[0]
+            
+        if user:
+            try:
+                ph.verify(user.password, passwordInput)
+                session['userId'] = user.id
+                session['email'] = user.email
+                return {'isSuccess': True, 'message': 'Login success!'} 
+            except VerifyMismatchError:
+                return {'isSuccess': False, 'message': 'Invalid email or password.'}
+            
+        return {'isSuccess': False, 'message': 'Invalid email or password.'}
+    except Exception as e:
+        print(f"Error in login: {str(e)}")
+        return {'isSuccess': False, 'message': 'An error occurred during login.'}
 
-    clause = "WHERE userName=?"
-    params = [userNameInput]   
-    getUser = db_session.select(User, clause, parameter=params, limit=1)
-    user = getUser[0]
-        
-    # Verify
-    if user:
-        try:
-            ph.verify(user.password, passwordInput)
-            session['userId'] = user.id
-            session['userName'] = user.username
-            return {'isSuccess': True, 'message': 'Login success!'} 
-        except VerifyMismatchError:
-            return {'isSuccess': False, 'message': 'Invalid username or password.'} # Wrong password
-        
-    return {'isSuccess': False, 'message': 'Invalid username or password.'}  # User not found
+#############################################
 
 @route("/user/logout", methods=["POST"])
 def logout():
-    print(session.get('userId'))
-    print(session.get('userName'))
-    if(not session.get('userId') or not session.get('userName')):
-        return {'isSuccess': False, 'message': 'Please logged in first'}
-    session.pop('userId', None)
-    session.pop('userName', None)
-    return {'isSuccess': True, 'message': 'Logout successful!'}
+    try:
+        # print(session.get('userId'))
+        # print(session.get('email'))
+        if(not session.get('userId') or not session.get('email')):
+            return {'isSuccess': False, 'message': 'Please logged in first'}
+            
+        session.pop('userId', None)
+        session.pop('email', None)
+        return {'isSuccess': True, 'message': 'Logout successful!'}
+    except Exception as e:
+        print(f"Error in logout: {str(e)}")
+        return {'isSuccess': False, 'message': 'An error occurred during logout.'}
 
-def getUserByName_backend(userName):
-    # checks if the username already exists
-    db_session = getDBSession()
-    clause = "WHERE userName=?"
-    params = [userName]
-    print(f"Executing query to check for user: {userName}")
-    existing_user = db_session.select(User, clause, parameter=params, limit=1)
-    print(f"Query result for {userName}: {existing_user}")
-    
-    return existing_user
+#############################################
 
-@route("/user/getUserByName", methods=["POST"])
-def getUserByName_frontend():    
-    data = request.get_json()  # Parse the incoming JSON data
-    userNameInput = data.get('userName', None)
-    print(userNameInput)
-    existing_user = getUserByName_backend(userNameInput)
-    return existing_user
+@route("/user/getUserByEmail", methods=["POST"])
+def getUserByEmail_frontend():    
+    try:
+        data = request.get_json() 
+        emailInput = data.get('email', None)
+        print(emailInput)
+        userList: list[User] = getUserByEmail_backend(emailInput)
+        return [i.toDict() for i in userList]
+    except Exception as e:
+        print(f"Error in getUserByName_frontend: {str(e)}")
+        return {'isSuccess': False, 'message': 'An error occurred while fetching user.'}
+
+#############################################
 
 @route("/user/getAllUser")
 def getAllUser():
-    db_session = getDBSession()
-    userList: list[User] = db_session.select(User, "")
-    return [i.toDict() for i in userList]
+    try:
+        db_session = getDBSession()
+        userList: list[User] = db_session.select(User, "")
+        return [i.toDict() for i in userList]
+    except Exception as e:
+        print(f"Error in getAllUser: {str(e)}")
+        return {'isSuccess': False, 'message': 'An error occurred while fetching users.'}
+
+#############################################
 
 @route("/user/register", methods=["POST"])
 def register():
-    db_session = getDBSession()
-    ph = PasswordHasher()
+    try:
+        db_session = getDBSession()
+        ph = PasswordHasher()
 
-    data = request.get_json()  # Parse the incoming JSON data
-    usernameInput = data.get('userName', None)
-    passwordInput = data.get('password', None)
-    emailInput = data.get('email', None)
-    firstNameInput = data.get('firstName', None)
-    lastNameInput = data.get('lastName', None)
+        data = request.get_json() 
+        emailInput = data.get('email', None)
+        passwordInput = data.get('password', None)
+        firstNameInput = data.get('firstName', None)
+        lastNameInput = data.get('lastName', None)
 
-    print(f"get form: {usernameInput} {passwordInput} {emailInput} {firstNameInput} {lastNameInput}")
-                
-    # First check if the user already exists by calling the userExists method
-    if getUserByName_backend(usernameInput) != []:
-        return {'isSuccess': False, 'message': 'Username already taken.'}
-        
-    hashed_password = ph.hash(passwordInput)
-    new_user = User().fromDict({
-        "firstName": firstNameInput,
-        "lastName": lastNameInput,
-        "username": usernameInput,          # Ensure that the keys match the model's attributes
-        "password": hashed_password,
-        "email": emailInput
-    })
-    db_session.insert(new_user)  # Add new user to the session
-                
-    return{'isSuccess': True, 'message': 'Registration successful!'}
+        print(f"get form: {emailInput} {passwordInput} {emailInput} {firstNameInput} {lastNameInput}")
 
+        if getUserByEmail_backend(emailInput) != []:
+            return {'isSuccess': False, 'message': 'email already taken.'}
+            
+        hashed_password = ph.hash(passwordInput)
+        new_user = User().fromDict({
+            "firstName": firstNameInput,
+            "lastName": lastNameInput,
+            "email": emailInput,     
+            "password": hashed_password,
+            "email": emailInput
+        })
+        db_session.insert(new_user)
+                    
+        return{'isSuccess': True, 'message': 'Registration successful!'}
+    except Exception as e:
+        print(f"Error in register: {str(e)}")
+        return {'isSuccess': False, 'message': 'An error occurred during registration.'}
 
 #############################################
-#####reset password and otp verification
-
-otp_dict = {}  # Dictionary to store OTPs and timestamps
-
-def generate_otp():
-    """Generate a 6-digit OTP."""
-    return ''.join(random.choices(string.digits, k=6))
-
-def send_otp_email(recipient_email, otp):
-    """Send the OTP to the user's email address."""
-    # SMTP server settings
-    smtp_server = "smtp.gmail.com"
-    smtp_port = 587
-    sender_email = "brookemailsender@gmail.com"
-    sender_password = "ndvk hvyo qgwn akrl"
-
-    # Set up the email message
-    message = MIMEMultipart()
-    message['From'] = sender_email
-    message['To'] = recipient_email
-    message['Subject'] = "Your OTP Code"
-    message.attach(MIMEText(f"Your OTP code is {otp}. It is valid for 5 minutes.", 'plain'))
-
-    # Send the email
-    with smtplib.SMTP(smtp_server, smtp_port) as server:
-        server.starttls()
-        server.login(sender_email, sender_password)
-        server.sendmail(sender_email, recipient_email, message.as_string())
 
 @route("/user/send-otp", methods=["POST"])
 def send_otp():
-    data = request.get_json()
-    userNameInput = data.get('userName', None)
+    try:
+        data = request.get_json()
+        emailInput = data.get('email', None)
 
-    # Check if the user exists
-    user = getUserByName_backend(userNameInput)
-    if not user:
-        return {'isSuccess': False, 'message': 'Username not found.'}
-    
-    # Generate a new OTP and expiration time
-    otp = generate_otp()
-    otp_expiration = datetime.now() + timedelta(minutes=5)  # Set expiration to 5 minutes from now
-    otp_dict[userNameInput] = {'otp': otp, 'expires_at': otp_expiration}  # Overwrite any previous OTP
-    
-    user_email = user[0].email  # Assuming user has an 'email' attribute
-    send_otp_email(user_email, otp)
-    
-    return {'isSuccess': True, 'message': 'A new OTP has been sent to your email.'}
+        queryUser = getUserByEmail_backend(emailInput)
+        user = queryUser[0]
+        if not user:
+            return {'isSuccess': False, 'message': 'email not found.'}
+        
+        otp = generate_otp()
+        otp_expiration = datetime.now() + timedelta(minutes=5)
+        otp_dict[user.email] = {'otp': otp, 'expires_at': otp_expiration}
+        
+        print(otp)
 
-@route("/user/reset-password", methods=["POST"])
+        user_email = user.email
+        send_otp_email(user_email, otp)
+        
+        return {'isSuccess': True, 'message': 'A new OTP has been sent to your email.'}
+    except Exception as e:
+        print(f"Error in send_otp: {str(e)}")
+        return {'isSuccess': False, 'message': 'An error occurred while sending OTP.'}
+
+#############################################
+
+@route("/user/verifyOtp", methods=["POST"])
+def verify_otp():
+    try:
+        data = request.get_json()
+        emailInput = data.get('email', None)
+        otp_input = data.get('otp', None)
+
+        print(f"Received form data for OTP verification: {emailInput}, {otp_input}")
+
+        user = getUserByEmail_backend(emailInput)
+        if not user:
+            return {'isSuccess': False, 'message': 'email not found.'}
+
+        otp_data = otp_dict.get(emailInput)
+        if not otp_data:
+            return {'isSuccess': False, 'message': 'OTP not found. Please request a new OTP.'}
+        
+        if str(otp_data['otp']) != str(otp_input):
+            print(f"OTP mismatch: {otp_data['otp']} != {otp_input}")
+            return {'isSuccess': False, 'message': 'Invalid OTP.'}
+        print(otp_dict)
+        if datetime.now() > otp_data['expires_at']:
+            otp_dict.pop(emailInput, None)
+            return {'isSuccess': False, 'message': 'OTP has expired. Please request a new OTP.'}
+
+        otp_verified_users.add(emailInput)
+        print(otp_verified_users)
+        return {'isSuccess': True, 'message': 'OTP verified successfully! You may now reset your password.'}
+    except Exception as e:
+        print(f"Error in verify_otp: {str(e)}")
+        return {'isSuccess': False, 'message': 'An error occurred during OTP verification.'}
+
+
+#############################################
+
+@route("/user/resetPassword", methods=["POST"])
 def reset_password():
     db_session = getDBSession()
     ph = PasswordHasher()
 
-    data = request.get_json()
-    userNameInput = data.get('userName', None)
-    passwordInput = data.get('password', None)
-    otp_input = data.get('otp', None)
+    try:
+        data = request.get_json()
+        emailInput = data.get('email', None)
+        passwordInput = data.get('password', None)
 
-    print(f"Received form data: {userNameInput}, {passwordInput}, {otp_input}")
+        print(f"Received form data for password reset: {emailInput}, {passwordInput}")
 
-    # Check if the user exists
-    user = getUserByName_backend(userNameInput)
-    if not user:
-        return {'isSuccess': False, 'message': 'Username not found.'}
+        user = getUserByEmail_backend(emailInput)
+        if not user:
+            return {'isSuccess': False, 'message': 'email not found.'}
 
-    # Verify OTP and its expiration
-    otp_data = otp_dict.get(userNameInput)
-    if not otp_data:
-        return {'isSuccess': False, 'message': 'OTP not found. Please request a new OTP.'}
-    
-    if str(otp_data['otp']) != str(otp_input):
-        print(f"OTP mismatch: {otp_data['otp']} != {otp_input}")
-        return {'isSuccess': False, 'message': 'Invalid OTP.'}
-    
-    if datetime.now() > otp_data['expires_at']:
-        otp_dict.pop(userNameInput, None)  # Remove expired OTP
-        return {'isSuccess': False, 'message': 'OTP has expired. Please request a new OTP.'}
+        # Check if OTP was verified
+        print(otp_verified_users)
+        if emailInput not in otp_verified_users:
+            return {'isSuccess': False, 'message': 'OTP verification required. Please verify OTP first.'}
 
-    # Hash the new password and update the user
-    hashed_password = ph.hash(passwordInput)
-    userToUpdate = user[0]
-    userToUpdate.password = hashed_password
-    db_session.update(userToUpdate)
+        # Hash the new password and update the user
+        hashed_password = ph.hash(passwordInput)
+        userToUpdate = user[0]
+        userToUpdate.password = hashed_password
+        db_session.update(userToUpdate)
 
-    # Clear the OTP after successful reset
-    otp_dict.pop(userNameInput, None)
-    
-    return {'isSuccess': True, 'message': 'Password reset successful!'}
+        # Clear the OTP and verification status after successful reset
+        otp_dict.pop(emailInput, None)
+        otp_verified_users.remove(emailInput)
+        
+        return {'isSuccess': True, 'message': 'Password reset successful!'}
 
+    except Exception as e:
+        return {'isSuccess': False, 'message': f'An error occurred: {str(e)}'}
 
 #############################################
 
-@route("/user/deleteUserByID", methods=["DELETE"])
-def deleteUserByID():
+@route("/user/deleteUserByUserId", methods=["DELETE"])
+def deleteUserByUserID():
     db_session = getDBSession()
-    data = request.get_json()  # Parse the incoming JSON data
-    userIdInput = int(data.get('userId', None))
     try:
-        if userIdInput is not None:
-            userId = int(userIdInput)  # to make sure if the sent form is actually sending int userId not string userId
-            print(f"get form: {userId}")
+        data = request.get_json() 
+        userId = int(data.get('userId', None))
+        if userId is not None:
+            print(f"get form: {id}")
+            userToDelete = db_session.selectByUserID(User, ID= userId)
+            userToDelete[0].isDelete = 0
+            db_session.update(userToDelete)
+            return{'isSuccess': True, 'message': 'Delete User successful!'}
         else:
-            return {"error": "userId not provided"}   # Error if userId is missing
+            return {"error": "userEmail not provided"} 
     except ValueError:
-        return {"error": "Invalid userId. Must be an integer."}  # Error if conversion fails
-                
-    userToDelete = db_session.selectByID(User, ID= userId)
-    print(f"userToDelete: {userToDelete}")
-    db_session.drop(userToDelete)
-    return{'isSuccess': True, 'message': 'Delete User successful!'}
+        return {"error": "Invalid userEmail. Must be an integer."} 
+    except Exception as e:
+        return {"isSuccess": False, 'message': f'An error occurred: {str(e)}'}
+
+#############################################
+
+@route("/user/edit", methods=["POST"])
+def editUser():
+    db_session = getDBSession()
+    try:
+        data = request.get_json() 
+        emailInput = data.get('email', None)
+        firstNameInput = data.get('firstName', None)
+        lastNameInput = data.get('lastName', None)
+
+        print(f"get form: {emailInput} {firstNameInput} {lastNameInput}")
+
+        queryUser = getUserByEmail_backend(emailInput)
+        if not queryUser:
+            return {'isSuccess': False, 'message': 'Do not have this user.'}
+        
+        user = queryUser[0]
+        user.email = emailInput
+        user.firstName = firstNameInput
+        user.lastName = lastNameInput
+
+        db_session.update(user)
+                    
+        return{'isSuccess': True, 'message': 'Edit successful!'}
+    
+    except Exception as e:
+        return {'isSuccess': False, 'message': f'An error occurred: {str(e)}'}
+
+#############################################
+
+@route("/user/getUserByUserId", methods=["POST"])
+def getUserByUserId_frontend():    
+    try:
+        data = request.get_json() 
+        userId = int(data.get('userId', None))
+        print(userId)
+        userList: list[User] = getUserByUserId_backend(userId)
+        return [i.toDict() for i in userList]
+    except ValueError:
+        return {"error": "Invalid userId. Must be an integer."} 
+    except Exception as e:
+        return {'isSuccess': False, 'message': f'An error occurred: {str(e)}'}
+
+#############################################
+
+@route("/user/searchByName", methods=["POST"])
+def searchByName():
+    try:
+        data = request.get_json()
+        name = data.get('name', None)
+        userList: list[User] = query_user(name)
+        return [i.toDict() for i in userList]
+    except Exception as e:
+        return {'isSuccess': False, 'message': f'An error occurred: {str(e)}'}

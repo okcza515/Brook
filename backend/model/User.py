@@ -13,6 +13,7 @@ class User (Record):
 	password = StringColumn(length=128,isNotNull=True)
 	email = StringColumn(length=128,isNotNull=True)
 	role = IntegerColumn(enum=UserRole,isNotNull=True,default=3)
+	isDelete = IntegerColumn(isNotNull=True,default=1)
 	specialize = IntegerColumn(foreignKey='Specialize.id', isIndex=True)
  
 	isMemberOfCase = Children(reference="DiagnosingCase.technicianId")
