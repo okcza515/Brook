@@ -8,27 +8,38 @@ import { HomePage } from "./page/HomePage";
 import { PatientsPage } from "./page/PatientsPage";
 import { PatientOverviwPage } from "./page/PatientOverviewPage";
 import { UploadPage } from "./page/UploadPage";
+import TaskPage from "./component/taskmanager/TaskPage";
 
 let ROOT_URL = "http://localhost/api";
 
 function App() {
-    let application = new BrookApplication(ROOT_URL);
+	let application = new BrookApplication(ROOT_URL);
 
-  return (
-    <Router>
-      <div style={{ overflowX: "hidden" }}>
-        <Routes>
-          <Route path="/login" element={<LoginPage application={application}/>} />
-          <Route path="/register" element={<RegisterPage />} />
-          <Route path="/reset-password" element={<ResetPasswordPage />} />
-          <Route path="/" element={<HomePage />} />
-          <Route path="/patients" element={<PatientsPage />} />
-          <Route path="/patients/patient/:id" element={<PatientOverviwPage />} />
-          <Route path="/upload" element={<UploadPage />} />
-        </Routes>
-      </div>
-    </Router>
-  );
+	return (
+		<Router>
+			<div style={{ overflowX: "hidden" }}>
+				<Routes>
+					<Route
+						path="/login"
+						element={<LoginPage application={application} />}
+					/>
+					<Route path="/register" element={<RegisterPage />} />
+					<Route
+						path="/reset-password"
+						element={<ResetPasswordPage />}
+					/>
+					<Route path="/" element={<HomePage />} />
+					<Route path="/patients" element={<PatientsPage />} />
+					<Route
+						path="/patients/patient/:id"
+						element={<PatientOverviwPage />}
+					/>
+					<Route path="/upload" element={<UploadPage />} />
+					<Route path="/tasks" element={<TaskPage />} />
+				</Routes>
+			</div>
+		</Router>
+	);
 }
 
 export default App;
