@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import List from "./List";
 import "../asset/styles/Subtask.css";
 import Button from "../../reusable/Button";
+import { Input } from "../../reusable/Input";
 import {
 	Dialog,
 	DialogTrigger,
@@ -45,7 +46,7 @@ const Subtask = ({ subtask, subtaskIndex, taskIndex, tasks, setTasks }) => {
 							<DialogTitle>Add New List</DialogTitle>
 						</DialogHeader>
 						<div className="dialog-body">
-							<input
+							<Input
 								type="text"
 								placeholder="Enter list title"
 								value={dialogInput}
