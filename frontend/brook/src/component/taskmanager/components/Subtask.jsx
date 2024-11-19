@@ -23,7 +23,7 @@ const Subtask = ({ subtask, subtaskIndex, taskIndex, tasks, setTasks }) => {
 			updatedTasks[taskIndex].subtasks[subtaskIndex].lists.push({
 				title: dialogInput,
 				completed: false,
-				detail: `Detail for ${dialogInput}`, // Corrected template literal
+				detail: `Detail for ${dialogInput}`,
 				showDetail: false,
 			});
 			setTasks(updatedTasks);

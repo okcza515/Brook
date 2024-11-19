@@ -1,56 +1,50 @@
-/* List Styles */
+/* List Item Styles */
 .list-item {
+  display: flex;
+  flex-direction: column; /* จัดตำแหน่งให้ detail อยู่ถัดจาก list */
   margin-bottom: 10px;
 }
 
+.list-header {
+  display: flex;
+  align-items: center; /* จัด checkbox และ title ให้อยู่แนวเดียวกัน */
+}
+
+.list-label {
+  display: flex;
+  align-items: center; /* ให้อยู่แนวเดียวกับ checkbox */
+  gap: 10px; /* เว้นระยะระหว่าง checkbox กับ title */
+  cursor: pointer;
+}
+
+.list-checkbox {
+  width: 18px; 
+  height: 18px;
+  margin-right: 10px; /* เว้นระยะระหว่าง checkbox และ title */
+  cursor: pointer;
+}
+
+/* List Title Styles */
 .list-title {
   cursor: pointer;
   text-decoration: none;
   color: blue;
-  margin-right: 10px;
+  font-size: 1rem;
 }
 
+.list-title.completed {
+  color: gray;
+  text-decoration: line-through; 
+}
+
+/* List Detail Styles */
 .list-detail {
   margin-top: 5px;
-  margin-left: 20px;
+  margin-left: 26px; 
   padding: 10px;
   border: 1px solid #ddd;
   border-radius: 5px;
   background-color: #fff;
-  display: flex;
-  flex-direction: column;
-}
-
-.list-detail label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 16px;
-  font-weight: 500;
-}
-
-.list-checkbox {
-  margin-right: 10px;
-  width: auto;
-}
-
-
-input[type="checkbox"] {
-  margin: 0; 
-}
-
-input {
-  width: 100%;
-  padding: 8px;
-  border: 1px solid lightgray;
-  border-radius: 5px;
-  font-size: 16px;
-  margin-top: 5px;
-}
-
-
-
-.dialog-input {
-  width: 100%;
-  margin-bottom: 10px;
+  font-size: 0.9rem;
+  color: #555;
 }

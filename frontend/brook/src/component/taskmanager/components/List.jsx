@@ -2,6 +2,7 @@ import React from "react";
 import "../asset/styles/List.css";
 import { Label } from "../../reusable/Label";
 import { Input } from "../../reusable/Input";
+
 const List = ({
 	list,
 	listIndex,
@@ -28,21 +29,26 @@ const List = ({
 
 	return (
 		<li className="list-item">
-			<span className="list-title" onClick={toggleListDetail}>
-				{list.title}
-			</span>
+			<div className="list-header">
+				<Input
+					type="checkbox"
+					checked={list.completed}
+					onChange={toggleListCompletion}
+					className="list-checkbox"
+				/>
+				<span
+					className={`list-title ${
+						list.completed ? "completed" : ""
+					}`}
+					onClick={toggleListDetail}
+				>
+					{list.title}
+				</span>
+			</div>
 
 			{list.showDetail && (
 				<div className="list-detail">
-					<Label>
-						<Input
-							type="checkbox"
-							checked={list.completed}
-							onChange={toggleListCompletion}
-							className="list-checkbox"
-						/>
-						<span>{list.detail}</span>
-					</Label>
+					<p>{list.detail}</p>
 				</div>
 			)}
 		</li>
