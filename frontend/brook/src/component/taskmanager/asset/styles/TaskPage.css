@@ -1,0 +1,21 @@
+/* TaskPage Styles */
+.task-page-container {
+  padding: 20px;
+}
+
+.task-page-title {
+  font-size: 2em;
+  margin: 0 0 10px 0; /* Add margin-bottom for spacing */
+}
+
+.task-page-subheader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* Space between name and button */
+  margin-bottom: 20px; /* Add spacing below the subheader */
+}
+
+.task-page-name {
+  font-size: 1.2em;
+  color: #555;
+}
