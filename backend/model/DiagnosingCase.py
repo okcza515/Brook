@@ -12,11 +12,13 @@ from brook.model.Status import CaseStatus
 
 @REGISTER
 class DiagnosingCase (Record):
-	diagnosisDescription= StringColumn(length=-1,isNotNull=True)
-	priority = IntegerColumn(enum=CasePriority,isNotNull=True,default=1)
-	status = IntegerColumn(enum=CaseStatus,isNotNull=True,default=1)
-	doctorId = IntegerColumn(foreignKey='User.id', isIndex=True)
-	patientId = IntegerColumn(foreignKey="Patient.id",isIndex=True)
-	isDeleted = IntegerColumn(isNotNull=True, default=0)
- 
-	projects = Children(reference='Project.caseID')
+    title = StringColumn(length=128,isNotNull=True)
+    diagnosingDescription= StringColumn(length=-1,isNotNull=True)
+    priority = IntegerColumn(enum=CasePriority,isNotNull=True,default=1)
+    status = IntegerColumn(enum=CaseStatus,isNotNull=True,default=1)
+    doctorId = IntegerColumn(foreignKey='Doctor.id', isIndex=True)
+    patientId = IntegerColumn(foreignKey="Patient.id",isIndex=True)
+    isDeleted = IntegerColumn(isNotNull=True, default=0)
+    
+    phases = Children(reference='Phase.caseId')
+    members = Children(reference='DiagnosingCaseMember.caseId')

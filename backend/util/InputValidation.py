@@ -10,7 +10,7 @@ def validateInput(data, key, expectedType, allowEmpty=True, onlyAlphabet=False,u
     :param unwantedChars: A list of characters that are not allowed in the value (applies only to strings).
     :param minLength: The minimum length of the value (applies only to strings).
     :param maxLength: The maximum length of the value (applies only to strings).
-    :param valueRange: A tuple specifying a valid range (min, max) for integer values.
+    :param valueRange: A tuple specifying a valid range [min, max] for integer values.
     :return: The validated value (converted if applicable).
     :raises KeyError: If the key is not present in the data.
     :raises TypeError: If the value is not of the expected type.

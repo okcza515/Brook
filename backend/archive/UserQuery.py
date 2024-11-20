@@ -7,40 +7,40 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 
 
-def getUserByEmail_backend(email):
-    db_session = getDBSession()
+def getUserByEmailBackend(email):
+    session = getDBSession()
     clause = "WHERE email=?"
     params = [email]
     # print(f"Executing query to check for user: {email}")
-    existing_user = db_session.select(User, clause, parameter=params, limit=1)
+    userList = session.select(User, clause, parameter=params, limit=1)
     # print(f"Query result for {email}: {existing_user}")
     
-    return existing_user
+    return userList
 
-def getUserByUserId_backend(id):
-    db_session = getDBSession()
+def getUserByUserIdBackend(id):
+    session = getDBSession()
     clause = "WHERE id=?"
     params = [id]
     # print(f"Executing query to check for user: {email}")
-    existing_user = db_session.select(User, clause, parameter=params, limit=1)
+    userList = session.select(User, clause, parameter=params, limit=1)
     # print(f"Query result for {email}: {existing_user}")
     
-    return existing_user
+    return userList
 
-def query_user(name):
-    db_session = getDBSession()
+def queryUser(name):
+    session = getDBSession()
     clause = "WHERE LOWER(firstName) LIKE ? OR LOWER(lastName) LIKE ?"
     params = [f"%{name}%", f"%{name}%"]
 
-    existing_user = db_session.select(User, clause, parameter=params)
+    userList = session.select(User, clause, parameter=params)
 
-    return existing_user
+    return userList
 
 
-def generate_otp():
+def generateOtp():
     return ''.join(random.choices(string.digits, k=6))
 
-def send_otp_email(recipient_email, otp):
+def sendOtpToEmail(recipient_email, otp):
     smtp_server = "smtp.gmail.com"
     smtp_port = 587
     sender_email = "brookemailsender@gmail.com"

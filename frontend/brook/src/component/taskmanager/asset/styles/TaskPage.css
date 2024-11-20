@@ -19,3 +19,11 @@
   font-size: 1.2em;
   color: #555;
 }
+
+.dialog-button-cancel {
+  background-color: #555;
+}
+
+.dialog-button-cancel:hover {
+  background-color: #3a3a3a;
+}
