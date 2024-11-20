@@ -1,6 +1,7 @@
 from enum import IntEnum
 
 class UserRole (IntEnum):
-    DOCTOR = 1
-    PN = 2
-    MEMBER  = 3
+    GUEST = 0
+    TECHNICIAN = 1
+    DOCTOR = 2
+    ADMIN = 3

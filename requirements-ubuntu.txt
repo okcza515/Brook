@@ -13,3 +13,4 @@ redis-server
 nodejs
 npm
 nginx
+redis-server
