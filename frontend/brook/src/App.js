@@ -9,11 +9,10 @@ import { BrookApplication } from "./core/BrookApplication";
 // import { PatientOverviwPage } from "./page/PatientOverviewPage";
 // import { UploadPage } from "./page/UploadPage";
 import TaskPage from "./component/taskmanager/TaskPage";
-
-let ROOT_URL = "http://localhost/api";
+import { env } from "./config/env";
 
 function App() {
-	let application = new BrookApplication(ROOT_URL);
+	let application = new BrookApplication(env.REACT_APP_API_PATH);
 
 	return (
 		<Router>

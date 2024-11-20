@@ -10,7 +10,7 @@ class Doctor (Record):
     #firstName = StringColumn(length=128,isNotNull=True)
     #lastName = StringColumn(length=128,isNotNull=True)
     #email = StringColumn(length=128,isNotNull=True)
-    isDeleted = IntegerColumn(isNotNull=True,default=1)
+    #isDeleted = IntegerColumn(isNotNull=True,default=1)
     medicalLicense = StringColumn(length=128,isNotNull=True)
     hospital = StringColumn(length=128)
     
