@@ -2,19 +2,17 @@ import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import { BrookApplication } from "./core/BrookApplication";
 import { Main3DRenderer } from "./core/Main3DRenderer";
 import { LoginPage } from "./page/LoginPage";
-// import { RegisterPage } from "./page/RegisterPage";
-// import { ResetPasswordPage } from "./page/ResetPasswordPage";
-// import { HomePage } from "./page/HomePage";
-// import { PatientsPage } from "./page/PatientsPage";
-// import { PatientOverviwPage } from "./page/PatientOverviewPage";
-// import { UploadPage } from "./page/UploadPage";
-// import TaskPage from "./component/taskmanager/TaskPage";
-import AddPatientsForm from "./component/Patient/AddForm";
-
-let ROOT_URL = "http://localhost/api";
+import { RegisterPage } from "./page/RegisterPage";
+import { ResetPasswordPage } from "./page/ResetPasswordPage";
+import { HomePage } from "./page/HomePage";
+import { PatientsPage } from "./page/PatientsPage";
+import { PatientOverviwPage } from "./page/PatientOverviewPage";
+import { UploadPage } from "./page/UploadPage";
+import TaskPage from "./component/taskmanager/TaskPage";
+import { env } from "./config/env";
 
 function App() {
-	let application = new BrookApplication(ROOT_URL);
+	let application = new BrookApplication(env.REACT_APP_API_PATH);
 
 	return (
 		<Router>
