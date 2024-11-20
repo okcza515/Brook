@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import List from "./List";
 import "../asset/styles/Subtask.css";
 import Button from "../../reusable/Button";
-import { Input } from "../../reusable/Input";
 import {
 	Dialog,
 	DialogTrigger,
@@ -14,20 +13,22 @@ import {
 } from "../../reusable/Dialog";
 
 const Subtask = ({ subtask, subtaskIndex, taskIndex, tasks, setTasks }) => {
-	const [dialogOpen, setDialogOpen] = useState(false);
-	const [dialogInput, setDialogInput] = useState("");
+	const [dialogOpen, setDialogOpen] = useState(false); // State for dialog
+	const [dialogInput, setDialogInput] = useState(""); // Input for list title
+	const [dialogDetail, setDialogDetail] = useState(""); // Input for list detail
 
 	const addListToSubtask = () => {
 		if (dialogInput.trim()) {
 			const updatedTasks = [...tasks];
 			updatedTasks[taskIndex].subtasks[subtaskIndex].lists.push({
 				title: dialogInput,
+				detail: dialogDetail, // Add detail to the new list
 				completed: false,
-				detail: `Detail for ${dialogInput}`,
 				showDetail: false,
 			});
 			setTasks(updatedTasks);
 			setDialogInput("");
+			setDialogDetail("");
 			setDialogOpen(false);
 		}
 	};
@@ -46,24 +47,33 @@ const Subtask = ({ subtask, subtaskIndex, taskIndex, tasks, setTasks }) => {
 							<DialogTitle>Add New List</DialogTitle>
 						</DialogHeader>
 						<div className="dialog-body">
-							<Input
+							<input
 								type="text"
 								placeholder="Enter list title"
 								value={dialogInput}
 								onChange={(e) => setDialogInput(e.target.value)}
 								className="dialog-input"
 							/>
+							<textarea
+								placeholder="Enter list detail"
+								value={dialogDetail}
+								onChange={(e) =>
+									setDialogDetail(e.target.value)
+								}
+								className="dialog-input"
+								rows="4"
+							/>
 						</div>
 						<DialogFooter>
-							<Button
-								onClick={addListToSubtask}
-								className="dialog-button"
-							>
-								Save
+							<Button className="dialog-button-cancel ">
+								Cancel
 							</Button>
 							<DialogClose asChild>
-								<Button className="dialog-button dialog-close">
-									Cancel
+								<Button
+									onClick={addListToSubtask}
+									className="dialog-button"
+								>
+									Save
 								</Button>
 							</DialogClose>
 						</DialogFooter>
@@ -72,18 +82,17 @@ const Subtask = ({ subtask, subtaskIndex, taskIndex, tasks, setTasks }) => {
 			</div>
 
 			{/* Render Lists */}
-			{subtask.lists.length > 0 &&
-				subtask.lists.map((list, listIndex) => (
-					<List
-						key={listIndex}
-						list={list}
-						listIndex={listIndex}
-						subtaskIndex={subtaskIndex}
-						taskIndex={taskIndex}
-						tasks={tasks}
-						setTasks={setTasks}
-					/>
-				))}
+			{subtask.lists.map((list, listIndex) => (
+				<List
+					key={listIndex}
+					list={list}
+					listIndex={listIndex}
+					subtaskIndex={subtaskIndex}
+					taskIndex={taskIndex}
+					tasks={tasks}
+					setTasks={setTasks}
+				/>
+			))}
 		</div>
 	);
 };

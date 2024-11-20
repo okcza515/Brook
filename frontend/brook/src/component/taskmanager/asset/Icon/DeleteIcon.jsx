@@ -1,11 +1,15 @@
 import React from "react";
 
-const DeleteIcon = ({ stroke = "#ffffff" }) => (
+const DeleteIcon = ({ stroke = "#000000", className = "", onClick }) => (
 	<svg
+		className={className}
+		onClick={onClick}
 		viewBox="0 0 24 24"
 		fill="none"
 		xmlns="http://www.w3.org/2000/svg"
 		stroke={stroke}
+		width="48" /* เพิ่มขนาด */
+		height="48" /* เพิ่มขนาด */
 	>
 		<path
 			d="M10 12V17"
