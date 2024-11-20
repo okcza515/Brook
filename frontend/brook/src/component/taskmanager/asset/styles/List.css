@@ -21,6 +21,7 @@
   width: 18px; 
   height: 18px;
   margin-right: 10px; /* เว้นระยะระหว่าง checkbox และ title */
+  margin-top: 7px;
   cursor: pointer;
 }
 

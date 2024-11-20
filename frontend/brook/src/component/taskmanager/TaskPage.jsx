@@ -70,12 +70,15 @@ const TaskPage = () => {
 							/>
 						</div>
 						<DialogFooter>
-							<Button onClick={addTask} className="dialog-button">
-								Save
+							<Button className="dialog-button-cancel ">
+								Cancel
 							</Button>
 							<DialogClose asChild>
-								<Button className="dialog-button dialog-close">
-									Cancel
+								<Button
+									onClick={addTask}
+									className="dialog-button"
+								>
+									Save
 								</Button>
 							</DialogClose>
 						</DialogFooter>
