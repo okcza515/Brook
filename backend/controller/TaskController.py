@@ -3,9 +3,7 @@ from flask_session import Session
 from brook.model.User import User
 from brook.model.Phase import Phase
 from brook.model.DiagnosingCase import DiagnosingCase
-from brook.model.Task import Task
-from brook.model.SubTask import SubTask
-from brook.model.ListInSubTask import ListInSubTask
+from brook.model.Task import Task,SubTask,ListInSubTask
 from flask import send_file, jsonify
 import json
 from datetime import datetime
