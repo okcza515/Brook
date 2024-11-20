@@ -17,6 +17,6 @@ class ProjectMemberStatus(IntEnum):
 class ProjectMember (Record):
     __is_mapper__ = True
  
-    userID = IntegerColumn(foreignKey='User.id', isIndex=True)
-    projectID = IntegerColumn(foreignKey='Project.id', isIndex=True)
+    userId = IntegerColumn(foreignKey='User.id', isIndex=True)
+    projectId = IntegerColumn(foreignKey='Project.id', isIndex=True)
     isMember = IntegerColumn(enum=ProjectMemberStatus, isNotNull=True, default=1)
