@@ -10,18 +10,38 @@ import {
 	TableRow,
 } from "../../reusable/Table";
 import AddTask from "./addtask";
+import ShowInfo from "./Showinfo"; // Import the ShowInfo component
+import EditTask from "./editTask"; // Import the EditTask component
 
 const MainContent = () => {
 	const [tasks, setTasks] = useState([]);
 	const [searchQuery, setSearchQuery] = useState("");
 	const [showNewTaskForm, setShowNewTaskForm] = useState(false);
+	const [selectedTask, setSelectedTask] = useState(null); //add state to get task
+	const [taskToEdit, setTaskToEdit] = useState(null); // edit task
+
 	console.log(tasks);
+	// useEffect(() => {
+	// 	fetch("http://127.0.0.1:5000/sampledata")
+	// 		.then((response) => response.json())
+	// 		.then((data) => setTasks(data))
+	// 		.catch((error) => console.error("Error fetching tasks:", error));
+	// }, []);
+
 	useEffect(() => {
-		fetch("http://127.0.0.1:5000/sampledata")
-			.then((response) => response.json())
-			.then((data) => setTasks(data))
-			.catch((error) => console.error("Error fetching tasks:", error));
-	}, []);
+        fetch("http://127.0.0.1:5000/sampledata")
+            .then((response) => response.json())
+            .then((data) => {
+                // เพิ่ม id ให้แต่ละ task เพื่อให้แต่ละแถวใน tasks มีตัวระบุที่ไม่ซ้ำกัน
+                const tasksWithId = data.map((task, index) => ({
+                    ...task,
+                    id: index + 1, // กำหนด id โดยใช้ index + 1
+                }));
+                console.log("Tasks with IDs:", tasksWithId); // ตรวจสอบข้อมูลที่มี id
+                setTasks(tasksWithId);
+            })
+            .catch((error) => console.error("Error fetching tasks:", error));
+    }, []);
 
 	const handleSearchChange = (event) => {
 		setSearchQuery(event.target.value);
@@ -37,11 +57,24 @@ const MainContent = () => {
 		setTasks((prevTasks) => [...prevTasks, task]);
 	};
 
+	const handleTaskClick = (task) => {
+		setSelectedTask(task); // storage choose task
+	};
+
 	const filteredTasks = filterTasks();
 
-	const handleAlert = (taskName) => {
-		alert(taskName);
-	 };
+	const handleEditClick = (task) => {
+        setTaskToEdit(task); // ตั้งค่าข้อมูลงานที่ต้องการแก้ไข
+    };
+
+    const handleEditTask = (updatedTask) => {
+        setTasks((prevTasks) =>
+            prevTasks.map((task) =>
+                task.id === updatedTask.id ? { ...task, ...updatedTask } : task
+            )
+        );
+        setTaskToEdit(null); // ปิดฟอร์มหลังจากบันทึก
+    };
 
 	const handleDelete = (projectname) => {
         // Send DELETE request to Flask backend
@@ -102,6 +135,32 @@ const MainContent = () => {
 					onClose={() => setShowNewTaskForm(false)}
 				/>
 			)}
+			
+			{taskToEdit && (
+                <EditTask
+                    task={taskToEdit} // ส่งงานที่ต้องการแก้ไข
+                    onEditTask={handleEditTask} // ฟังก์ชันที่ใช้ในการบันทึกการเปลี่ยนแปลง
+                    onClose={() => setTaskToEdit(null)} // ฟังก์ชันในการปิดฟอร์ม
+                />
+            )}
+
+			{/* Add Name description use Name_Modal */}
+			<ShowInfo isOpen={selectedTask !== null} onClose={() => setSelectedTask(null)}>
+                {selectedTask && (
+                    <div>
+                        <h3>Task Details: {selectedTask.name}</h3>
+                        <p><strong>Created At:</strong> {selectedTask.createdAt}</p>
+                        <p><strong>Description:</strong> {selectedTask.description}</p>
+                        <p><strong>Project ID:</strong> {selectedTask.projectID}</p>
+                        <p><strong>Assigned To:</strong> {selectedTask.assignTo}</p>
+                        <p><strong>DiagnosingCase ID:</strong> {selectedTask.diagnosingCaseID}</p>
+                        <p><strong>Priority:</strong> {selectedTask.priority}</p>
+                        <p><strong>Status:</strong> {selectedTask.status}</p>
+                        <p><strong>Updated At:</strong> {selectedTask.updatedAt}</p>
+                        <p><strong>Completed At:</strong> {selectedTask.completedAt}</p>
+                    </div>
+                )}
+            </ShowInfo>
 
 			{filteredTasks.length > 0 ? (
 				<Table>
@@ -123,7 +182,11 @@ const MainContent = () => {
 						{filteredTasks.map((task, index) => (
 							<TableRow key={index}>
 								<TableCell>
-									<a href="#" className="task-link">
+									<a href="#" className="task-link" onClick={(e) => {
+											e.preventDefault(); // prevent refresh page
+											handleTaskClick(task);
+										}}
+									>
 										{task.name}
 									</a>
 								</TableCell>
@@ -139,8 +202,9 @@ const MainContent = () => {
 								</TableCell>
 								<TableCell>{task.status}</TableCell>
 								<TableCell className="icon-display">
-									<Button className="icon-size-edit">
-										<a href="#" target="_blank">
+									<Button className="icon-size-edit"// add onclick
+                                        onClick={() => handleEditClick(task)}> 
+										<a href="#">
 											<svg
 												viewBox="0 0 24 24"
 												fill="none"

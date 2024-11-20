@@ -13,7 +13,7 @@ import { Taskmanager } from "./component/taskmanager/TaskTableManagement";
 let ROOT_URL = "http://localhost/";
 
 function App() {
-	let application = new BrookApplication(ROOT_URL);
+    let application = new BrookApplication(ROOT_URL);
 
 	return (
     //<Router>

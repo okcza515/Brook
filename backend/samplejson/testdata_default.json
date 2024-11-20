@@ -1,0 +1,90 @@
+{
+    "tasks": {
+        "today": [
+            {
+                "HP_Num": "HP001",
+                "task": "Finish monthly reporting",
+                "dueDate": "Today",
+                "stage": "In progress",
+                "team": "Marketing 02",
+                "assignee": "John Doe"
+            },
+            {
+                "HP_Num": "HP002",
+                "task": "Contract signing",
+                "dueDate": "Today",
+                "stage": "In progress",
+                "team": "Operations",
+                "assignee": "Jane Smith"
+            },
+            {
+                "HP_Num": "HP001",
+                "task": "Market overview keynote",
+                "dueDate": "Today",
+                "stage": "In progress",
+                "team": "Customer Care",
+                "assignee": "Michael Brown"
+            },
+            {
+                "HP_Num": "HP007",
+                "task": "Sleep",
+                "dueDate": "Today",
+                "stage": "in progress",
+                "team": "Operations",
+                "assignee": "Masrk lou"
+            }
+        ],
+        "tomorrow": [
+            {
+                "HP_Num": "HP001",
+                "task": "Brand proposal",
+                "dueDate": "Tomorrow",
+                "stage": "Not started",
+                "team": "Marketing 02",
+                "assignee": "John Doe"
+            },
+            {
+                "HP_Num": "HP002",
+                "task": "Social media review",
+                "dueDate": "Tomorrow",
+                "stage": "In progress",
+                "team": "Operations",
+                "assignee": "Jane Smith"
+            },
+            {
+                "HP_Num": "HP002",
+                "task": "Report - Week 30",
+                "dueDate": "Tomorrow",
+                "stage": "Not started",
+                "team": "Operations",
+                "assignee": "Michael Brown"
+            }
+        ],
+        "thisWeek": [
+            {
+                "HP_Num": "HP003",
+                "task": "Order check-ins",
+                "dueDate": "Wednesday",
+                "stage": "In progress",
+                "team": "Retails",
+                "assignee": "Emily Davis"
+            },
+            {
+                "HP_Num": "HP004",
+                "task": "HR reviews",
+                "dueDate": "Wednesday",
+                "stage": "Not started",
+                "team": "People",
+                "assignee": "Sarah Lee"
+            },
+            {
+                "HP_Num": "HP005",
+                "task": "Report - Week 30",
+                "dueDate": "Friday",
+                "stage": "Not started",
+                "team": "Development",
+                "assignee": "Tom Wilson"
+            }
+        ]
+    }
+}
