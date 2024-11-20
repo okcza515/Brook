@@ -12,9 +12,9 @@ from xerial.DateTimeColumn import DateTimeColumn
 from brook.util.Router import route
 
 @route("/getAllTasks")                        
-def getTask(self):
+def getTask():
     session = getDBSession()
-    taskList: list[Task] = self.session.select(Task, "")
+    taskList: list[Task] = session.select(Task, "")
     return [i.toDict() for i in taskList]
 
 ## Please change path file
