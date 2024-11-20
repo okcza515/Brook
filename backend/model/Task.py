@@ -26,3 +26,24 @@ class Task (Record):
     assignedUser = Children(reference="User.id") 
     phase = Children(reference="Phase.id") 
     diagnosingCase = Children(reference="DiagnosingCase.id")
+    subTaskId = Children(reference='SubTask.taskID')
+    
+@REGISTER
+class ListInSubTask(Record):
+    listInSubName = StringColumn(length=128, isNotNull=True)
+    detail = StringColumn(length=128, isNotNull=True)
+
+    subtaskId = IntegerColumn(foreignKey="SubTask.id", isIndex=True)
+    listInSubPriority = IntegerColumn(enum=TaskPriority, isNotNull=True, default=3)
+    subTask = Children(reference='SubTask.id')
+
+@REGISTER
+class SubTask(Record):
+    subTaskName = StringColumn(length=128, isNotNull=True)
+
+    taskId = IntegerColumn(foreignKey="Task.id", isIndex=True)
+    subtaskStatus = IntegerColumn(enum=TaskStatus, isNotNull=True, default=1)
+    subtaskPriority = IntegerColumn(enum=TaskPriority, isNotNull=True, default=3)
+
+    listInSubId = Children(reference='ListInSubTask.subtaskID')
+    Task = Children(reference='Task.id')
