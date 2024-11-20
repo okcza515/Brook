@@ -15,7 +15,8 @@ class DiagnosingCase (Record):
 	diagnosisDescription= StringColumn(length=-1,isNotNull=True)
 	priority = IntegerColumn(enum=CasePriority,isNotNull=True,default=1)
 	status = IntegerColumn(enum=CaseStatus,isNotNull=True,default=1)
-	doctor_userID = IntegerColumn(foreignKey='User.id', isIndex=True)
-	patientID = IntegerColumn(foreignKey="Patient.id",isIndex=True)
+	doctorId = IntegerColumn(foreignKey='User.id', isIndex=True)
+	patientId = IntegerColumn(foreignKey="Patient.id",isIndex=True)
+	isDeleted = IntegerColumn(isNotNull=True, default=0)
  
 	projects = Children(reference='Project.caseID')

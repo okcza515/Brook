@@ -1,12 +1,3 @@
-.btn {
-  border: none;
-  padding: 0.25rem 1rem;
-  min-width: 5rem;
-  font-size: 1rem;
-  background-color: #e9e9e9;
-  border-radius: 0.25rem;
-}
-
 .default {
   background-color: #121212;
   border: #121212 solid;
@@ -16,6 +7,7 @@
 
 .default:hover {
   background-color: #282828;
+  cursor: pointer;
 }
 
 .outline {
@@ -27,3 +19,29 @@
 .outline:hover {
   background-color: #12121214;
 }
+
+/* .btn:disabled {
+  background-color: #c4e3d1;
+  color: #67a28f;
+  border: #619874 solid;
+  cursor: not-allowed;
+  pointer-events: none;
+} */
+
+.btn {
+	text-align: center;
+  min-width: 5rem;
+  font-size: 1rem;
+	font-weight: 600;
+	color: whitesmoke;
+	background-color: #01645a;
+	border-style: none;
+	border-radius: 0.25rem;
+	padding: 0.75rem;
+}
+
+.btn:hover {
+  cursor: pointer;
+	background-color: #014d47;
+}
+

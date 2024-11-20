@@ -1,0 +1,13 @@
+.dialog-footer {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.dialog-footer .dialog-button.save {
+	order: 1;
+}
+
+.dialog-footer .dialog-button.cancel {
+	order: 2;
+}
