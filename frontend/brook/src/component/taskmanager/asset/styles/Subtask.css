@@ -1,0 +1,17 @@
+/* Subtask Container */
+.subtask-container {
+  margin-top: 10px;
+  padding-left: 20px;
+}
+
+.subtask-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.subtask-title {
+  font-size: 1.2em;
+  margin: 0;
+}

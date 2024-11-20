@@ -1,37 +1,87 @@
-import { useState } from 'react';
-import '../styles/loginPage.css'
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import styles from "../styles/auth.module.css";
+import { Input } from "../component/reusable/Input";
+import { Label } from "../component/reusable/Label";
+import Button from "../component/reusable/Button";
+ 
+export function LoginPage({application}) {
+	const [error, setError] = useState(null);
+	const [isLoading, setIsLoading] = useState(false);
+	const navigate = useNavigate();
 
-export function LoginPage() {
+	async function handleSubmitLogin(event) {
+		event.preventDefault();
+		const username = event.target.username.value;
+		const password = event.target.password.value;
 
-  function handleSubmitLogin(event) {
-    event.preventDefault();
-    let username = event.target.username.value;
-    console.log(username);
-  }
+		setIsLoading(true);
 
-  return <>
-    <form className="login" onSubmit={handleSubmitLogin}>
-      <div className='container'>
-        <h1>Login</h1>
-        <input
-          className='username'
-          name='username'
-          type='text'
-          placeholder='username'
-        />
-        <input
-          className='password'
-          name='password'
-          type='password'
-          placeholder='password'
-        />
-        <p className='forgotPassword'>Forget password?</p>
-        <button className='loginButton' type='submit'>Login</button>
-        <div className='footer'>
-          <p>Don't have an account?</p>
-          <p>Sign up</p>
-        </div>
-      </div>
-    </form>
-  </>
+		try {
+			const response = await application.loginHandler.login(username, password);
+
+			if (response && response.isSuccess) {
+				console.log("Login successful", response);
+				navigate("/cases");
+			} else {
+				setError(response.message || "Login failed");
+			}
+		} catch (error) {
+			console.error("Login failed", error);
+			setError("Something went wrong. Please try again.");
+		} finally {
+			setIsLoading(false);
+		}
+	}
+
+	return (
+		<>
+			<form className={styles.loginForm} onSubmit={handleSubmitLogin}>
+				<div className={styles.container}>
+					<h1>Login</h1>
+					<Label className={styles.label} htmlFor="email">Email</Label>
+					<Input
+						id="email"
+						name="email"
+						type="email"
+						placeholder="Email"
+						maxLength={64}
+						required
+					/>
+					<Label className={styles.label} htmlFor="password">Password</Label>
+					<Input
+						className={styles.password}
+						id="password"
+						name="password"
+						type="password"
+						placeholder="Password"
+						maxLength={128}
+						required
+					/>
+					<Link to="/reset-password" className={styles.forgotPassword}>
+						Forgot password?
+					</Link>
+
+					<Button
+						className={styles.loginButton}
+						type="submit"
+						disabled={isLoading}
+					>
+						{isLoading ? "Logging in..." : "Log in"}
+					</Button>
+
+					{error && <div className={styles.error}>{error}</div>}
+
+					<div className={styles.footer}>
+						<p>
+							Don't have an account?{" "}
+							<Link to="/register" className={styles.register}>
+								Register
+							</Link>
+						</p>
+					</div>
+				</div>
+			</form>
+		</>
+	);
 }
