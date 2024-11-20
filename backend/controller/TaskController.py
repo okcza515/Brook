@@ -3,7 +3,7 @@ from flask_session import Session
 from brook.model.User import User
 from brook.model.Phase import Phase
 from brook.model.DiagnosingCase import DiagnosingCase
-from brook.model.Task import Task,SubTask,ListInSubTask
+from brook.model.Task import Task,ListInSubTask,SubTask
 from flask import send_file, jsonify
 import json
 from datetime import datetime
@@ -31,33 +31,49 @@ def getListInSubTask():
     ListSubTaskList: list[ListInSubTask] = session.select(ListInSubTask, "")
     return [i.toDict() for i in ListSubTaskList]
 
-####################################################################################
+@route("/task/createTask", methods=["POST"])
+def createTask():
+    session = getDBSession()
+    try:
+        data = request.get_json()
 
-# # Create a new task
-# @route("/task/createTask", methods=["POST"])
-# def createTask():
-#     session = getDBSession()
-#     data = request.get_json()  # Parse the incoming JSON data
-#     taskIdInput = int(data.get('phaseId', None))
-#     taskNameInput = data.get('taskName', None)
-#     descriptionInput = data.get('description', None)
-#     priorityInput = int(data.get('priority', None))
-        
-#     startDateTimeInput = DateTimeColumn().getNowString() # this data is not fetched from the input form, but created at the backend
+        taskNameInput = data.get('name')
+        priorityInput = data.get('priority')
+        statusInput = data.get('status')
+        phaseId = data.get('phaseId')
+        assignTo = data.get('assignTo')
+        diagnosingCaseId = data.get('diagnosingCaseId')
+        description = data.get('description', None)
+        referenceTaskId = data.get('referenceTaskId', None)
 
-        
-#     print(f"get form: {taskIdInput} {taskNameInput} {descriptionInput} {priorityInput} {startDateTimeInput}")
-                
-#     new_phase = Phase().fromDict({
-#         "caseID": taskIdInput,
-#         "phaseName": taskNameInput,
-#         "description": descriptionInput,
-#         "priority": priorityInput,
-#         "startDateTime": startDateTimeInput
-#     })
-                
-#     if (session.insert(new_phase)):  # Checks if the inserting is success
-#         return{'isSuccess': True, 'message': 'Create phase successfully!'}
-#     else:
-#         return {'isSuccess': False, 'message': 'Create phase failed!'}  
+        # ตรวจสอบข้อมูลที่จำเป็น
+        if not all([taskNameInput, priorityInput, statusInput, phaseId, assignTo, diagnosingCaseId]):
+            return jsonify({'isSuccess': False, 'message': 'Missing required fields!'}), 400
+
+        #(แปลงเป็นสตริง)
+        createdAt = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+
+        new_task = Task().fromDict({
+            "name": taskNameInput,
+            "priority": int(priorityInput),
+            "status": int(statusInput),
+            "phaseId": int(phaseId),
+            "assignTo": int(assignTo),
+            "diagnosingCaseId": int(diagnosingCaseId),
+            "description": description,
+            "referenceTaskId": referenceTaskId,
+            "createdAt": createdAt,  # ใช้สตริงแทน datetime
+        })
+
+        # บันทึก Task ลงฐานข้อมูล
+        if session.insert(new_task):
+            return jsonify({'isSuccess': True, 'message': 'Create Task successfully!'})
+        else:
+            return jsonify({'isSuccess': False, 'message': 'Create Task failed!'}), 500
+    except Exception as e:
+        print(f"Error: {e}")
+        return jsonify({'isSuccess': False, 'message': f'Internal Server Error: {str(e)}'}), 500
+
+
+
 
