@@ -5,7 +5,8 @@ import SelectComponent from "../reusable/Select";
 import Form from "../reusable/Form";
 import '../../styles/patientForm.css';
 import '../Patient/Popup.css';
-import config from '../../config'; 
+import Config from '../../Config'; 
+
 
 const AddPatientsForm = ({ application }) => {
   const patientsForm = application.patient.addFormHandler;
@@ -64,41 +65,6 @@ const AddPatientsForm = ({ application }) => {
       setShowPopup(true);
     }
   };
-//   const handleSubmit = async (e) => {
-//     e.preventDefault();
-//     setIsSubmitting(true);
-//     setErrors({});
-
-//     const formData = new FormData();
-
-//     // เพิ่มข้อมูลจากฟอร์ม
-//     Object.keys(formValue).forEach(key => {
-//         formData.append(key, formValue[key]);
-//     });
-
-//     // เพิ่มไฟล์รูปภาพ
-//     if (selectedFile) {
-//         formData.append('image', selectedFile);
-//     }
-
-//     try {
-//         const response = await fetch(`${config.API_BASE_URL}/patients`, {
-//             method: 'POST',
-//             body: formData, // ส่ง FormData ที่มีทั้งข้อมูลและไฟล์
-//         });
-
-//         if (!response.ok) {
-//             throw new Error("Failed to submit the form");
-//         }
-
-//         console.log("Form submitted successfully");
-//         resetForm();
-//         setShowPopup(true);
-//     } catch (error) {
-//         console.error("Error submitting the form:", error);
-//         setIsSubmitting(false);
-//     }
-// };
 
   const renderFormField = (name, label, type = "text", options = null, isFile = false) => (
     <div className="form-group">
