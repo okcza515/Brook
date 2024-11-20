@@ -18,7 +18,7 @@ def getTask(self):
     return [i.toDict() for i in taskList]
 
 ## Please change path file
-DATA_FILE = "/home/newdawn/Brook/frontend/brook/public/test.json"
+DATA_FILE = "/home/king13/Brook/frontend/brook/public/test.json"
 
 @route("/sampledata")
 def sampledata():
