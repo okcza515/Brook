@@ -7,7 +7,7 @@ export class PatientHandler {
       telephone: "",   
       gender: "",      
       email: "",       
-      imge:"",
+      image:"",
     };
     this.formValue = { ...this.defaultField };
     this.errors = {};
@@ -69,16 +69,23 @@ export class PatientHandler {
           delete this.errors.email;
         }
         break;
+        case 'image':  // Additional validation for image file type (if needed)
+      if (this.selectedFile && !['image/jpeg', 'image/png'].includes(this.selectedFile.type)) {
+        this.errors.image = 'Please upload a valid image file (JPEG/PNG) not exceed 5MB';
+      } else {
+        delete this.errors.image;
+      }
+      break;
       default:
         delete this.errors[field];
         break;
     }
   }
 
-  // ตรวจสอบฟอร์มทั้งหมด
+  // Check all content in the form
   validateForm() {
     this.errors = {}; // Clear errors before validating
-    // กำหนดฟิลด์ที่ต้องการตรวจสอบว่ามีการกรอกหรือไม่
+    
     const fieldsToValidate = ['hn', 'firstname', 'lastname', 'telephone', 'gender'];
     
     fieldsToValidate.forEach(field => {
@@ -89,17 +96,52 @@ export class PatientHandler {
 
     return Object.keys(this.errors).length === 0; // คืนค่า true ถ้าไม่มี error
   }
+    // ฟังก์ชันสร้าง FormData สำหรับการส่งข้อมูล
+    createFormData() {
+      const formData = new FormData();
+      Object.entries(this.formValue).forEach(([key, value]) => formData.append(key, value));
+      if (this.selectedFile) {
+        formData.append('image', this.selectedFile);
+      }
+      return formData;
+    }
+  
+    // ฟังก์ชันพิมพ์ข้อมูลฟอร์มลงใน console
+    logFormData(formData) {
+      console.log("Form Data Submitted:");
+      for (let pair of formData.entries()) {
+        console.log(`${pair[0]}: ${pair[1]}`);
+      }
+      if (this.selectedFile) {
+        console.log(`Selected file: ${this.selectedFile.name}`);
+      }
+    }
+
 
   submitForm() {
-    if (this.validateForm()) { // Validate the form before submitting
-      console.log("Submitted form: ", this.formValue);
-      // Perform the form submission, e.g., send to backend
+    if (this.validateForm()) { 
+      const formData = this.createFormData();
+      this.logFormData(formData);
+      console.log("Form submitted successfully");
+      return formData;
     } else {
-      console.log("Form has errors: ", this.errors); // Show errors if the form is not valid
+      console.log("Form has errors: ", this.errors);
+      return { errors: this.errors };
     }
   }
 
   resetForm() {
     this.formValue = { ...this.defaultField };
+    this.errors = {};
+    this.selectedFile = null;
   }
 }
+
+  // submitForm() {
+  //   if (this.validateForm()) { // Validate the form before submitting
+  //     console.log("Submitted form: ", this.formValue);
+  //     // Perform the form submission, e.g., send to backend
+  //   } else {
+  //     console.log("Form has errors: ", this.errors); // Show errors if the form is not valid
+  //   }
+  // }

@@ -7,8 +7,8 @@ import { LoginPage } from "./page/LoginPage";
 // import { RegisterPage } from "./page/RegisterPage";
 import { UploadPage } from "./page/UploadPage";
 // import Merge from "./component/from106/Merge";
-// import AddPatientsForm from "./component/Form/AddPatientsForm";
-import { Taskmanager } from "./component/taskmanager/TaskTableManagement";
+// import { Taskmanager } from "./component/taskmanager/TaskTableManagement";
+import AddPatientsForm from "./component/Patient/AddForm";
 
 let ROOT_URL = "http://localhost/";
 
@@ -16,15 +16,17 @@ function App() {
     let application = new BrookApplication(ROOT_URL);
 
     return (
-    //<Router>
+    <Router>
       <div style={{ overflowX: "hidden" }}>
-        {/* <Routes>
+        <Routes>
           <Route path="/" element={<LoginPage />} />
           <Route path="/upload" element={<UploadPage />} />
-        </Routes> */}
-        <Taskmanager/>
+          <Route path="/PatientForm" element={<AddPatientsForm application={application}/>}/>
+        </Routes>
+        {/* <Taskmanager/> */}
+        
       </div>
-    //</Router>
+    </Router>
   );
 }
 
