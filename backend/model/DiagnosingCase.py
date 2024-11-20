@@ -13,7 +13,7 @@ from brook.model.Status import CaseStatus
 @REGISTER
 class DiagnosingCase (Record):
     title = StringColumn(length=128,isNotNull=True)
-    diagnosisDescription= StringColumn(length=-1,isNotNull=True)
+    diagnosingDescription= StringColumn(length=-1,isNotNull=True)
     priority = IntegerColumn(enum=CasePriority,isNotNull=True,default=1)
     status = IntegerColumn(enum=CaseStatus,isNotNull=True,default=1)
     doctorId = IntegerColumn(foreignKey='Doctor.id', isIndex=True)

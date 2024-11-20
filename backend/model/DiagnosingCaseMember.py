@@ -12,6 +12,7 @@ from brook.model.Status import CaseStatus, CaseMemberStatus
 
 @REGISTER
 class DiagnosingCaseMember (Record):
+    __is_mapper__ = True
     caseId = IntegerColumn(foreignKey="DiagnosingCase.id",isIndex=True)
     userId = IntegerColumn(foreignKey="User.id",isIndex=True)
     isMember = IntegerColumn(enum=CaseMemberStatus, isNotNull=True, default=1)

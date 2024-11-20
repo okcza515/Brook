@@ -12,9 +12,9 @@ class User (Record):
 	lastName = StringColumn(length=64,isNotNull=True)
 	password = StringColumn(length=128,isNotNull=True)
 	email = StringColumn(length=128,isNotNull=True)
-	role = IntegerColumn(enum=UserRole,isNotNull=True,default=3)
-	isDelete = IntegerColumn(isNotNull=True,default=1)
-	specialize = IntegerColumn(foreignKey='Specialize.id', isIndex=True)
+	role = IntegerColumn(enum=UserRole,isNotNull=True,default=0)
+	isDeleted = IntegerColumn(isNotNull=True,default=0)
+	#specialize = IntegerColumn(foreignKey='Specialize.id', isIndex=True)
  
-	isMemberOfCase = Children(reference="DiagnosingCase.technicianId")
+	isMemberOfCase = Children(reference="DiagnosingCaseMember.userId")
 	assignedTask = Children(reference="Task.assignTo")
