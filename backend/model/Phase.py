@@ -7,7 +7,6 @@ from brook.model.Priority import PhasePriority
 from brook.model.Status import PhaseStatus
 from xerial.DateTimeColumn import DateTimeColumn
 
-
 @REGISTER
 class Phase (Record):
     caseId = IntegerColumn(foreignKey="DiagnosingCase.id",isIndex=True)

@@ -16,6 +16,41 @@ def getAllPhase():
     phaseList: list[Phase] = session.select(Phase, "")
     return [i.toDict() for i in phaseList]
 
+# Create phase
+@route("/phase/createPhase", methods=["POST"]) 
+def createPhase():
+    session = getDBSession()
+    data = request.get_json()
+
+    # Extract the phaseName and set defaults for other fields
+    phaseNameInput = data.get('phaseName', None)
+    if not phaseNameInput:
+        return {'isSuccess': False, 'message': 'Phase name is required!'}
+
+    # Set default values for missing fields
+    caseIdInput = int(data.get('caseID', 0)) 
+    descriptionInput = data.get('description', '')  
+    priorityInput = int(data.get('priority', 1))  
+    statusInput = 1  
+    startDateTimeInput = DateTimeColumn().getNowString()
+
+    print(f"Received input: caseID={caseIdInput}, phaseName={phaseNameInput}, description={descriptionInput}, priority={priorityInput}, startDateTime={startDateTimeInput}")
+
+    # Create the new Phase object
+    new_phase = Phase().fromDict({
+        "caseID": caseIdInput,
+        "phaseName": phaseNameInput,
+        "description": descriptionInput,
+        "priority": priorityInput,
+        "status": statusInput,
+    })
+
+    # Insert the new Phase into the database
+    if session.insert(new_phase):  # Checks if the insertion is successful
+        return {'isSuccess': True, 'message': 'Phase created successfully!'}
+    else:
+        return {'isSuccess': False, 'message': 'Failed to create phase!'}
+
 @route('/phase/delete/<int:id>', methods=['DELETE'])
 def delete_phase(id):
     session = getDBSession()
@@ -139,33 +174,33 @@ def deletePhaseMember():
 
 '''
 
-# test already 1076 paramet !pass 
-@route("/phase/createPhase", methods=["POST"])
-def createPhase():
-    session = getDBSession()
-    data = request.get_json()  # Parse the incoming JSON data
-    caseIdInput = int(data.get('caseID', None))
-    phaseNameInput = data.get('phaseName', None)
-    descriptionInput = data.get('description', None)
-    priorityInput = int(data.get('priority', None))
+# # test already 1076 paramet !pass 
+# @route("/phase/createPhase", methods=["POST"])
+# def createPhase():
+#     session = getDBSession()
+#     data = request.get_json()  # Parse the incoming JSON data
+#     caseIdInput = int(data.get('caseID', None))
+#     phaseNameInput = data.get('phaseName', None)
+#     descriptionInput = data.get('description', None)
+#     priorityInput = int(data.get('priority', None))
         
-    startDateTimeInput = DateTimeColumn().getNowString() # this data is not fetched from the input form, but created at the backend
+#     startDateTimeInput = DateTimeColumn().getNowString() # this data is not fetched from the input form, but created at the backend
 
         
-    print(f"get form: {caseIdInput} {phaseNameInput} {descriptionInput} {priorityInput} {startDateTimeInput}")
+#     print(f"get form: {caseIdInput} {phaseNameInput} {descriptionInput} {priorityInput} {startDateTimeInput}")
                 
-    new_phase = Phase().fromDict({
-        "caseID": caseIdInput,
-        "phaseName": phaseNameInput,
-        "description": descriptionInput,
-        "priority": priorityInput,
-        "startDateTime": startDateTimeInput
-    })
+#     new_phase = Phase().fromDict({
+#         "caseID": caseIdInput,
+#         "phaseName": phaseNameInput,
+#         "description": descriptionInput,
+#         "priority": priorityInput,
+#         "startDateTime": startDateTimeInput
+#     })
                 
-    if (session.insert(new_phase)):  # Checks if the inserting is success
-        return{'isSuccess': True, 'message': 'Create phase successfully!'}
-    else:
-        return {'isSuccess': False, 'message': 'Create phase failed!'}  
+#     if (session.insert(new_phase)):  # Checks if the inserting is success
+#         return{'isSuccess': True, 'message': 'Create phase successfully!'}
+#     else:
+#         return {'isSuccess': False, 'message': 'Create phase failed!'}  
 
 
 # test already 1076 paramet !pass 
