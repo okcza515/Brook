@@ -5,7 +5,7 @@ import SelectComponent from "../reusable/Select";
 import Form from "../reusable/Form";
 import '../../styles/patientForm.css';
 import '../Patient/Popup.css';
-import Config from '../../Config'; 
+// import Config from '../../Config'; 
 
 
 const AddPatientsForm = ({ application }) => {
@@ -28,11 +28,12 @@ const AddPatientsForm = ({ application }) => {
   //   setSelectedFile(file);
   //   patientsForm.setSelectedFile(file);
   // };
+
   const handleFileChange = (e) => {
     const file = e.target.files[0];
-    patientsForm.setSelectedFile(file); // ส่งไฟล์ไปให้ PatientHandler
-    setErrors(patientsForm.errors); // อัปเดต errors จากการตรวจสอบไฟล์
-};
+    setSelectedFile(file);
+    setErrors(patientsForm.errors);
+  };
 
   const handleTelephoneChange = (e) => {
     const value = e.target.value;
@@ -48,23 +49,60 @@ const AddPatientsForm = ({ application }) => {
     setIsSubmitting(false);
   };
 
+  // const handleSubmit = async (e) => {
+  //   e.preventDefault();
+  //   setIsSubmitting(true);
+  //   setErrors({});
+  
+  //   const formDataResponse = patientsForm.submitForm();
+    
+  //   if (formDataResponse.errors) {
+      
+  //     setIsSubmitting(false);// If errors are returned, set them in the state
+  //     setErrors(formDataResponse.errors);
+  //   } else {
+  //     console.log("Form submitted successfully");
+  //     resetForm();
+  //     setShowPopup(true);
+  //   }
+  // };
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
     setErrors({});
   
-    const formDataResponse = patientsForm.submitForm();
-    
-    if (formDataResponse.errors) {
-      
-      setIsSubmitting(false);// If errors are returned, set them in the state
-      setErrors(formDataResponse.errors);
+    const result = await patientsForm.submitForm();
+    if (result.errors) {
+      setErrors(result.errors);
+      setIsSubmitting(false);
     } else {
-      console.log("Form submitted successfully");
-      resetForm();
-      setShowPopup(true);
+      // เตรียมข้อมูลเพื่อส่งไปยัง API
+      const formData = patientsForm.createFormData();
+      try {
+        // ส่งข้อมูลไปยัง Backend
+        const response = await fetch(`${process.env.REACT_APP_API_PATH}/addPatient`, {
+          method: 'POST',
+          body: formData,
+        });
+  
+        const data = await response.json();
+        if (response.ok) {
+          console.log("Form submitted successfully:", data);
+          resetForm();
+          setShowPopup(true);
+        } else {
+          console.log("Error from API:", data.error);
+          setErrors({ submit: data.error || 'Failed to submit form' });
+        }
+      } catch (error) {
+        console.error("Error submitting form:", error);
+        setErrors({ submit: 'Error while submitting the form' });
+      } finally {
+        setIsSubmitting(false);
+      }
     }
   };
+  
 
   const renderFormField = (name, label, type = "text", options = null, isFile = false) => (
     <div className="form-group">
@@ -92,6 +130,9 @@ const AddPatientsForm = ({ application }) => {
         />
       )}
       {errors[name] && <span className="error-text">{errors[name]}</span>}
+      {isFile && selectedFile && <span className="file-name">Selected file: {selectedFile.name}</span>}
+      
+
     </div>
   );
 

@@ -1,5 +1,6 @@
 export class PatientHandler {
   constructor() {
+    this.API_BASE_URL = `${process.env.REACT_APP_API_PATH}/addPatient`; // เช่น http://localhost/api/patients
     this.defaultField = {
       hn: "",          
       firstname: "",   
@@ -99,11 +100,18 @@ export class PatientHandler {
     // ฟังก์ชันสร้าง FormData สำหรับการส่งข้อมูล
     createFormData() {
       const formData = new FormData();
-      Object.entries(this.formValue).forEach(([key, value]) => formData.append(key, value));
+      Object.entries(this.formValue).forEach(([key, value]) => {
+        formData.append(key, value);
+      });
+    
       if (this.selectedFile) {
         formData.append('image', this.selectedFile);
+      } else {
+        this.errors.image = 'No image file selected';
       }
+    
       return formData;
+      
     }
   
     // ฟังก์ชันพิมพ์ข้อมูลฟอร์มลงใน console
@@ -129,7 +137,7 @@ export class PatientHandler {
       return { errors: this.errors };
     }
   }
-
+  
   resetForm() {
     this.formValue = { ...this.defaultField };
     this.errors = {};
