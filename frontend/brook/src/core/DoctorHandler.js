@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import z from "zod";
 import { useForm } from "react-hook-form";
+import { POST } from "../util/RequestUtil";
 
 const doctorFormSchema = z.object({
 	firstName: z.string().min(1, "First name is required."),
@@ -29,8 +30,8 @@ const doctorFormSchema = z.object({
 
 export class DoctorFormBuilder {
 	constructor(rootURL) {
-    this.rootURL = rootURL
-    
+		this.rootURL = rootURL;
+
 		this.schema = doctorFormSchema;
 		this.resolver = zodResolver(this.schema);
 		this.defaultValue = {
@@ -53,6 +54,6 @@ export class DoctorFormBuilder {
 	};
 
 	onSubmit = async (data) => {
-		console.log(data);
+		await POST(`${this.rootURL}/doctor/register`, data);
 	};
 }
