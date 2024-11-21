@@ -1,59 +1,70 @@
-import React, { useState } from 'react';
-import '../../styles/patientTable.css';
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';  // นำเข้า axios
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogHeader, 
+  DialogClose,
+  DialogTitle,
+  DialogFooter
+} from "../reusable/Dialog"; 
 import Button from "../reusable/Button";
+import AddPatientsForm from "./AddForm"; // นำเข้า AddPatientsForm ที่เป็นฟอร์มการเพิ่มผู้ป่วย
+import '../../styles/patientTable.css';
 import {
   Table,
   TableHeader,
   TableBody,
   TableRow,
   TableHead,
-  TableCell,
+  TableCell
 } from "../reusable/Table";
 
-const PatientTable = () => {
-  const [patients, setPatients] = useState([
-    {
-      hn: '001',
-      firstName: 'John',
-      lastName: 'Doe',
-      birthDate: '1990-01-01',
-      gender: 'Male',
-      email: 'john.doe@example.com',
-      tel: '012-345-6789',
-      picture: 'https://via.placeholder.com/50',
-    },
-    {
-      hn: '002',
-      firstName: 'Jane',
-      lastName: 'Smith',
-      birthDate: '1985-05-15',
-      gender: 'Female',
-      email: 'jane.smith@example.com',
-      tel: '987-654-3210',
-      picture: 'https://via.placeholder.com/50',
-    },
-  ]);
+const PatientTable = ({ application }) => {
+  const [patients, setPatients] = useState([]); // เริ่มต้นเป็น array ว่าง
 
-  // Handler to delete a patient entry
-  const handleDelete = (hn) => {
-    setPatients(patients.filter((patient) => patient.hn !== hn));
-  };
+  // ดึงข้อมูลผู้ป่วยจาก API
+  useEffect(() => {
+    const fetchPatients = async () => {
+      try {
+        const response = await axios.get('/api/getPatient'); // ดึงข้อมูลจาก API
+        setPatients(response.data);  // เก็บข้อมูลลงใน state
+        //console.log(response.data);  // ข้อความที่ส่งกลับจาก backend
+      } catch (error) {
+        console.error("Error fetching patients:", error);
+      }
+    };
+    
+    fetchPatients(); // เรียกใช้ฟังก์ชันดึงข้อมูล
+  }, []);  // ใช้ [] เพื่อให้ทำงานแค่ครั้งเดียวตอน component mount
+
+  const headers = ["HN", "First Name", "Last Name", "Birth Date", "Gender", "Email", "Tel", "Picture"];
 
   return (
-    <div className="table-container">
-      {/* ใช้งาน application prop */}
-      <h2>Patient List</h2>
-      <Table className="PatientTable" cellPadding="10" cellSpacing="0">
+    <div className="patient-table">
+      <div className="button-container">
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button className="add-button">Add Patient</Button> {/* ปุ่ม Add Patient */}
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Add New Patient</DialogTitle>
+            </DialogHeader>
+            <DialogClose>
+              <AddPatientsForm application={application} /> {/* ฟอร์มที่เปิดขึ้นเมื่อคลิกปุ่ม */}
+            </DialogClose>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>HN</TableHead>
-            <TableHead>First Name</TableHead>
-            <TableHead>Last Name</TableHead>
-            <TableHead>Birth Date</TableHead>
-            <TableHead>Gender</TableHead>
-            <TableHead>Email</TableHead>
-            <TableHead>Tel</TableHead>
-            <TableHead>Picture</TableHead>
+            {headers.map((header, index) => (
+              <TableHead key={index}>{header}</TableHead>
+            ))}
             <TableHead>Action</TableHead>
           </TableRow>
         </TableHeader>
@@ -70,18 +81,12 @@ const PatientTable = () => {
               <TableCell>
                 <img
                   className="PatientPicture"
-                  src={patient.picture}
+                  src={patient.picture || 'https://via.placeholder.com/50'}  // กรณีไม่มีภาพให้ใช้ placeholder
                   alt={`${patient.firstName} ${patient.lastName}`}
                 />
               </TableCell>
               <TableCell>
-                <Button
-                  type="button"
-                  onClick={() => handleDelete(patient.hn)}
-                  className="delete-button"
-                >
-                  Delete
-                </Button>
+                <Button type="button" className="delete-button">Delete</Button>
               </TableCell>
             </TableRow>
           ))}

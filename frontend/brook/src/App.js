@@ -10,7 +10,8 @@ import { PatientOverviwPage } from "./page/PatientOverviewPage";
 import { UploadPage } from "./page/UploadPage";
 import TaskPage from "./component/taskmanager/TaskPage";
 import PhasePage from "./component/phasemanager/PhasePage";
-import AddPatientsForm from "./component/Patient/AddForm"
+import AddPatientsForm from "./component/Patient/AddForm";
+import PatientTablePage from "./component/Patient/Table";
 import ReportSummary from './component/ReportSummaryComponents/ReportSummary';  
 import ReportTable from './component/ReportSummaryComponents/ReportTable';
 import DoctorPage from "./page/DoctorPage";
@@ -41,6 +42,7 @@ function App() {
 					<Route path="/upload" element={<UploadPage />} />
 					<Route path="/tasks" element={<TaskPage />} />
 					<Route path="/PatientForm" element={<AddPatientsForm application={application}/>}/>
+					<Route path="/PatientTable" element={<PatientTablePage />} />
 					<Route path="/phases" element={<PhasePage />} />
 					<Route
 						path="/doctor"
