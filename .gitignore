@@ -11,4 +11,6 @@ frontend/brook/.env
 script/
 .DS_Store
 
+config/Database.json
+
 node_modules
