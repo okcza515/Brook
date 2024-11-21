@@ -1,14 +1,20 @@
-from flask import Flask, request, session
+from flask import Flask, request, session, jsonify
 from flask_session import Session
 from brook.model.Phase import Phase
 #from brook.model.PhaseMember import PhaseMember
 from brook.model.TaskMember import TaskMember
 from brook.model.Task import Task
-
+from brook.model.Phase import Phase
 from brook.util.DatabaseUtil import getDBSession
 from xerial.DateTimeColumn import DateTimeColumn
 from datetime import datetime #Datetime mockup
 from brook.util.Router import route
+
+@route("/phase/getAllPhase")
+def getAllPhase():
+    session = getDBSession()
+    phaseList: list[Phase] = session.select(Phase, "")
+    return [i.toDict() for i in phaseList]
 
 # Create phase
 @route("/phase/createPhase", methods=["POST"]) 
@@ -45,12 +51,27 @@ def createPhase():
     else:
         return {'isSuccess': False, 'message': 'Failed to create phase!'}
 
-@route("/phase/getAllPhase")
-def getAllPhase():
+@route('/phase/delete/<int:id>', methods=['DELETE'])
+def delete_phase(id):
     session = getDBSession()
-    phaseList: list[Phase] = session.select(Phase, "")
-    return [i.toDict() for i in phaseList]
-    
+    try:
+        # รับข้อมูล JSON จาก request
+        phaseId = id
+        phaseToDelete = session.select(Phase,"WHERE id= ?",parameter=[phaseId])
+        
+        if (phaseToDelete == []):
+            return {'isSuccess': False, 'message': 'The phase doesnt exist for deleting!'}
+
+        session.drop(phaseToDelete[0])
+        if(session.drop(phaseToDelete[0])):
+                return{'isSuccess': True, 'message': 'Delete Phase successful!'}
+        else:
+            return {'isSuccess': False, 'message': 'Delete Phase failed!'}
+
+    except:
+        print("exept")
+        return {"isSuccess": False, "message": "Delete fail"}
+
 def getPhaseByID_backend(phaseID):
     session = getDBSession()
     print(f"Executing query to check for phase: {phaseID}")
@@ -219,26 +240,3 @@ def editPhase():
             return {'isSuccess': True, 'message': 'Edit phase successful!'}
         else:  
             return {'isSuccess': False, 'message': 'Edit phase failed!'}
-
-# test already 1076 paramet !pass 
-@route("/phase/deletePhaseByID", methods=["DELETE"])
-def deletePhaseByID():
-    session = getDBSession()
-    data = request.get_json()  # Parse the incoming JSON data
-    phaseIdInput = int(data.get('phaseID', None))                
-    phaseToDelete = session.select(Phase,"WHERE id= ?",parameter=[phaseIdInput])
-        
-    if (phaseToDelete == []):
-        return {'isSuccess': False, 'message': 'The phase doesnt exist for deleting!'}
-
-    print(session.drop(phaseToDelete[0]))
-    if(session.drop(phaseToDelete[0])):
-            return{'isSuccess': True, 'message': 'Delete Phase successful!'}
-    else:
-        #check if there is task(s) in this phase, if there is, do not delete
-        # if (session.select(Task,"WHERE phaseID= ?",parameter=[phaseIdInput]) != []):
-        #     return {'isSuccess': False, 'message': 'The phase has task(s), cannot delete!'}
-        # if(session.drop(phaseToDelete[0])):
-        #     return{'isSuccess': True, 'message': 'Delete Phase successful!'}
-        # else:
-        return {'isSuccess': False, 'message': 'Delete Phase failed!'}

@@ -76,23 +76,29 @@ const PhasePage = () => {
 		}
 	};
 
-	// const addPhase = () => {
-	// 	if (dialogInput.trim()) {
-	// 		const newPhase = {
-	// 			id: phases.length + 1,
-	// 			title: dialogInput,
-	// 			status: "In Progress",
-	// 			tasks: [],
-	// 		};
-	// 		setPhases([...phases, newPhase]);
-	// 		setDialogInput("");
-	// 		setDialogOpen(false);
-	// 	}
+	// const deletePhase = (id) => {
+	// 	const updatedPhases = phases.filter((phase) => phase.id !== id);
+	// 	setPhases(updatedPhases);
 	// };
 
-	const deletePhase = (id) => {
-		const updatedPhases = phases.filter((phase) => phase.id !== id);
-		setPhases(updatedPhases);
+	const deletePhase = async (id) => {
+		try {
+		  // ส่งคำขอ DELETE ไปยัง Flask API
+		  const response = await fetch(`http://127.0.0.1:5000/phase/delete/${id}`, {
+			method: 'DELETE',  // ใช้ HTTP method DELETE
+		  });
+	  
+		  if (!response.ok) {
+			throw new Error('Failed to delete phase');
+		  }
+	  
+		  // หากการลบสำเร็จ อัปเดต state phases โดยการกรอง phase ที่มี id นี้ออก
+		  const updatedPhases = phases.filter((phase) => phase.id !== id);
+		  setPhases(updatedPhases);
+	  
+		} catch (error) {
+		  console.error('Error deleting phase:', error);
+		}
 	};
 
 	const editPhaseTitle = (id, newTitle) => {
@@ -101,7 +107,6 @@ const PhasePage = () => {
 		);
 		setPhases(updatedPhases);
 	};
-
 	const updatePhaseStatusAutomatically = (id, taskStatus) => {
 		const updatedPhases = phases.map((phase) =>
 			phase.id === id
