@@ -9,7 +9,9 @@ import { PatientsPage } from "./page/PatientsPage";
 import { PatientOverviwPage } from "./page/PatientOverviewPage";
 import { UploadPage } from "./page/UploadPage";
 import TaskPage from "./component/taskmanager/TaskPage";
-import { env } from "./config/env";
+import PhasePage from "./component/phasemanager/PhasePage";
+
+let ROOT_URL = "http://localhost/api";
 
 function App() {
 	let application = new BrookApplication(env.REACT_APP_API_PATH);
@@ -35,6 +37,7 @@ function App() {
 					/>
 					<Route path="/upload" element={<UploadPage />} />
 					<Route path="/tasks" element={<TaskPage />} />
+					<Route path="/phases" element={<PhasePage />} />{" "}
 				</Routes>
 			</div>
 		</Router>
