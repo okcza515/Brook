@@ -128,22 +128,3 @@ export class PatientHandler {
     this.selectedFile = null;
   }
 }
-
-  // submitForm() {
-  //   if (this.validateForm()) { // Validate the form before submitting
-  //     console.log("Submitted form: ", this.formValue);
-  //     // Perform the form submission, e.g., send to backend
-  //   } else {
-  //     console.log("Form has errors: ", this.errors); // Show errors if the form is not valid
-  //   }
-  // }
-
-  // logFormData(formData) {
-    //   console.log("Form Data Submitted:");
-    //   for (let pair of formData.entries()) {
-    //     console.log(`${pair[0]}: ${pair[1]}`);
-    //   }
-    //   if (this.selectedFile) {
-    //     console.log(`Selected file: ${this.selectedFile.name}`);
-    //   }
-    // }
