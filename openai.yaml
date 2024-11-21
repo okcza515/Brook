@@ -1,0 +1,287 @@
+openapi: 3.0.0
+info:
+  title: Brook API
+  version: 1.0.0
+  description: API for you.
+servers:
+  - url: https://yourapiurl.com
+    description: Main API server
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+tags:
+  - name: Users
+    description: Operations related to users
+  - name: Patients
+    description: Operations related to patients
+paths:
+  /users:
+    get:
+      tags:
+        - Users
+      summary: Get list of users
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: A list of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    user_id:
+                      type: string
+                    firstname:
+                      type: string
+                    lastname:
+                      type: string
+                    role:
+                      type: string
+                      enum: [admin, doctor, technician]
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Unauthorized access. Token is missing or invalid."
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Access forbidden. Insufficient permissions."
+    post:
+      tags:
+        - Users
+      summary: Add a new user
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                firstname:
+                  type: string
+                lastname:
+                  type: string
+                email:
+                  type: string
+                role:
+                  type: string
+                  enum: [admin, doctor, technician]
+      responses:
+        '201':
+          description: User created
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Invalid request body. Required fields are missing."
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Unauthorized access. Token is missing or invalid."
+
+  /users/info:
+    get:
+      tags:
+        - Users
+      summary: Get authenticated user info
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: User information
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user_id:
+                    type: string
+                  firstname:
+                    type: string
+                  lastname:
+                    type: string
+                  email:
+                    type: string
+                  role:
+                    type: string
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Unauthorized access. Token is missing or invalid."
+
+  /patients:
+    get:
+      tags:
+        - Patients
+      summary: Get list of patients
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: A list of patients
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    patient_id:
+                      type: string
+                    firstname:
+                      type: string
+                    lastname:
+                      type: string
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Unauthorized access. Token is missing or invalid."
+    post:
+      tags:
+        - Patients
+      summary: Add a new patient
+      security:
+        - BearerAuth: []
+      description: Accessible only by admin users.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                firstname:
+                  type: string
+                lastname:
+                  type: string
+      responses:
+        '201':
+          description: Patient added
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Invalid request body. Required fields are missing."
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Unauthorized access. Token is missing or invalid."
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Access forbidden. Admin role required."
+    delete:
+      tags:
+        - Patients
+      summary: Delete a patient
+      security:
+        - BearerAuth: []
+      description: Accessible only by admin users.
+      parameters:
+        - in: query
+          name: patient_id
+          schema:
+            type: string
+          required: true
+          description: ID of the patient to delete
+      responses:
+        '200':
+          description: Patient deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Patient deleted successfully."
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Invalid patient_id parameter."
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Unauthorized access. Token is missing or invalid."
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: "Access forbidden. Admin role required."
