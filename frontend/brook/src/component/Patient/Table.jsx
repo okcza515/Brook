@@ -1,6 +1,14 @@
 import React, { useState } from 'react';
 import '../../styles/patientTable.css';
 import Button from "../reusable/Button";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from "../reusable/Table";
 
 const PatientTable = ({ application }) => {
   const [patients, setPatients] = useState([
@@ -33,50 +41,52 @@ const PatientTable = ({ application }) => {
 
   return (
     <div className="table-container">
-      <table className="PatientTable" cellPadding="10" cellSpacing="0">
-        <thead>
-          <tr>
-            <th>HN</th>
-            <th>First Name</th>
-            <th>Last Name</th>
-            <th>Birth Date</th>
-            <th>Gender</th>
-            <th>Email</th>
-            <th>Tel</th>
-            <th>Picture</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
+      {/* ใช้งาน application prop */}
+      <h2>{application?.title || 'Patient List'}</h2>
+      <Table className="PatientTable" cellPadding="10" cellSpacing="0">
+        <TableHeader>
+          <TableRow>
+            <TableHead>HN</TableHead>
+            <TableHead>First Name</TableHead>
+            <TableHead>Last Name</TableHead>
+            <TableHead>Birth Date</TableHead>
+            <TableHead>Gender</TableHead>
+            <TableHead>Email</TableHead>
+            <TableHead>Tel</TableHead>
+            <TableHead>Picture</TableHead>
+            <TableHead>Action</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {patients.map((patient) => (
-            <tr key={patient.hn}>
-              <td>{patient.hn}</td>
-              <td>{patient.firstName}</td>
-              <td>{patient.lastName}</td>
-              <td>{patient.birthDate}</td>
-              <td>{patient.gender}</td>
-              <td>{patient.email}</td>
-              <td>{patient.tel}</td>
-              <td>
+            <TableRow key={patient.hn}>
+              <TableCell>{patient.hn}</TableCell>
+              <TableCell>{patient.firstName}</TableCell>
+              <TableCell>{patient.lastName}</TableCell>
+              <TableCell>{patient.birthDate}</TableCell>
+              <TableCell>{patient.gender}</TableCell>
+              <TableCell>{patient.email}</TableCell>
+              <TableCell>{patient.tel}</TableCell>
+              <TableCell>
                 <img
                   className="PatientPicture"
                   src={patient.picture}
                   alt={`${patient.firstName} ${patient.lastName}`}
                 />
-              </td>
-              <td>
-                <Button 
-                  type="button" 
-                  onClick={() => handleDelete(patient.hn)} 
+              </TableCell>
+              <TableCell>
+                <Button
+                  type="button"
+                  onClick={() => handleDelete(patient.hn)}
                   className="delete-button"
                 >
                   Delete
                 </Button>
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 };
