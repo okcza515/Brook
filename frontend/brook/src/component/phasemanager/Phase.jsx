@@ -29,14 +29,48 @@ const Phase = ({
 		navigate(`/tasks/${phase.id}`);
 	};
 
-	const handleSaveEdit = () => {
-		editPhaseTitle(phase.id, editInput);
-		setDialogOpen(false);
-	};
+	// const handleSaveEdit = () => {
+	// 	editPhaseTitle(phase.id, editInput);
+	// 	setDialogOpen(false);
+	// };
 
-	const editTitle = (event) => {
-		console.log(event.target.value)
-	}
+	const handleSaveEdit = async () => {
+		// Create the payload for the API request
+		const payload = {
+			id: phase.id,
+			phaseName: editInput, // The updated phase name
+		};
+	
+		try {
+			// Send the POST request to the Flask API
+			const response = await fetch("http://127.0.0.1:5000/phase/editPhase", {
+				method: "POST", // Change method to POST
+				headers: {
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify(payload), // Convert the payload to JSON format
+			});
+	
+			// Handle the response
+			if (response.ok) {
+				const data = await response.json();
+				console.log("Phase updated successfully:", data);
+				// Optionally reload the data or update the UI
+			} else {
+				console.error("Failed to update phase:", response.status, response.statusText);
+			}
+		} catch (error) {
+			console.error("Error while updating phase:", error);
+		} finally {
+			setDialogOpen(false); // Close the dialog
+		}
+	};
+	
+
+
+	// const editTitle = (event) => {
+	// 	console.log(event.target.value)
+	// }
 
 	return (
 		<div className="phase-container">
@@ -59,7 +93,7 @@ const Phase = ({
 				<div className="phase-actions-right">
 					<Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
 						<DialogTrigger asChild>
-							<Button className="phase-button" value = {phase.id} onClick = {editTitle} >Edit</Button>
+							<Button className="phase-button">Edit</Button>
 						</DialogTrigger>
 
 						<DialogContent>

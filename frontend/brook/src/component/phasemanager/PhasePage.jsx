@@ -88,6 +88,7 @@ const PhasePage = () => {
 		);
 		setPhases(updatedPhases);
 	};
+
 	const updatePhaseStatusAutomatically = (id, taskStatus) => {
 		const updatedPhases = phases.map((phase) =>
 			phase.id === id
