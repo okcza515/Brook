@@ -1,75 +1,59 @@
-class DoctorFormHandler {
-  constructor() {
-    this.defaultField = {
-      medicalLicense: "",
-      hospital: "",
-      specializeId: "",
-      firstName: "",
-      lastName: "",
-      email: "",
-      username: "",
-      role: "DOCTOR"
-    };
-    this.formValue = { ...this.defaultField };
-    this.errors = {};
-  }
+import { zodResolver } from "@hookform/resolvers/zod";
+import z from "zod";
+import { useForm } from "react-hook-form";
+import { POST } from "../util/RequestUtil";
 
-  getDefaultField() {
-    return this.defaultField;
-  }
+const doctorFormSchema = z.object({
+	firstName: z.string().min(1, "First name is required."),
+	lastName: z.string().min(1, "Last name is required."),
+	email: z
+		.string()
+		.min(1, "Email is required.")
+		.email("Invalid email format."),
+	medicalLicense: z.string().min(1, "Medical License is required."),
+	hospital: z.string().min(1, "Hospital name is required."),
+	ownedCase: z.string(),
+	password: z
+		.string()
+		.min(8, "Password must contain at least 8 characters.")
+		.regex(/[A-Z]/, "Password must contain at least 1 capital letter.")
+		.regex(/[a-z]/, "Password must contain at least 1 lowercase letter.")
+		.regex(
+			/[`!@#$%^&*()_\-+=\[\]{};':"\\|,.<>\/?~ ]/,
+			"Password must contain at least 1 special character."
+		),
+	role: z
+		.string()
+		.transform((v) => parseInt(v, 10))
+		.refine((v) => !isNaN(v), "Role must be a valid number."),
+});
 
-  setFormValue(field, value) {
-    this.formValue[field] = value;
-    if (this.errors[field]) {
-      delete this.errors[field];
-    }
-  }
+export class DoctorFormBuilder {
+	constructor(rootURL) {
+		this.rootURL = rootURL;
 
-  getFormValue() {
-    return this.formValue;
-  }
+		this.schema = doctorFormSchema;
+		this.resolver = zodResolver(this.schema);
+		this.defaultValue = {
+			firstName: "",
+			lastName: "",
+			email: "",
+			medicalLicense: "",
+			hospital: "",
+			ownedCase: "",
+			password: "",
+			role: "2", // Default value for role
+		};
+	}
 
-  validateField(field) {
-    switch (field) {
-      case 'medicalLicense':
-        if (!this.formValue.medicalLicense) {
-          this.errors.medicalLicense = 'Medical license is required';
-        }
-        break;
-      case 'specializeId':
-        if (!this.formValue.specializeId) {
-          this.errors.specializeId = 'Specialization ID is required';
-        }
-        break;
-      default:
-        break;
-    }
-  }
+	form = () => {
+		return useForm({
+			resolver: this.resolver,
+			defaultValues: this.defaultValue,
+		});
+	};
 
-  validateForm() {
-    this.errors = {};
-    Object.keys(this.defaultField).forEach(field => {
-      this.validateField(field);
-    });
-    return Object.keys(this.errors).length === 0;
-  }
-
-  getErrors() {
-    return this.errors;
-  }
-
-  transformForSubmission() {
-    return {
-      medicalLicense: this.formValue.medicalLicense,
-      hospital: this.formValue.hospital || null,
-      specializeId: Number(this.formValue.specializeId)
-    };
-  }
-
-  resetForm() {
-    this.formValue = { ...this.defaultField };
-    this.errors = {};
-  }
+	onSubmit = async (data) => {
+		await POST(`${this.rootURL}/doctor/register`, data);
+	};
 }
-
-export default DoctorFormHandler;

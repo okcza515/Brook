@@ -1,7 +1,7 @@
 from flask import Flask, request, session
 from flask_session import Session
-from brook.model.Project import Project
-from brook.model.ProjectMember import ProjectMember
+from brook.model.Phase import Phase
+#from brook.model.PhaseMember import PhaseMember
 from brook.model.TaskMember import TaskMember
 from brook.model.Task import Task
 
@@ -12,199 +12,201 @@ from brook.util.Router import route
 
         
 # test already 1076 paramet !pass 
-@route("/project/getAllProject")
-def getAllProject():
+@route("/phase/getAllPhase")
+def getAllPhase():
     session = getDBSession()
-    projectList: list[Project] = session.select(Project, "")
-    return [i.toDict() for i in projectList]
+    phaseList: list[Phase] = session.select(Phase, "")
+    return [i.toDict() for i in phaseList]
     
-def getProjectByID_backend(projectID):
+def getPhaseByID_backend(phaseID):
     session = getDBSession()
-    print(f"Executing query to check for project: {projectID}")
-    existing_project: list[Project] = session.select(Project, "WHERE id = ? ",parameter= [projectID])
-    print(f"Query result for {projectID}: {existing_project}")
+    print(f"Executing query to check for phase: {phaseID}")
+    phase: list[Phase] = session.select(Phase, "WHERE id = ? ",parameter= [phaseID])
+    print(f"Query result for {phaseID}: {phase}")
         
-    return existing_project
+    return phase
 
 
 # test already 1076 paramet !pass
-@route("/project/getProjectByID")
-def getProjectByID_frontend():
+@route("/phase/getPhaseByID")
+def getPhaseByID_frontend():
     data = request.get_json()  # Parse the incoming JSON data
-    projectID = int(data.get('projectID', None))
-    existing_project = getProjectByID_backend(projectID)
+    phaseID = int(data.get('phaseID', None))
+    phase = getPhaseByID_backend(phaseID)
         
-    return [i.toDict() for i in existing_project]
+    return [i.toDict() for i in phase]
 
-@route("/project/getProjectByProjectName")
-def getProjectByProjectName():
+@route("/phase/getPhaseByPhaseName")
+def getPhaseByPhaseName():
     session = getDBSession()
-    #list all project of the projectID
-    clause = "WHERE projectName=?"
-    params = [request.get_json().get('projectName', None)]
-    print(f"Executing query to check for project of the projectName: {params}")
+    #list all phase of the phaseID
+    clause = "WHERE phaseName=?"
+    params = [request.get_json().get('phaseName', None)]
+    print(f"Executing query to check for phase of the phaseName: {params}")
 
-    projectList: list[Project] = session.select(Project, clause, parameter=params)
-    return [i.toDict() for i in projectList]
+    phaseList: list[Phase] = session.select(Phase, clause, parameter=params)
+    return [i.toDict() for i in phaseList]
 
-
-def getProjectMember_backend(projectID, userID):
+'''
+def getPhaseMember_backend(phaseID, userID):
     session = getDBSession()
-    clause = "WHERE projectID=? AND userID=?"
-    params = [projectID, userID]
-    print(f"Executing query to check for project member: {projectID} {userID}")
-    existing_project_member: list[ProjectMember] = session.select(ProjectMember, clause, parameter=params, limit=1)
-    print(f"Query result for {projectID} {userID}: {existing_project_member}")
+    clause = "WHERE phaseID=? AND userID=?"
+    params = [phaseID, userID]
+    print(f"Executing query to check for phase member: {phaseID} {userID}")
+    existing_phase_member: list[PhaseMember] = session.select(PhaseMember, clause, parameter=params, limit=1)
+    print(f"Query result for {phaseID} {userID}: {existing_phase_member}")
         
-    return existing_project_member
+    return existing_phase_member
 
-@route("/project/getProjectMember")    
-def getProjectMember_frontend():
+@route("/phase/getPhaseMember")    
+def getPhaseMember_frontend():
     data = request.get_json()  # Parse the incoming JSON data
-    projectID = int(data.get('projectID', None))
+    phaseID = int(data.get('phaseID', None))
     userID = int(data.get('userID', None))
-    existing_project_member = getProjectMember_backend(projectID, userID)
+    existing_phase_member = getPhaseMember_backend(phaseID, userID)
         
-    return [i.toDict() for i in existing_project_member]
+    return [i.toDict() for i in existing_phase_member]
 
-@route("/project/addProjectMember", methods=["POST"])
-def addProjectMember():
+@route("/phase/addPhaseMember", methods=["POST"])
+def addPhaseMember():
     session = getDBSession()
     data = request.get_json()  # Parse the incoming JSON data
-    projectIdInput = int(data.get('projectID', None))
+    phaseIdInput = int(data.get('phaseID', None))
     userIdInput = int(data.get('userID', None))
         
-    #check if the project exists
-    if (getProjectByID_backend(projectIdInput) == []):
-        return {'isSuccess': False, 'message': 'The project doesnt exist!'}
+    #check if the phase exists
+    if (getPhaseByID_backend(phaseIdInput) == []):
+        return {'isSuccess': False, 'message': 'The phase doesnt exist!'}
     else:
-        #if the project exists, check if the project member already exists
-        if (getProjectMember_backend(projectIdInput, userIdInput) != []):
-            return {'isSuccess': False, 'message': 'The project member already exists!'}
+        #if the phase exists, check if the phase member already exists
+        if (getPhaseMember_backend(phaseIdInput, userIdInput) != []):
+            return {'isSuccess': False, 'message': 'The phase member already exists!'}
         else:
-            new_project_member = ProjectMember().fromDict({
+            new_phase_member = PhaseMember().fromDict({
                 "userID": userIdInput,          # Assign projet to the user, 
-                "projectID": projectIdInput,
+                "phaseID": phaseIdInput,
                 "isMember": 1
             })
                                 
-            if (session.insert(new_project_member)):  # Checks if the inserting is success
-                return{'isSuccess': True, 'message': 'Add project member successfully!'}
+            if (session.insert(new_phase_member)):  # Checks if the inserting is success
+                return{'isSuccess': True, 'message': 'Add phase member successfully!'}
             else:
-                return {'isSuccess': False, 'message': 'Add project member failed!'}
+                return {'isSuccess': False, 'message': 'Add phase member failed!'}
                 
-@route("/project/deleteProjectMember", methods=["POST"])
-def deleteProjectMember():
+@route("/phase/deletePhaseMember", methods=["POST"])
+def deletePhaseMember():
     session = getDBSession()
     data = request.get_json()  # Parse the incoming JSON data
-    projectIdInput = int(data.get('projectID', None))
+    phaseIdInput = int(data.get('phaseID', None))
     userIdInput = int(data.get('userID', None))
         
-    existing_project_member = self.getProjectMember_backend(projectIdInput)
+    existing_phase_member = getPhaseMember_backend(phaseIdInput)
 
-    if (existing_project_member == []):
-        return {'isSuccess': False, 'message': 'The project member doesnt exist!'}
+    if (existing_phase_member == []):
+        return {'isSuccess': False, 'message': 'The phase member doesnt exist!'}
     else:
-        if(session.select(TaskMember, f"WHERE projectID={projectIdInput} AND userID={userIdInput}") != []):
-            #if the person is doing some tasks, set their "isMember" status to 0 as in "WAS_MEMBER" (but still keeping them in the project)
-            existing_project_member[0].isMember = 0
-            if (session.update(existing_project_member[0])):  # Checks if the updating is success
-                return{'isSuccess': True, 'message': 'Remove project member successfully! (Kept history)'}
+        if(session.select(TaskMember, f"WHERE phaseID={phaseIdInput} AND userID={userIdInput}") != []):
+            #if the person is doing some tasks, set their "isMember" status to 0 as in "WAS_MEMBER" (but still keeping them in the phase)
+            existing_phase_member[0].isMember = 0
+            if (session.update(existing_phase_member[0])):  # Checks if the updating is success
+                return{'isSuccess': True, 'message': 'Remove phase member successfully! (Kept history)'}
             else:
-                return {'isSuccess': False, 'message': 'Remove project member failed!'}    
+                return {'isSuccess': False, 'message': 'Remove phase member failed!'}    
         else:
-            #if the person is doing nothing, delete the project member right away
-            if (session.drop(existing_project_member[0])):  # Checks if the deleting is success
-                return{'isSuccess': True, 'message': 'Remove project member successfully! (removed right away!)'}
+            #if the person is doing nothing, delete the phase member right away
+            if (session.drop(existing_phase_member[0])):  # Checks if the deleting is success
+                return{'isSuccess': True, 'message': 'Remove phase member successfully! (removed right away!)'}
             else:
-                return {'isSuccess': False, 'message': 'Remove project member failed!'}
+                return {'isSuccess': False, 'message': 'Remove phase member failed!'}
+
+'''
 
 # test already 1076 paramet !pass 
-@route("/project/createProject", methods=["POST"])
-def createProject():
+@route("/phase/createPhase", methods=["POST"])
+def createPhase():
     session = getDBSession()
     data = request.get_json()  # Parse the incoming JSON data
     caseIdInput = int(data.get('caseID', None))
-    projectNameInput = data.get('projectName', None)
+    phaseNameInput = data.get('phaseName', None)
     descriptionInput = data.get('description', None)
     priorityInput = int(data.get('priority', None))
         
     startDateTimeInput = DateTimeColumn().getNowString() # this data is not fetched from the input form, but created at the backend
 
         
-    print(f"get form: {caseIdInput} {projectNameInput} {descriptionInput} {priorityInput} {startDateTimeInput}")
+    print(f"get form: {caseIdInput} {phaseNameInput} {descriptionInput} {priorityInput} {startDateTimeInput}")
                 
-    new_project = Project().fromDict({
+    new_phase = Phase().fromDict({
         "caseID": caseIdInput,
-        "projectName": projectNameInput,
+        "phaseName": phaseNameInput,
         "description": descriptionInput,
         "priority": priorityInput,
         "startDateTime": startDateTimeInput
     })
                 
-    if (session.insert(new_project)):  # Checks if the inserting is success
-        return{'isSuccess': True, 'message': 'Create project successfully!'}
+    if (session.insert(new_phase)):  # Checks if the inserting is success
+        return{'isSuccess': True, 'message': 'Create phase successfully!'}
     else:
-        return {'isSuccess': False, 'message': 'Create project failed!'}  
+        return {'isSuccess': False, 'message': 'Create phase failed!'}  
 
 
 # test already 1076 paramet !pass 
-@route("/project/editProject", methods=["POST"])
-def editProject():
+@route("/phase/editPhase", methods=["POST"])
+def editPhase():
     session = getDBSession()
     data = request.get_json()  # Parse the incoming JSON data
-    projectIdInput = int(data.get('projectID', None))
-    projectNameInput = data.get('projectName', None)
+    phaseIdInput = int(data.get('phaseID', None))
+    phaseNameInput = data.get('phaseName', None)
     descriptionInput = data.get('description', None)
     priorityInput = int(data.get('priority', None))
     statusInput = int(data.get('status', None))
     isCompleted = int(data.get('isComplete', None))
 
-    print(f"get form: {projectIdInput} {projectNameInput} {descriptionInput} {priorityInput} {statusInput} {isCompleted}")
+    print(f"get form: {phaseIdInput} {phaseNameInput} {descriptionInput} {priorityInput} {statusInput} {isCompleted}")
         
     if (isCompleted == 1):
         completedDateTimeInput = DateTimeColumn().getNowString()
     else:
         completedDateTimeInput = None
 
-    print(f"Executing query to check for project: {projectIdInput}")
-    projectToEdit: list[Project] = session.selectByID(Project, ID= projectIdInput)
-    print(f"Query result for {projectIdInput}: {projectToEdit}")
+    print(f"Executing query to check for phase: {phaseIdInput}")
+    phaseToEdit: list[Phase] = session.selectByID(Phase, ID= phaseIdInput)
+    print(f"Query result for {phaseIdInput}: {phaseToEdit}")
 
         
-    if (projectToEdit == []):
-        return {'isSuccess': False, 'message': 'The project doesnt exist for editing!'}
+    if (phaseToEdit == []):
+        return {'isSuccess': False, 'message': 'The phase doesnt exist for editing!'}
     else:
-        projectToEdit[0].projectName = projectNameInput
-        projectToEdit[0].description = descriptionInput
-        projectToEdit[0].priority = priorityInput
-        projectToEdit[0].status = statusInput
+        phaseToEdit[0].phaseName = phaseNameInput
+        phaseToEdit[0].description = descriptionInput
+        phaseToEdit[0].priority = priorityInput
+        phaseToEdit[0].status = statusInput
         if (isCompleted == 1):
-            projectToEdit[0].completedDateTime = completedDateTimeInput
-        if(session.update(projectToEdit[0])):
-            return {'isSuccess': True, 'message': 'Edit project successful!'}
+            phaseToEdit[0].completedDateTime = completedDateTimeInput
+        if(session.update(phaseToEdit[0])):
+            return {'isSuccess': True, 'message': 'Edit phase successful!'}
         else:  
-            return {'isSuccess': False, 'message': 'Edit project failed!'}
+            return {'isSuccess': False, 'message': 'Edit phase failed!'}
 
 # test already 1076 paramet !pass 
-@route("/project/deleteProjectByID", methods=["DELETE"])
-def deleteProjectByID():
+@route("/phase/deletePhaseByID", methods=["DELETE"])
+def deletePhaseByID():
     session = getDBSession()
     data = request.get_json()  # Parse the incoming JSON data
-    projectIdInput = int(data.get('projectID', None))                
-    projectToDelete = session.select(Project,"WHERE id= ?",parameter=[projectIdInput])
+    phaseIdInput = int(data.get('phaseID', None))                
+    phaseToDelete = session.select(Phase,"WHERE id= ?",parameter=[phaseIdInput])
         
-    if (projectToDelete == []):
-        return {'isSuccess': False, 'message': 'The project doesnt exist for deleting!'}
+    if (phaseToDelete == []):
+        return {'isSuccess': False, 'message': 'The phase doesnt exist for deleting!'}
 
-    print(session.drop(projectToDelete[0]))
-    if(session.drop(projectToDelete[0])):
-            return{'isSuccess': True, 'message': 'Delete Project successful!'}
+    print(session.drop(phaseToDelete[0]))
+    if(session.drop(phaseToDelete[0])):
+            return{'isSuccess': True, 'message': 'Delete Phase successful!'}
     else:
-        #check if there is task(s) in this project, if there is, do not delete
-        # if (session.select(Task,"WHERE projectID= ?",parameter=[projectIdInput]) != []):
-        #     return {'isSuccess': False, 'message': 'The project has task(s), cannot delete!'}
-        # if(session.drop(projectToDelete[0])):
-        #     return{'isSuccess': True, 'message': 'Delete Project successful!'}
+        #check if there is task(s) in this phase, if there is, do not delete
+        # if (session.select(Task,"WHERE phaseID= ?",parameter=[phaseIdInput]) != []):
+        #     return {'isSuccess': False, 'message': 'The phase has task(s), cannot delete!'}
+        # if(session.drop(phaseToDelete[0])):
+        #     return{'isSuccess': True, 'message': 'Delete Phase successful!'}
         # else:
-        return {'isSuccess': False, 'message': 'Delete Project failed!'}
+        return {'isSuccess': False, 'message': 'Delete Phase failed!'}
