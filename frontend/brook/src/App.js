@@ -10,8 +10,9 @@ import routeConfig from "./routes/route.config";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import { ApplicationProvider } from "./ApplicationContext";
 import { BrookApplication } from "./core/BrookApplication";
+import RoleBaseHomepage from "./pages/homepage/RoleBaseHomepage";
 
-const RoleUpdater = ({ setRole }) => {
+const RoleUpdater = ({ role, setRole }) => {
 	const location = useLocation();
 
 	useEffect(() => {
@@ -19,7 +20,7 @@ const RoleUpdater = ({ setRole }) => {
 		setRole(newRole);
 	}, [location]);
 
-	return null;
+	return <RoleBaseHomepage role={role} />;
 };
 
 const App = () => {
@@ -34,7 +35,12 @@ const App = () => {
 						<Route path="/" element={<Layout />}>
 							<Route
 								index
-								element={<RoleUpdater setRole={setRole} />}
+								element={
+									<RoleUpdater
+										role={role}
+										setRole={setRole}
+									/>
+								}
 							/>
 
 							{routeConfig.map((route, index) => (
