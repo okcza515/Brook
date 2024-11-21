@@ -4,7 +4,7 @@ import { Input } from "../reusable/Input";
 import SelectComponent from "../reusable/Select";
 import Form from "../reusable/Form";
 import '../../styles/patientForm.css';
-import '../Patient/Popup.css';
+//import '../Patient/Popup.css';
 import { env } from "../../config/env";
 
 

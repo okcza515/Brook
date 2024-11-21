@@ -19,16 +19,29 @@ const PhasePage = () => {
 	const [dialogInput, setDialogInput] = useState("");
 
 	useEffect(() => {
-		// Mock data (หรือดึงข้อมูลจริงจาก API)
+		// ฟังก์ชัน fetch ข้อมูลจาก API
 		const fetchPhases = async () => {
-			const initialPhases = [
-				{ id: 1, title: "Phase 1", status: "In Progress", tasks: [] },
-				{ id: 2, title: "Phase 2", status: "Done", tasks: [] },
-			];
-			setPhases(initialPhases);
+		  try {
+			const response = await fetch('http://127.0.0.1:5000/phase/getAllPhase');
+			if (!response.ok) {
+			  throw new Error('Failed to fetch phases');
+			}
+			const data = await response.json();
+			// แปลงข้อมูลจาก API ให้ตรงกับข้อมูลที่ต้องการ
+			const formattedPhases = data.map(phase => ({
+			  id: phase.id,
+			  title: phase.phaseName,
+			  status: phase.status === 1 ? "In Progress" : "Done", // แปลงสถานะ
+			  tasks: phase.task,
+			}));
+			setPhases(formattedPhases);
+		  } catch (error) {
+			console.error('Error fetching data:', error);
+		  }
 		};
+	
 		fetchPhases();
-	}, []);
+	}, []); // เรียกใช้เฉพาะครั้งแรก
 
 	const addPhase = () => {
 		if (dialogInput.trim()) {
