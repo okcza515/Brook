@@ -43,19 +43,52 @@ const PhasePage = () => {
 		fetchPhases();
 	}, []); // เรียกใช้เฉพาะครั้งแรก
 
-	const addPhase = () => {
+	// add phase 
+	const addPhase = async () => {
 		if (dialogInput.trim()) {
 			const newPhase = {
-				id: phases.length + 1,
-				title: dialogInput,
-				status: "In Progress",
-				tasks: [],
+				phaseName: dialogInput, // Only include phaseName
 			};
-			setPhases([...phases, newPhase]);
-			setDialogInput("");
-			setDialogOpen(false);
+	
+			try {
+				const response = await fetch("http://127.0.0.1:5000/phase/createPhase", {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+					},
+					body: JSON.stringify(newPhase),
+				});
+				const result = await response.json();
+				if (result.isSuccess) {
+					// Update phases in the frontend
+					setPhases((prev) => [
+						...prev,
+						{ id: phases.length + 1, title: dialogInput, status: "In Progress", tasks: [] },
+					]);
+					setDialogInput("");
+					setDialogOpen(false);
+				} else {
+					console.error("Failed to create phase:", result.message);
+				}
+			} catch (error) {
+				console.error("Error creating phase:", error);
+			}
 		}
 	};
+
+	// const addPhase = () => {
+	// 	if (dialogInput.trim()) {
+	// 		const newPhase = {
+	// 			id: phases.length + 1,
+	// 			title: dialogInput,
+	// 			status: "In Progress",
+	// 			tasks: [],
+	// 		};
+	// 		setPhases([...phases, newPhase]);
+	// 		setDialogInput("");
+	// 		setDialogOpen(false);
+	// 	}
+	// };
 
 	const deletePhase = (id) => {
 		const updatedPhases = phases.filter((phase) => phase.id !== id);

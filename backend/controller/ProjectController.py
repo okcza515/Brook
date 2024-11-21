@@ -120,33 +120,33 @@ def deletePhaseMember():
 
 '''
 
-# test already 1076 paramet !pass 
-@route("/phase/createPhase", methods=["POST"])
-def createPhase():
-    session = getDBSession()
-    data = request.get_json()  # Parse the incoming JSON data
-    caseIdInput = int(data.get('caseID', None))
-    phaseNameInput = data.get('phaseName', None)
-    descriptionInput = data.get('description', None)
-    priorityInput = int(data.get('priority', None))
+# # test already 1076 paramet !pass 
+# @route("/phase/createPhase", methods=["POST"])
+# def createPhase():
+#     session = getDBSession()
+#     data = request.get_json()  # Parse the incoming JSON data
+#     caseIdInput = int(data.get('caseID', None))
+#     phaseNameInput = data.get('phaseName', None)
+#     descriptionInput = data.get('description', None)
+#     priorityInput = int(data.get('priority', None))
         
-    startDateTimeInput = DateTimeColumn().getNowString() # this data is not fetched from the input form, but created at the backend
+#     startDateTimeInput = DateTimeColumn().getNowString() # this data is not fetched from the input form, but created at the backend
 
         
-    print(f"get form: {caseIdInput} {phaseNameInput} {descriptionInput} {priorityInput} {startDateTimeInput}")
+    # print(f"get form: {caseIdInput} {phaseNameInput} {descriptionInput} {priorityInput} {startDateTimeInput}")
                 
-    new_phase = Phase().fromDict({
-        "caseID": caseIdInput,
-        "phaseName": phaseNameInput,
-        "description": descriptionInput,
-        "priority": priorityInput,
-        "startDateTime": startDateTimeInput
-    })
+    # new_phase = Phase().fromDict({
+    #     "caseID": caseIdInput,
+    #     "phaseName": phaseNameInput,
+    #     "description": descriptionInput,
+    #     "priority": priorityInput,
+    #     "startDateTime": startDateTimeInput
+    # })
                 
-    if (session.insert(new_phase)):  # Checks if the inserting is success
-        return{'isSuccess': True, 'message': 'Create phase successfully!'}
-    else:
-        return {'isSuccess': False, 'message': 'Create phase failed!'}  
+    # if (session.insert(new_phase)):  # Checks if the inserting is success
+    #     return{'isSuccess': True, 'message': 'Create phase successfully!'}
+    # else:
+    #     return {'isSuccess': False, 'message': 'Create phase failed!'}  
 
 # test already 1076 paramet !pass 
 @route("/phase/editPhase", methods=["POST"])
