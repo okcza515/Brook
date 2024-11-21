@@ -1,7 +1,8 @@
 from redis import StrictRedis
+import os
 
 class Config:
-    SECRET_KEY = 'this_password_is_insecure_and_should_be_updated'
+    SECRET_KEY = os.urandom(32)
     SESSION_TYPE = 'redis'
     SESSION_PERMANENT = False  
     SESSION_USE_SIGNER = True  

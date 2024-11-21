@@ -1,43 +1,79 @@
 from flask import Flask, request, session
 from flask_session import Session
-from model.User import User
-from model.Phase import Phase
-from model.DiagnosingCase import DiagnosingCase
-from model.Task import Task
+from brook.model.User import User
+from brook.model.Phase import Phase
+from brook.model.DiagnosingCase import DiagnosingCase
+from brook.model.Task import Task,ListInSubTask,SubTask
 from flask import send_file, jsonify
 import json
+from datetime import datetime
+
 
 from util.DatabaseUtil import getDBSession
 from xerial.DateTimeColumn import DateTimeColumn
 from brook.util.Router import route
 
 @route("/getAllTasks")                        
-def getTask(self):
+def getTask():
     session = getDBSession()
-    taskList: list[Task] = self.session.select(Task, "")
+    taskList: list[Task] = session.select(Task, "")
     return [i.toDict() for i in taskList]
 
-## Please change path file
-DATA_FILE = "/home/newdawn/Brook/frontend/brook/public/test.json"
+@route("/getAllSubTasks")
+def getSubTask():
+    session = getDBSession()
+    subTaskList: list[SubTask] = session.select(SubTask, "")
+    return [i.toDict() for i in subTaskList]
 
-@route("/sampledata")
-def sampledata():
-    return send_file(DATA_FILE, mimetype='application/json')
+@route("/getAllListInSubTask")
+def getListInSubTask():
+    session = getDBSession()
+    ListSubTaskList: list[ListInSubTask] = session.select(ListInSubTask, "")
+    return [i.toDict() for i in ListSubTaskList]
 
-def read_json_file():
-    with open(DATA_FILE, 'r') as file:
-        return json.load(file)
-    
-def write_json_file(data):
-    with open(DATA_FILE, 'w') as file:
-        json.dump(data, file, indent=4)
+@route("/task/createTask", methods=["POST"])
+def createTask():
+    session = getDBSession()
+    try:
+        data = request.get_json()
 
-@route('/delete_task/<projectname>', methods=['DELETE'])
-def delete_task(projectname):
-    tasks = read_json_file()
+        taskNameInput = data.get('name')
+        priorityInput = data.get('priority')
+        statusInput = data.get('status')
+        phaseId = data.get('phaseId')
+        assignTo = data.get('assignTo')
+        diagnosingCaseId = data.get('diagnosingCaseId')
+        description = data.get('description', None)
+        referenceTaskId = data.get('referenceTaskId', None)
 
-    updated_tasks = [task for task in tasks if task['name'] != projectname]
+        # ตรวจสอบข้อมูลที่จำเป็น
+        if not all([taskNameInput, priorityInput, statusInput, phaseId, assignTo, diagnosingCaseId]):
+            return jsonify({'isSuccess': False, 'message': 'Missing required fields!'}), 400
 
-    write_json_file(updated_tasks)
+        #(แปลงเป็นสตริง)
+        createdAt = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 
-    return jsonify({"message": "Task deleted successfully"}), 200
+        new_task = Task().fromDict({
+            "name": taskNameInput,
+            "priority": int(priorityInput),
+            "status": int(statusInput),
+            "phaseId": int(phaseId),
+            "assignTo": int(assignTo),
+            "diagnosingCaseId": int(diagnosingCaseId),
+            "description": description,
+            "referenceTaskId": referenceTaskId,
+            "createdAt": createdAt,  # ใช้สตริงแทน datetime
+        })
+
+        # บันทึก Task ลงฐานข้อมูล
+        if session.insert(new_task):
+            return jsonify({'isSuccess': True, 'message': 'Create Task successfully!'})
+        else:
+            return jsonify({'isSuccess': False, 'message': 'Create Task failed!'}), 500
+    except Exception as e:
+        print(f"Error: {e}")
+        return jsonify({'isSuccess': False, 'message': f'Internal Server Error: {str(e)}'}), 500
+
+
+
+
