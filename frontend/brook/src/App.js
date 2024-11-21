@@ -2,14 +2,16 @@ import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import { BrookApplication } from "./core/BrookApplication";
 import { Main3DRenderer } from "./core/Main3DRenderer";
 import { LoginPage } from "./page/LoginPage";
-import { RegisterPage } from "./page/RegisterPage";
-import { ResetPasswordPage } from "./page/ResetPasswordPage";
-import { HomePage } from "./page/HomePage";
-import { PatientsPage } from "./page/PatientsPage";
-import { PatientOverviwPage } from "./page/PatientOverviewPage";
-import { UploadPage } from "./page/UploadPage";
-import TaskPage from "./component/taskmanager/TaskPage";
-import PhasePage from "./component/phasemanager/PhasePage";
+// import { RegisterPage } from "./page/RegisterPage";
+// import { ResetPasswordPage } from "./page/ResetPasswordPage";
+// import { HomePage } from "./page/HomePage";
+// import { PatientsPage } from "./page/PatientsPage";
+// import { PatientOverviwPage } from "./page/PatientOverviewPage";
+// import { UploadPage } from "./page/UploadPage";
+// import TaskPage from "./component/taskmanager/TaskPage";
+// import PhasePage from "./component/phasemanager/PhasePage";
+import AddPatientsForm from "./component/Patient/AddForm"
+import { env } from "./config/env";
 
 let ROOT_URL = "http://localhost/api";
 
@@ -38,8 +40,8 @@ function App() {
 					<Route path="/upload" element={<UploadPage />} />
 					<Route path="/tasks" element={<TaskPage />} /> */}
           			<Route path="/PatientForm" element={<AddPatientsForm application={application}/>}/>
-					<Route path="/tasks" element={<TaskPage />} />
-					<Route path="/phases" element={<PhasePage />} />{" "}
+					{/* <Route path="/tasks" element={<TaskPage />} />
+					<Route path="/phases" element={<PhasePage />} />{" "} */}
 				</Routes>
 			</div>
 		</Router>

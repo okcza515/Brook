@@ -1,6 +1,5 @@
 export class PatientHandler {
   constructor() {
-    this.API_BASE_URL = `${process.env.REACT_APP_API_PATH}/addPatient`; // เช่น http://localhost/api/patients
     this.defaultField = {
       hn: "",          
       firstname: "",   
@@ -83,19 +82,19 @@ export class PatientHandler {
     }
   }
 
-  // Check all content in the form
+  
   validateForm() {
-    this.errors = {}; // Clear errors before validating
+    this.errors = {}; 
     
-    const fieldsToValidate = ['hn', 'firstname', 'lastname', 'telephone', 'gender'];
+    const fieldsToValidate = ['hn', 'firstname', 'lastname', 'telephone', 'gender','dateOfBirth'];
     
     fieldsToValidate.forEach(field => {
       if (!this.formValue[field]) {
-        this.errors[field] = `${field} is required`; // แจ้งเตือนถ้าฟิลด์นั้นไม่กรอก
+        this.errors[field] = `${field} is required`;
       }
     });
 
-    return Object.keys(this.errors).length === 0; // คืนค่า true ถ้าไม่มี error
+    return Object.keys(this.errors).length === 0; 
   }
     // ฟังก์ชันสร้าง FormData สำหรับการส่งข้อมูล
     createFormData() {
@@ -113,31 +112,16 @@ export class PatientHandler {
       return formData;
       
     }
-  
-    // ฟังก์ชันพิมพ์ข้อมูลฟอร์มลงใน console
-    logFormData(formData) {
-      console.log("Form Data Submitted:");
-      for (let pair of formData.entries()) {
-        console.log(`${pair[0]}: ${pair[1]}`);
-      }
-      if (this.selectedFile) {
-        console.log(`Selected file: ${this.selectedFile.name}`);
-      }
-    }
-
 
   submitForm() {
     if (this.validateForm()) { 
       const formData = this.createFormData();
-      this.logFormData(formData);
-      console.log("Form submitted successfully");
       return formData;
     } else {
-      console.log("Form has errors: ", this.errors);
       return { errors: this.errors };
     }
   }
-  
+
   resetForm() {
     this.formValue = { ...this.defaultField };
     this.errors = {};
@@ -153,3 +137,13 @@ export class PatientHandler {
   //     console.log("Form has errors: ", this.errors); // Show errors if the form is not valid
   //   }
   // }
+
+  // logFormData(formData) {
+    //   console.log("Form Data Submitted:");
+    //   for (let pair of formData.entries()) {
+    //     console.log(`${pair[0]}: ${pair[1]}`);
+    //   }
+    //   if (this.selectedFile) {
+    //     console.log(`Selected file: ${this.selectedFile.name}`);
+    //   }
+    // }

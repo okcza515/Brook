@@ -5,7 +5,7 @@ import SelectComponent from "../reusable/Select";
 import Form from "../reusable/Form";
 import '../../styles/patientForm.css';
 import '../Patient/Popup.css';
-// import Config from '../../Config'; 
+import { env } from "../../config/env";
 
 
 const AddPatientsForm = ({ application }) => {
@@ -23,12 +23,6 @@ const AddPatientsForm = ({ application }) => {
     setErrors(patientsForm.errors);
   }, [patientsForm]);
 
-  // const handleFileChange = (e) => {
-  //   const file = e.target.files[0];
-  //   setSelectedFile(file);
-  //   patientsForm.setSelectedFile(file);
-  // };
-
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     setSelectedFile(file);
@@ -41,6 +35,7 @@ const AddPatientsForm = ({ application }) => {
       handleInputChange('telephone', value);
     }
   };
+
   const resetForm = () => {
     patientsForm.resetForm();
     setFormValue(patientsForm.getFormValue());
@@ -49,61 +44,49 @@ const AddPatientsForm = ({ application }) => {
     setIsSubmitting(false);
   };
 
-  // const handleSubmit = async (e) => {
-  //   e.preventDefault();
-  //   setIsSubmitting(true);
-  //   setErrors({});
-  
-  //   const formDataResponse = patientsForm.submitForm();
-    
-  //   if (formDataResponse.errors) {
-      
-  //     setIsSubmitting(false);// If errors are returned, set them in the state
-  //     setErrors(formDataResponse.errors);
-  //   } else {
-  //     console.log("Form submitted successfully");
-  //     resetForm();
-  //     setShowPopup(true);
-  //   }
-  // };
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
     setErrors({});
-  
-    const result = await patientsForm.submitForm();
-    if (result.errors) {
-      setErrors(result.errors);
-      setIsSubmitting(false);
-    } else {
-      // เตรียมข้อมูลเพื่อส่งไปยัง API
-      const formData = patientsForm.createFormData();
-      try {
-        // ส่งข้อมูลไปยัง Backend
-        const response = await fetch(`${process.env.REACT_APP_API_PATH}/addPatient`, {
-          method: 'POST',
-          body: formData,
-        });
-  
-        const data = await response.json();
-        if (response.ok) {
-          console.log("Form submitted successfully:", data);
-          resetForm();
-          setShowPopup(true);
-        } else {
-          console.log("Error from API:", data.error);
-          setErrors({ submit: data.error || 'Failed to submit form' });
-        }
-      } catch (error) {
-        console.error("Error submitting form:", error);
-        setErrors({ submit: 'Error while submitting the form' });
-      } finally {
+    
+    const isValid = patientsForm.validateForm();
+    setErrors(patientsForm.errors);
+
+    if (!isValid) {
         setIsSubmitting(false);
+        return; 
+    }
+    const formData = new FormData();
+    Object.entries(formValue).forEach(([key, value]) => {
+      formData.append(key, value);
+    });
+    if (selectedFile) {
+      formData.append('image', selectedFile);
+    }
+    try {
+      const response = await fetch(`${env.REACT_APP_API_PATH}/addPatient`, {
+        method: 'POST',
+        body: formData,
+      });
+      
+      const result = await response.json();
+  
+      if (response.ok) {
+        console.log('Form submitted successfully:', result);
+        resetForm();
+        setShowPopup(true); 
+      } else {
+        console.error('Error:', result.error);
+        setErrors(result.error ? { general: result.error } : {});
       }
+    } catch (error) {
+      console.error('Fetch error:', error);
+      setErrors({ general: 'Something went wrong. Please try again later.' });
+    } finally {
+      setIsSubmitting(false);
     }
   };
   
-
   const renderFormField = (name, label, type = "text", options = null, isFile = false) => (
     <div className="form-group">
       <label htmlFor={name}>{label}</label>
@@ -131,8 +114,6 @@ const AddPatientsForm = ({ application }) => {
       )}
       {errors[name] && <span className="error-text">{errors[name]}</span>}
       {isFile && selectedFile && <span className="file-name">Selected file: {selectedFile.name}</span>}
-      
-
     </div>
   );
 
