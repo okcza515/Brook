@@ -60,7 +60,6 @@ const AddDoctorForm = ({ application }) => {
 			onSubmit={handleSubmit(doctorFormBuilder.onSubmit)}
 			className={styles.form}
 		>
-			<h2>Add New Doctor</h2>
 			<InputField
 				control={control}
 				name="firstName"
