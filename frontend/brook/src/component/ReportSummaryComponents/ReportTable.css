@@ -1,0 +1,216 @@
+/* Temporary styles */
+/* Add Search Bar Styles */
+.search-add-container {
+    display: flex;
+    justify-content: space-between; /* Spread items horizontally */
+    align-items: center; /* Align items vertically */
+    margin-bottom: 24px;
+    padding: 0 20px;
+}
+
+.search-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: 1; /* Allow the search bar to take up available space */
+}
+
+.search-bar {
+    background-color: #eeeeee;
+    padding: 12px 16px;
+    border-radius: 25px;
+    border: 1px solid #888888;
+    font-size: 16px;
+    width: 100%; /* Take full available width */
+    max-width: 350px; /* Limit the maximum width */
+}
+
+.search-icon-button {
+    background-color: transparent;
+    border: none;
+    margin-left: -35px;
+    cursor: pointer;
+    
+}
+
+.search-icon-button .fa-search {
+    font-size: 18px;
+    color: #555;
+    align-items: center;
+    top: 15px;
+}
+
+.add-container {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin-left: 10%;
+}
+
+.add-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #eeeeee;
+    padding: 8px 10px; /* Adjust padding for better button size */
+    border-radius: 25px;
+    font-size: 14px;
+    border: 1px solid #ccc; /* Optional: Add border for clarity */
+    cursor: pointer;
+    transition: background-color 0.3s ease; /* Smooth hover effect */
+}
+
+.add-button:hover {
+    background-color: #dddddd;
+}
+
+.add-icon-button {
+    background-color: transparent;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    gap: 8px; /* Add spacing between the icon and the text */
+}
+
+.add-icon-button .fa-add {
+    font-size: 18px; /* Adjust icon size */
+    color: #555;
+}
+
+.add-icon-button p {
+    margin: 0; /* Remove margin to align text */
+    font-size: 16px; /* Adjust font size for better readability */
+    color: #000;
+}
+  
+  /* Table Header Styling */
+  th {
+    text-transform: capitalize; /* This will capitalize the first letter */
+    font-weight: bold;
+    font-size: 14px;
+  }
+
+/* Base styles for the table */
+.report-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #ffffff;
+    font-family: "Arial", sans-serif;
+    border: none; /* Remove the outer border */
+    margin-top: 30px;
+}
+
+/* Remove borders from table header and data cells */
+.report-table th,
+.report-table td {
+    padding: 12px;
+    text-align: left;
+    vertical-align: middle;
+    font-size: 1rem;
+    border: none; /* Remove cell borders */
+}
+
+/* Header styles */
+.report-table th {
+    background-color: #f3f4f6;
+    font-weight: bold;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+}
+
+/* Table container */
+.table-container {
+    overflow-x: auto;
+    margin-top: 16px;
+    border: none; /* Remove container border */
+    padding: 8px;
+}
+
+/* Action button container */
+.actions-cell {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%; /* Fill the row height */
+    padding: 12px; /* Add padding for spacing */
+    white-space: nowrap; /* Prevent wrapping */
+}
+
+/* Action button styles */
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Generate Link button (smaller size) */
+.action-link {
+    background-color: #4caf50;
+    color: #fff;
+    padding: 4px 8px; /* Reduced padding */
+    font-size: 0.75rem; /* Smaller font size */
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.action-link:hover {
+    background-color: #45a049;
+}
+
+.action-edit {
+    background-color: #89daf5;
+    color: #fff;
+    padding: 8px 12px; /* Increase padding */
+    font-size: 28px; /* Ensure the font size is big enough */
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center; /* Center the icon */
+}
+
+/* Delete button */
+.action-delete {
+    background-color: #f44336;
+    color: #fff;
+    padding: 8px 12px; /* Increase padding */
+    font-size: 24px; /* Ensure the font size is big enough */
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center; /* Center the icon */
+}
+
+.icon-delete {
+    font-size: 1.2rem; /* Adjust size for better fit */
+}
+
+.action-delete:hover {
+    background-color: #d32f2f;
+}
+
+/* Separator lines for rows only (no column borders) */
+.report-table tr {
+    border-bottom: 1px solid #ddd; /* Add line between rows */
+}
+
+/* Responsive design for smaller screens */
+@media (max-width: 768px) {
+    .report-table th,
+    .report-table td {
+        font-size: 0.85rem;
+    }
+
+    .action-link,
+    .action-delete {
+        padding: 3px 6px; /* Further reduce padding for small screens */
+        font-size: 0.7rem; /* Smaller font */
+    }
+}

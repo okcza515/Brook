@@ -1,0 +1,12 @@
+.modal-heading-title {
+    margin-bottom: 7%; /* Add margin at the bottom to create space between title and description */
+    top: 7%;
+}
+
+.modal-heading-description-container {
+    margin-bottom: 5%;
+}
+
+.modal-heading-description {
+    top: 5%;
+}

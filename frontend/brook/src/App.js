@@ -11,6 +11,8 @@ import { BrookApplication } from "./core/BrookApplication";
 import TaskPage from "./component/taskmanager/TaskPage";
 import PhasePage from "./component/phasemanager/PhasePage";
 // import AddPatientsForm from "./component/Patient/AddForm"
+import ReportSummary from './component/ReportSummaryComponents/ReportSummary';  
+import ReportTable from './component/ReportSummaryComponents/ReportTable';
 import DoctorPage from "./page/DoctorPage";
 import { env } from "./config/env";
 
@@ -44,6 +46,8 @@ function App() {
 						path="/doctor"
 						element={<DoctorPage application={application} />}
 					/>
+					<Route path="/table-report" element={<><ReportTable /></>} /> {/* Home route with Background and LinkButton */}
+					<Route path="/report-summary" element={<ReportSummary />} /> {/* Report page route */}
 				</Routes>
 			</div>
 		</Router>
