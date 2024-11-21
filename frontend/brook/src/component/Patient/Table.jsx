@@ -10,7 +10,7 @@ import {
   TableCell,
 } from "../reusable/Table";
 
-const PatientTable = ({ application }) => {
+const PatientTable = () => {
   const [patients, setPatients] = useState([
     {
       hn: '001',
@@ -42,7 +42,7 @@ const PatientTable = ({ application }) => {
   return (
     <div className="table-container">
       {/* ใช้งาน application prop */}
-      <h2>{application?.title || 'Patient List'}</h2>
+      <h2>Patient List</h2>
       <Table className="PatientTable" cellPadding="10" cellSpacing="0">
         <TableHeader>
           <TableRow>
