@@ -32,7 +32,7 @@ export class DoctorFormBuilder {
 	constructor(rootURL) {
 		this.rootURL = rootURL;
 
-		this.schema = doctorFormSchema;
+		// this.schema = doctorFormSchema;
 		this.resolver = zodResolver(this.schema);
 		this.defaultValue = {
 			firstName: "",
