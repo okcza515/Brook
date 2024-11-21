@@ -26,7 +26,6 @@ def getPhaseByID_backend(phaseID):
         
     return phase
 
-
 # test already 1076 paramet !pass
 @route("/phase/getPhaseByID")
 def getPhaseByID_frontend():
@@ -148,7 +147,6 @@ def createPhase():
         return{'isSuccess': True, 'message': 'Create phase successfully!'}
     else:
         return {'isSuccess': False, 'message': 'Create phase failed!'}  
-
 
 # test already 1076 paramet !pass 
 @route("/phase/editPhase", methods=["POST"])
