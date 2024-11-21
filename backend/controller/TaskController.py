@@ -18,11 +18,6 @@ def getTask():
     taskList: list[Task] = session.select(Task, "")
     return [i.toDict() for i in taskList]
 
-<<<<<<< HEAD
-## Please change path file
-DATA_FILE = "/home/king13/Brook/frontend/brook/public/test.json"
-=======
->>>>>>> 2de12f3b41de81889ceea17573de99821e8eca70
 
 @route("/task/createTask", methods=["POST"])
 def createTask():
