@@ -72,65 +72,68 @@ def createTask():
         return jsonify({'isSuccess': False, 'message': f'Internal Server Error: {str(e)}'}), 500
 
 
-# @route("/task/updateTask", methods=["POST"])
-# def updateTask():
-#     session = getDBSession()  # เริ่มการเชื่อมต่อฐานข้อมูล
-#     try:
-#         # รับข้อมูล JSON จาก request
-#         data = request.get_json()
-#         print(f"Received data: {data}")  # Debug: ดูข้อมูลที่ส่งเข้ามา
+@route("/task/updateTask", methods=["POST"])
+def updateTask():
+    session = getDBSession()  # เริ่มการเชื่อมต่อฐานข้อมูล
+    try:
+        # รับข้อมูล JSON จาก request
+        data = request.get_json()
 
-#         # รับข้อมูลที่ต้องการ
-#         taskId = data.get('taskID')  # Task ID ที่ต้องการแก้ไข
-#         taskName = data.get('taskName')  # ชื่อ Task ใหม่
-#         description = data.get('description')  # คำอธิบายใหม่
-#         priority = data.get('priority')  # Priority ใหม่
-#         isComplete = data.get('isComplete')  # สถานะว่าเสร็จสมบูรณ์หรือยัง
+        # รับข้อมูลที่ต้องการ
+        taskId = data.get('taskID')  # Task ID ที่ต้องการแก้ไข
+        taskName = data.get('taskName')  # ชื่อ Task ใหม่
+        description = data.get('description')  # คำอธิบายใหม่
+        priority = data.get('priority')  # Priority ใหม่
+        status = data.get('status')  # สถานะของ Task
 
-#         # ตรวจสอบว่า taskID ถูกส่งมาหรือไม่
-#         if not taskId:
-#             print("Task ID is missing!")  # Debug
-#             return jsonify({'isSuccess': False, 'message': 'Task ID is required!'}), 400
+        # ตรวจสอบว่า taskID ถูกส่งมาหรือไม่
+        if not taskId:
+            return jsonify({'isSuccess': False, 'message': 'Task ID is required!'}), 400
 
-#         # ดึง Task ที่ต้องการแก้ไขจากฐานข้อมูล
-#         print(f"Querying Task with ID: {taskId}")  # Debug
-#         taskToUpdate = session.selectByID(Task, ID=taskId)
-#         print(f"Task retrieved: {taskToUpdate}")  # Debug
+        try:
+            taskId = int(taskId)
+        except ValueError:
+            return jsonify({'isSuccess': False, 'message': 'Invalid Task ID! Must be an integer.'}), 400
 
-#         if not taskToUpdate:
-#             print(f"Task with ID {taskId} not found!")  # Debug
-#             return jsonify({'isSuccess': False, 'message': 'The task does not exist!'}), 404
+        # ดึง Task ที่ต้องการแก้ไขจากฐานข้อมูล
+        taskToUpdate = session.selectByID(Task, ID=taskId)
+        if not taskToUpdate:
+            return jsonify({'isSuccess': False, 'message': f'Task with ID {taskId} not found!'}), 404
 
-#         # แก้ไขเฉพาะฟิลด์ที่ส่งมา
-#         if taskName is not None:
-#             taskToUpdate.taskName = taskName
-#         if description is not None:
-#             taskToUpdate.description = description
-#         if priority is not None:
-#             taskToUpdate.priority = int(priority)
-#         if isComplete is not None:
-#             taskToUpdate.completedAt = datetime.now() if int(isComplete) == 1 else None
+        # อัปเดตฟิลด์เฉพาะที่ส่งมา
+        if taskName is not None:
+            taskToUpdate.taskName = taskName
+        if description is not None:
+            taskToUpdate.description = description
+        if priority is not None:
+            try:
+                priority = int(priority)
+                if priority < 1 or priority > 4:
+                    return jsonify({'isSuccess': False, 'message': 'Priority must be between 1 and 4!'}), 400
+                taskToUpdate.priority = priority
+            except ValueError:
+                return jsonify({'isSuccess': False, 'message': 'Priority must be an integer!'}), 400
+        if status is not None:
+            try:
+                status = int(status)
+                if status < 1 or status > 3:
+                    return jsonify({'isSuccess': False, 'message': 'Status must be between 1 and 3!'}), 400
+                taskToUpdate.status = status
+                # อัปเดต completedAt หาก status เป็น 1 (สมบูรณ์)
+                taskToUpdate.completedAt = datetime.now() if status == 1 else None
+            except ValueError:
+                return jsonify({'isSuccess': False, 'message': 'Status must be an integer!'}), 400
 
-#         # อัปเดตเวลาที่แก้ไขล่าสุด
-#         taskToUpdate.updatedAt = datetime.now()
+        # อัปเดตเวลาที่แก้ไขล่าสุด
+        taskToUpdate.updatedAt = datetime.now()
 
-#         # บันทึกการเปลี่ยนแปลงในฐานข้อมูล
-#         print(f"Updating Task: {taskToUpdate}")
-#         print(f"Task to update details: {taskToUpdate.__dict__}")  # Debug data
-#         if session.update(taskToUpdate):
-#             print(f"Task updated successfully!")  # Debug
-#             return jsonify({'isSuccess': True, 'message': 'Task updated successfully!'}), 200
-#         else:
-#             print(f"Failed to update Task!")  # Debug
-#             return jsonify({'isSuccess': False, 'message': 'Failed to update the task!'}), 500
+        # บันทึกการเปลี่ยนแปลงในฐานข้อมูล
+        session.update(taskToUpdate)
+        return jsonify({'isSuccess': True, 'message': 'Task updated successfully!'}), 200
 
-
-#     except Exception as e:
-#         # จับข้อผิดพลาดและส่งข้อความแจ้งกลับ
-#         print(f"Error updating task: {e}")  # Debug
-#         return jsonify({'isSuccess': False, 'message': f'Internal Server Error: {str(e)}'}), 500
-
-
+    except Exception as e:
+        # จับข้อผิดพลาดและส่งข้อความแจ้งกลับ
+        return jsonify({'isSuccess': False, 'message': f'Internal Server Error: {str(e)}'}), 500
 
 
 
