@@ -34,6 +34,10 @@ const Phase = ({
 		setDialogOpen(false);
 	};
 
+	const editTitle = (event) => {
+		console.log(event.target.value)
+	}
+
 	return (
 		<div className="phase-container">
 			<div className="phase-header">
@@ -55,7 +59,7 @@ const Phase = ({
 				<div className="phase-actions-right">
 					<Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
 						<DialogTrigger asChild>
-							<Button className="phase-button">Edit</Button>
+							<Button className="phase-button" value = {phase.id} onClick = {editTitle} >Edit</Button>
 						</DialogTrigger>
 
 						<DialogContent>
