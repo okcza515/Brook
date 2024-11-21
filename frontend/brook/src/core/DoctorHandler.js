@@ -1,58 +1,58 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-import z from "zod";
-import { useForm } from "react-hook-form";
+// import { zodResolver } from "@hookform/resolvers/zod";
+// import z from "zod";
+// import { useForm } from "react-hook-form";
 
-const doctorFormSchema = z.object({
-	firstName: z.string().min(1, "First name is required."),
-	lastName: z.string().min(1, "Last name is required."),
-	email: z
-		.string()
-		.min(1, "Email is required.")
-		.email("Invalid email format."),
-	medicalLicense: z.string().min(1, "Medical License is required."),
-	hospital: z.string().min(1, "Hospital name is required."),
-	ownedCase: z.string(),
-	password: z
-		.string()
-		.min(8, "Password must contain at least 8 characters.")
-		.regex(/[A-Z]/, "Password must contain at least 1 capital letter.")
-		.regex(/[a-z]/, "Password must contain at least 1 lowercase letter.")
-		.regex(
-			/[`!@#$%^&*()_\-+=\[\]{};':"\\|,.<>\/?~ ]/,
-			"Password must contain at least 1 special character."
-		),
-	role: z
-		.string()
-		.transform((v) => parseInt(v, 10))
-		.refine((v) => !isNaN(v), "Role must be a valid number."),
-});
+// const doctorFormSchema = z.object({
+// 	firstName: z.string().min(1, "First name is required."),
+// 	lastName: z.string().min(1, "Last name is required."),
+// 	email: z
+// 		.string()
+// 		.min(1, "Email is required.")
+// 		.email("Invalid email format."),
+// 	medicalLicense: z.string().min(1, "Medical License is required."),
+// 	hospital: z.string().min(1, "Hospital name is required."),
+// 	ownedCase: z.string(),
+// 	password: z
+// 		.string()
+// 		.min(8, "Password must contain at least 8 characters.")
+// 		.regex(/[A-Z]/, "Password must contain at least 1 capital letter.")
+// 		.regex(/[a-z]/, "Password must contain at least 1 lowercase letter.")
+// 		.regex(
+// 			/[`!@#$%^&*()_\-+=\[\]{};':"\\|,.<>\/?~ ]/,
+// 			"Password must contain at least 1 special character."
+// 		),
+// 	role: z
+// 		.string()
+// 		.transform((v) => parseInt(v, 10))
+// 		.refine((v) => !isNaN(v), "Role must be a valid number."),
+// });
 
-export class DoctorFormBuilder {
-	constructor(rootURL) {
-    this.rootURL = rootURL
+// export class DoctorFormBuilder {
+// 	constructor(rootURL) {
+//     this.rootURL = rootURL
     
-		this.schema = doctorFormSchema;
-		this.resolver = zodResolver(this.schema);
-		this.defaultValue = {
-			firstName: "",
-			lastName: "",
-			email: "",
-			medicalLicense: "",
-			hospital: "",
-			ownedCase: "",
-			password: "",
-			role: "2", // Default value for role
-		};
-	}
+// 		this.schema = doctorFormSchema;
+// 		this.resolver = zodResolver(this.schema);
+// 		this.defaultValue = {
+// 			firstName: "",
+// 			lastName: "",
+// 			email: "",
+// 			medicalLicense: "",
+// 			hospital: "",
+// 			ownedCase: "",
+// 			password: "",
+// 			role: "2", // Default value for role
+// 		};
+// 	}
 
-	form = () => {
-		return useForm({
-			resolver: this.resolver,
-			defaultValues: this.defaultValue,
-		});
-	};
+// 	form = () => {
+// 		return useForm({
+// 			resolver: this.resolver,
+// 			defaultValues: this.defaultValue,
+// 		});
+// 	};
 
-	onSubmit = async (data) => {
-		console.log(data);
-	};
-}
+// 	onSubmit = async (data) => {
+// 		console.log(data);
+// 	};
+// }
