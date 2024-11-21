@@ -124,7 +124,7 @@ const PhasePage = () => {
 
 	return (
 		<div className="phase-page-container">
-			<h1>Phase Manager</h1>
+			<h1>Phase</h1>
 			<Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
 				<DialogTrigger asChild>
 					<Button className="add-phase-button">Add Phase</Button>
