@@ -4,7 +4,7 @@ export class LoginHandler {
 	}
 
 	// User Login
-	async login(userName, password) {
+	async login(email, password) {
 		try {
 			const response = await fetch(`${this.apiUrl}/user/login`, {
 				method: "POST",
@@ -12,7 +12,7 @@ export class LoginHandler {
 					"Content-Type": "application/json",
 				},
 				body: JSON.stringify({
-					userName,
+					email,
 					password,
 				}),
                 credentials: 'include',
