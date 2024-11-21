@@ -1,0 +1,385 @@
+.body {
+    background-color: #F3F4F6;
+    overflow-y: auto;  /* Allows vertical scrolling */
+    overflow-x: hidden; /* Prevents horizontal scrolling */
+    height: 100vh; /* Makes sure the body takes the full height of the viewport */
+}
+
+/* Report Component */
+.report-container {
+    padding-left: 2rem; 
+    padding-right: 2rem; 
+    padding-top: 1.5rem; 
+    padding-bottom: 1.5rem; 
+    background-color: #F3F4F6;
+    border-radius: 1rem;
+    margin: 3% 2%;
+    height: 100%; /* Ensure the container can grow vertically */
+    overflow-y: auto;  /* Allow scrolling inside this container if content overflows */
+}
+
+/* Ensure the content does not overflow the body */
+.report-flex-container {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%; /* Make sure the container can scale */
+}
+
+/* Making sure the report details container handles large content gracefully */
+.report-details-container {
+    width: 100%;
+    padding-left: 2rem; 
+    background-color: #F3F4F6;
+    overflow-y: auto; /* Allow the content to scroll if necessary */
+}
+
+@media (min-width: 768px) {
+    .report-details-container {
+      width: 70%;
+    }
+}
+
+.report-tabs-container {
+    border-bottom: 1px solid #ddd;
+    margin-bottom: 1rem; 
+}
+  
+.report-heading {
+    padding-bottom: 1rem; 
+    margin-bottom: 1rem;  
+    display: flex;
+    justify-content: space-between;
+}
+
+.report-icons{
+    margin-left: 3vw;
+}
+
+.report-title {
+    font-size: 1.7rem; 
+    font-weight: bold;
+}
+  
+
+.patient-profile-container {
+    width: 27%;
+    border-radius: 0.5rem; 
+    background-color: white;
+    height: 40%;
+    display: flex;
+    flex-direction: column; /* Ensure vertical stacking */
+    position: relative; /* Required for absolute positioning inside */
+}
+
+.patient-profile-header {
+    display: flex;
+    justify-content: flex-start;
+    flex-direction: column;
+    align-items: flex-start; /* Align texts to the left */
+    padding: 5%; /* Adjust padding for space within the header */
+    background-color: #a384cf;
+    color: white;
+    flex: 1; /* Make header occupy half of the container height */
+    gap: 15px; /* Reduce spacing between rows */
+}
+
+.patient-info {
+    margin: 0; /* Remove default margins */
+}
+
+.patient-profile-img {
+    border-radius: 50%; 
+    width: 100px; 
+    height: 100px; 
+    position: absolute; /* Position image between halves */
+    top: 30%; /* Move to 50% down from the top */
+    left: 50%; /* Center horizontally */
+    transform: translate(-50%, -50%); /* Adjust to true center */
+}
+
+.patient-details {
+    flex: 1; /* Make details occupy the remaining half of the container */
+    padding-top: 50px; /* Prevent overlap with the centered image */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding-left: 0; /* Remove left padding to reduce spacing */
+    margin-left: 0; /* Remove margin on the left side */
+}
+
+.patient-personal-details {
+    margin-top: 20px; /* Adjust margin to prevent too much spacing from top */
+    padding-left: 20px; /* Small left padding for alignment */
+}
+
+.patient-gender {
+    color: rgb(175, 174, 174);
+    text-align: center;
+    margin-top: 10px; /* Add slight spacing below the image */
+}
+
+.patient-section-title {
+    color: #a384cf;
+    margin: 10px 0; /* Add spacing above and below titles */
+    text-align: left; /* Ensure titles are aligned to the left */
+}
+
+.section-content {
+    font-size: 0.875rem; 
+    margin: 5px 0; /* Reduce spacing above and below content */
+    text-align: left; /* Ensure text content is aligned to the left */
+}
+
+.last-visited {
+    font-style: italic;
+    margin-top: 1rem; 
+    font-size: 0.875rem; 
+    display: flex;
+    justify-content: space-between;
+    margin-right: 10%;
+    color: #5C566B;
+    text-align: left; /* Align the last visited details to the left */
+}
+
+/*Report Tabs Component*/
+.tab-nav {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  
+.tab-link {
+    font-size: 1.125rem; 
+    font-weight: 600;    
+    color: black;       
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    background-color: #F3F4F6;
+}
+  
+.tab-link.active {
+    color: #3b82f6;      
+    text-decoration: underline;
+}
+  
+.overview-title {
+    font-size: 1.5rem;  
+    font-weight: 600;   
+}
+
+  
+.tab-content {
+    margin-top: 24px;
+}
+  
+/*Summary Tab Component*/
+.patient-section-title {
+    font-size: 1.125rem;  
+    font-weight: 600;     
+    margin-bottom: 8px;
+}
+
+.section-title {
+    font-size: 1.3rem;  
+    font-weight: 600;     
+}
+
+.section-subtitle, .section-phase-title, .section-phase-list{
+    font-size: 1.2rem;  
+    font-weight: 600;     
+    margin-left: 2%;
+}
+
+.section-phase-title{
+    margin-left: 5%;
+}
+
+.section-phase-list{
+    margin-left: 7%;
+}
+
+  
+.table-container {
+    margin-top: 16px;
+}
+  
+.task-table {
+    width: 100%;
+    font-size: 0.875rem;
+    border-collapse: collapse;
+    text-align: left;
+    margin-left: 3%;
+}
+  
+.table-header {
+    background-color: #f3f4f6;
+}
+
+.table-row{
+    background-color: white;
+}
+
+.table-cell {
+    padding: 8px;
+    border: 1px solid #d1d5db;  
+}
+
+.table-cell-row{
+    padding: 8px;
+    border: 1px solid #d1d5db; 
+    background-color: white;
+}
+.table-cell.high {
+    color: #ef4444;  
+}
+  
+.table-cell.low {
+    color: #f59e0b;  
+}
+  
+.table-cell.moderate {
+    color: #3b82f6;  
+}
+  
+.table-cell.assigned {
+    color: #3b82f6;  
+}
+  
+.table-cell.in-progress {
+    color: #fbbf24;  
+}
+  
+.table-cell.completed {
+    color: #16a34a;  
+}
+  
+.table-cell.incomplete {
+    color: #6b7280;  
+}
+  
+/*Mandible Tab Component*/
+.table-container {
+    overflow-x: auto;
+    margin: 20px;
+}
+  
+.mandible-table {
+    width: 92%;  
+    text-align: left;
+    border-collapse: collapse;
+    margin: 0 auto; 
+}
+  
+.table-header {
+    background-color: #f3f4f6;
+}
+  
+.table-cell {
+    padding: 10px 16px;
+    border: 1px solid #d1d5db;  
+}
+  
+.download-link {
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+}
+
+.icon{
+    cursor: pointer;
+}
+  
+.download-link:hover {
+    color: #3b82f6;  
+    text-decoration: underline;
+}
+  
+.image {
+    margin-top: -12vw;
+    margin-bottom: 0px;  
+    margin-left: 2vw;
+}
+  
+/*Cad Tab Component*/
+.image-container {
+    overflow: auto;
+    text-align: center; 
+}
+  
+.cad-image {
+    width: 400px;
+    height: 400px;
+    display: block;
+}
+  
+.export-button {
+    width: 150px;
+    height: 150px;
+    display: block;
+    margin-top: 0vw;
+    cursor: pointer;
+    transition: opacity 0.3s ease; 
+}
+  
+.export-button:hover {
+    opacity: 0.85; 
+}
+  
+/*Fixation Tab Component*/
+.flex-container {
+    display: flex;
+    justify-content: space-between;
+    padding: 20px;
+}
+
+.left-column {
+    flex: 1;
+    padding-right: 20px;
+}
+
+.right-column {
+    overflow: auto;
+    text-align: center;
+}
+
+.title {
+    font-weight: bold;
+    margin: 20px 0 10px 0;
+}
+
+.table {
+    width: 100%;
+    text-align: left;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+  
+.table-header {
+    background-color: #f3f3f3;
+}
+
+.table-cell {
+    padding: 8px;
+    border: 1px solid #ddd;
+}
+
+.fixation-image {
+    width: 370px;
+    height: 370px;
+    display: block;
+    margin: 0 auto;
+}
+  
+.export-button {
+    width: 150px;
+    height: 150px;
+    margin-top: -100px;
+    cursor: pointer;
+    transition: opacity 0.3s ease;
+}
+  
+.export-button:hover {
+    opacity: 0.85;
+}
+  
