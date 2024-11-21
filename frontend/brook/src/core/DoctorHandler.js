@@ -1,6 +1,7 @@
-// import { zodResolver } from "@hookform/resolvers/zod";
-// import z from "zod";
-// import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import z from "zod";
+import { useForm } from "react-hook-form";
+import { POST } from "../util/RequestUtil";
 
 // const doctorFormSchema = z.object({
 // 	firstName: z.string().min(1, "First name is required."),
@@ -27,23 +28,23 @@
 // 		.refine((v) => !isNaN(v), "Role must be a valid number."),
 // });
 
-// export class DoctorFormBuilder {
-// 	constructor(rootURL) {
-//     this.rootURL = rootURL
-    
-// 		this.schema = doctorFormSchema;
-// 		this.resolver = zodResolver(this.schema);
-// 		this.defaultValue = {
-// 			firstName: "",
-// 			lastName: "",
-// 			email: "",
-// 			medicalLicense: "",
-// 			hospital: "",
-// 			ownedCase: "",
-// 			password: "",
-// 			role: "2", // Default value for role
-// 		};
-// 	}
+export class DoctorFormBuilder {
+	constructor(rootURL) {
+		this.rootURL = rootURL;
+
+		this.schema = doctorFormSchema;
+		this.resolver = zodResolver(this.schema);
+		this.defaultValue = {
+			firstName: "",
+			lastName: "",
+			email: "",
+			medicalLicense: "",
+			hospital: "",
+			ownedCase: "",
+			password: "",
+			role: "2", // Default value for role
+		};
+	}
 
 // 	form = () => {
 // 		return useForm({
@@ -52,7 +53,7 @@
 // 		});
 // 	};
 
-// 	onSubmit = async (data) => {
-// 		console.log(data);
-// 	};
-// }
+	onSubmit = async (data) => {
+		await POST(`${this.rootURL}/doctor/register`, data);
+	};
+}
