@@ -9,7 +9,7 @@ import Button from "../../reusable/Button";
 import { Label } from "../../reusable/Label";
 import { Input } from "../../reusable/Input";
 import Form from "../../reusable/Form";
-import "../asset/styles/EditTaskFrom.css";
+import "../asset/styles/EditTaskForm.css";
 import { env } from "../../../config/env";
 const API_BASE_URL = "http://127.0.0.1:5000/task";
 
