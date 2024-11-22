@@ -12,6 +12,7 @@ from brook.util.DatabaseUtil import getDBSession
 from xerial.DateTimeColumn import DateTimeColumn
 from brook.util.Router import route
 
+
 @route("/task/getAllTasks")                        
 def getTask():
     session = getDBSession()
@@ -25,16 +26,30 @@ def getTaskByID_backend(taskID):
     print(f"Query result for {taskID}: {existing_task}")
     return existing_task
 
+def extractTaskData(data):
+    taskIdInput = data.get('id', None)
+    taskNameInput = data.get('taskname', None)
+    descriptionInput = data.get('description', None)
+    priorityInput = int(data.get('priority', None))
+    statusInput = data.get('status', None)
+    parentTaskIdInput = data.get('parentTaskId', None) 
+    isSubTask = (1 if parentTaskIdInput != 0 else 0) 
+
+    return taskIdInput, taskNameInput, descriptionInput, priorityInput, statusInput, parentTaskIdInput, isSubTask
+
+@route("/task/getAllTasks")                        
+def getTask():
+    session = getDBSession()
+    taskList: list[Task] = session.select(Task, "")
+    return [i.toDict() for i in taskList]
+
 @route("/task/createTask", methods=["POST"])
 def createTask():
     session = getDBSession()
     data = request.get_json()
 
-    taskNameInput = data.get('name', None)
-    descriptionInput = data.get('description', None)
-    priorityInput = int(data.get('priority', None))
-    parentTaskIdInput = data.get('parentTaskId', None)  # เพิ่มการดึงข้อมูล parentTaskId
-    createdAt = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    taskNameInput, descriptionInput, priorityInput, createdAt, parentTaskIdInput, isSubTask = extractTaskData(data)
+    createdAt = datetime.now().strftime('%Y-%m-%d %H:%M:%S')   
     
     print(f"get form: {taskNameInput} {descriptionInput} {priorityInput} ParentTaskId: {parentTaskIdInput}")
 
@@ -44,7 +59,7 @@ def createTask():
             "priority": priorityInput,
             "description": descriptionInput,
             "createdAt": createdAt,
-            "isSubTask": 1, 
+            "isSubTask": isSubTask, 
             "parentTaskId": parentTaskIdInput,  
         })
     else:
@@ -53,7 +68,7 @@ def createTask():
             "priority": priorityInput,
             "description": descriptionInput,
             "createdAt": createdAt,
-            "isSubTask": 0, 
+            "isSubTask": isSubTask, 
         })
     if session.insert(newTask):
         return {'isSuccess': True, 'message': 'Create task successfully!'}
@@ -65,12 +80,8 @@ def editTask():
     session = getDBSession()
     data = request.get_json()
 
-    taskIdInput = data.get('id', None)
-    taskNameInput = data.get('taskname', None)
-    descriptionInput = data.get('description', None)
-    priorityInput = data.get('priority', None)
-    statusInput = data.get('status', None)
     taskToEdit = getTaskByID_backend(taskIdInput) 
+    taskIdInput, taskNameInput, descriptionInput, priorityInput, statusInput = extractTaskData(data)
 
     print(f"get form: {taskIdInput} {taskNameInput} {priorityInput} {statusInput} {descriptionInput}")
     if  (taskIdInput == []):
