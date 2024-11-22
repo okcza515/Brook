@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_file, abort
 from flask import current_app as app
 from brook.util.Router import route
 from brook.util.DatabaseUtil import getDBSession
@@ -7,22 +7,38 @@ from brook.model.PhaseModel import PhaseModel
 from brook.util.InputValidation import validateInput
 import os
 
-@route("/upload/getAllFileByPhaseId")
+# get all files by phaseId
+@route("/upload/getAllFileByPhaseId", methods=["GET"])
 def getAllFileByPhaseId():
     dbSession = getDBSession()
-    data = request.get_json()
-    try:
-        phaseId = validateInput(data, 'phaseId', int)
-    except Exception as error:
-        return {'isSuccess': False, 'message': str(error)}, 500
+    phaseId = request.args.get("phaseId", type=int)
+    if phaseId is None:
+        return {'isSuccess': False, 'message': 'phaseId is required'}, 400
     try: 
         modelList: list[PhaseModel] = dbSession.select(PhaseModel, 'WHERE phaseid = ?', parameter = [phaseId])
     except:
         return {"isSuccess": False, "message": "Select User failed(dbSession.select error)!"}, 404
     
     modelList: list[PhaseModel] = [i.model for i in modelList]
-    return modelList
+    return {"isSuccess": True, "data": modelList}, 200
 
+# Get the file by path (TO BE FIXED)
+@route("/upload/getFile", methods=["GET"])
+def getFile():
+    filePath = request.args.get("filePath")
+    
+    if not filePath:
+        return {"isSuccess": False, "message": "filePath is required"}, 400
+
+    try:
+        if not os.path.isfile(filePath):
+            return {"isSuccess": False, "message": "File not found"}, 404
+
+        return send_file(filePath, as_attachment=True)
+    except Exception as error:
+        return {"isSuccess": False, "message": f"Could not retrieve file: {str(error)}"}, 500
+
+# Add file to database
 @route("/upload/addFile", methods=['POST'])
 def uploadFile():
     dbSession = getDBSession()
