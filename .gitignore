@@ -2,6 +2,7 @@ backend/venv
 backend/flask_session
 backend/controller/flask_session
 backend/config/Database.json
+backend/ModelVersion.json
 __pycache__
 
 frontend/brook/node_modules
@@ -14,3 +15,4 @@ script/
 config/Database.json
 
 node_modules
+

@@ -39,7 +39,7 @@ def createTask():
         createdAt = datetime.now().strftime('%Y-%m-%d %H:%M:%S')# ตั้งค่าเวลาสร้าง
 
         # ตรวจสอบข้อมูลที่จำเป็น
-        if not all([taskNameInput, priorityInput, statusInput, description]):
+        if not all([taskNameInput, priorityInput, statusInput]):
             return {'isSuccess': False, 'message': 'Missing required fields!'}
 
         # ตรวจสอบค่าที่ได้รับ
