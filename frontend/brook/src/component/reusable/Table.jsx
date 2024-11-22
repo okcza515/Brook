@@ -1,5 +1,4 @@
-import React from "react";
-import { forwardRef } from "react";
+import React, {forwardRef} from "react";
 import style from "../../styles/table.module.css";
 
 const Table = forwardRef(({ className, ...props }, ref) => (

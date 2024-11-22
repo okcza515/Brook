@@ -12,6 +12,6 @@ export class BrookApplication {
 		this.patient.addFormHandler = new PatientHandler();
 		// this.userHandler = new UserHandler(rootURL);
 		this.loginHandler = new LoginHandler(rootURL);
-		this.doctorFormBuilder = new DoctorFormBuilder(rootURL)
+		this.doctorFormBuilder = new DoctorFormBuilder(rootURL);
 	}
 }

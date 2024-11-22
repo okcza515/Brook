@@ -59,7 +59,7 @@ export const ReportTabs = () => {
           "A fixation plate is being prepared for the patient's mandible alignment."
         )}
         {activeTab === "cad-model" && (
-          "Using the OSSEO Plan’s AI-driven segmentation, a precise CAD model of the mandible was created from patient data. Rotate and examine the 3D model of the patient's mandible using the controls below."
+          "Using the OSSEO Plans AI-driven segmentation, a precise CAD model of the mandible was created from patient data. Rotate and examine the 3D model of the patient's mandible using the controls below."
         )}
       </p>
 

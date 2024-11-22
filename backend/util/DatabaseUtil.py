@@ -2,6 +2,7 @@ from xerial.PostgresDBSession import PostgresDBSession
 from xerial.DBSessionBase import DBSessionBase
 
 import json
+import os
 
 def getDBSession() -> DBSessionBase:
 	path = 'config/Database.json'
@@ -9,4 +10,4 @@ def getDBSession() -> DBSessionBase:
 		config = json.load(fd)
 	session: PostgresDBSession = PostgresDBSession(config)
 	return session.init("ModelVersion.json")
-	
+
