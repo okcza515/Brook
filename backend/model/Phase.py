@@ -19,3 +19,4 @@ class Phase (Record):
     completedDateTime = DateTimeColumn()
     
     task = Children(reference="Task.phaseID")
+    model = Children(reference="PhaseModel.phaseId")
