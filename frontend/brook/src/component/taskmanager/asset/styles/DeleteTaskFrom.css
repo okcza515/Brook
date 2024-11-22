@@ -1,0 +1,32 @@
+/* Ensure buttons are equally sized */
+.cancel-btn, .delete-btn {
+    padding: 10px 20px;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  
+  /* Cancel button with gray color (like the Edit modal) */
+  .cancel-btn {
+    background-color: #d3d3d3;
+    color: #333;
+  }
+  
+  /* Delete button with red color */
+  .delete-btn {
+    background-color: #dc3545;
+    color: white;
+  }
+  
+  /* Add hover effects */
+  .cancel-btn:hover {
+    background-color: #b0b0b0;
+  }
+  
+  .delete-btn:hover {
+    background-color: #c82333;
+  }
+  
