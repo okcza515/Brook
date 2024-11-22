@@ -10,5 +10,5 @@ app = Flask(__name__)
 app.config.from_object(Config)
 
 Session(app)
-CORS(app)
+CORS(app, supports_credentials=True)
 loadController(app)
