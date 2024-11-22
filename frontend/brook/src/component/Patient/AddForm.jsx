@@ -47,12 +47,7 @@ const AddPatientsForm = ({ application }) => {
     e.preventDefault();
     setIsSubmitting(true);
     setErrors({});
-    
- 
-  const formattedDateOfBirth = formValue.dateOfBirth ? new Date(formValue.dateOfBirth).toLocaleDateString('en-GB') : '';
-  if (formattedDateOfBirth) {
-    formValue.dateOfBirth = formattedDateOfBirth;
-  }
+
     const isValid = patientsForm.validateForm();
     setErrors(patientsForm.errors);
 
@@ -158,3 +153,9 @@ const AddPatientsForm = ({ application }) => {
   );
 };
 export default AddPatientsForm;
+
+    
+  // const formattedDateOfBirth = formValue.dateOfBirth ? new Date(formValue.dateOfBirth).toLocaleDateString('en-GB') : '';
+  // if (formattedDateOfBirth) {
+  //   formValue.dateOfBirth = formattedDateOfBirth;
+  // }
