@@ -11,6 +11,8 @@ from brook.util.DatabaseUtil import getDBSession
 from brook.util.Router import route
 from brook.util.InputValidation import validateInput
 from brook.controller.UserController import getUserByUserIdBackend
+from xerial.DateTimeColumn import DateTimeColumn
+from datetime import datetime
 
 #################################################
 # region :function that are called by frontend but used in backend
@@ -267,13 +269,14 @@ def createCase():
     print(f"Query result for {params}: {patientList}")
     if (patientList == []):
         return {'isSuccess': False, 'message': 'The patient doesnt exist!'}
-
+    
     case = DiagnosingCase().fromDict({
         "title": title,
         "diagnosingDescription": diagnosingDescription,
         "priority": priority,
         "doctorId": doctorId,
-        "patientId": patientId
+        "patientId": patientId,
+        "createdAt": datetime.now().strftime('%Y-%m-%d %H:%M:%S')
         })
     if (dbSession.insert(case)):  # Checks if the inserting is success
         return{'isSuccess': True, 'message': 'Create case successfully!'}
