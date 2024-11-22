@@ -20,18 +20,23 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    width: 50%; /* Increase size for better visibility */
-    height: 50%;
-    margin: auto; /* Center inside the cell */
+    width: auto; /* Adjust width to fit text content */
+    padding: 10px 20px; /* Add padding for a rounded button effect */
+    margin: auto; /* Center inside the container */
     cursor: pointer;
-    border-radius: 2px;
+    border-radius: 5px; /* Rounded corners */
+    background-color: #01645a; /* Green background */
+    color: white; /* White text */
+    font-size: 16px; /* Adjust text size */
+    font-weight: 300; /* Make text bold */
+    text-align: center;
+    border: none; /* Remove default border */
+    transition: background-color 0.3s ease; /* Smooth hover transition */
 }
 
-.link-button-image {
-    width: 90%; /* Fill most of the button area */
-    height: 90%;
-    object-fit: contain; /* Maintain the aspect ratio */
-    border-radius: 2px;
+/* Add a hover effect for better interactivity */
+.link-button:hover {
+    background-color: #014f47; /* Darker green for hover */
 }
 
 /*Link Modal Component*/
@@ -111,7 +116,7 @@
 }
   
 .done-button {
-    background-color: #9333ea;
+    background-color: #01645a;
 }
   
 /*Modal Heading Component*/

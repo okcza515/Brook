@@ -13,7 +13,8 @@ import { BrookApplication } from "./core/BrookApplication";
 import RoleBaseHomepage from "./pages/homepage/RoleBaseHomepage";
 import PhasePage from "./component/phasemanager/PhasePage";
 import AddPatientsForm from "./component/Patient/AddForm";
-import PatientTable from "./component/Patient/Table"
+import PatientTable from "./component/Patient/Table";
+
 
 const RoleUpdater = ({ role, setRole }) => {
 	const location = useLocation();
