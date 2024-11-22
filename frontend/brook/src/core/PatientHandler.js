@@ -31,7 +31,6 @@ export class PatientHandler {
     this.selectedFile = file;
   }
 
-  // ตรวจสอบความถูกต้องของข้อมูล (ไม่เช็คการกรอกข้อมูล)
   validateField(field) {
     switch (field) {
       case 'hn': 

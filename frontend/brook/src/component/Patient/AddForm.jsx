@@ -4,7 +4,6 @@ import { Input } from "../reusable/Input";
 import SelectComponent from "../reusable/Select";
 import Form from "../reusable/Form";
 import '../../styles/patientForm.css';
-//import '../Patient/Popup.css';
 import { env } from "../../config/env";
 
 
@@ -49,6 +48,11 @@ const AddPatientsForm = ({ application }) => {
     setIsSubmitting(true);
     setErrors({});
     
+ 
+  const formattedDateOfBirth = formValue.dateOfBirth ? new Date(formValue.dateOfBirth).toLocaleDateString('en-GB') : '';
+  if (formattedDateOfBirth) {
+    formValue.dateOfBirth = formattedDateOfBirth;
+  }
     const isValid = patientsForm.validateForm();
     setErrors(patientsForm.errors);
 
