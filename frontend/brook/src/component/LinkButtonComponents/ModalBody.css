@@ -1,0 +1,48 @@
+.modal-body-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0px 0px 5px 5px;
+    outline: none;
+  }
+  
+  .modal-body-input-container {
+    display: flex;
+    align-items: center;
+    width: 100%; /* Full-width container */
+    max-width: 500px; /* Optional: limit the width */
+    overflow: hidden; /* Ensures no extra borders appear */
+    background-color: white; /* Consistent background color */
+    box-shadow: none; /* Ensures no outer shadow or border */
+  }
+  
+  .modal-body-input {
+    flex: 1; /* Input takes up the remaining space */
+    padding: 8px 12px;
+    border: none; /* Removes the input's own border */
+    font-size: 16px;
+    outline: none; /* Removes the focus outline */
+  }
+  
+  .modal-body-copy-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+    font-size: 15px;
+    border-radius: 5px;
+    background-color: #9333ea; /* Purple color */
+    color: white;
+    border: none; /* Removes the button's own border */
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+  
+  .modal-body-copy-button:hover {
+    background-color: #9333ea; /* Slightly lighter purple */
+  }
+  
+  .link-icon {
+    margin-right: 6px; /* Space between the icon and the text */
+    font-size: 14px;
+  }
