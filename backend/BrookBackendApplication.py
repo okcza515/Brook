@@ -12,10 +12,13 @@ from flask import Flask, jsonify
 import json
 
 from brook.util.Router import loadController
+from brook.util.ConfigUtil import Config
+from flask_session import Session
 
 app = Flask(__name__)
-app.config["SESSION_PERMANENT"] = False
-app.config["SESSION_TYPE"] = "filesystem"
-#print(getDBSession())
-CORS(app)
+
+app.config.from_object(Config)
+
+Session(app)
+CORS(app, supports_credentials=True)
 loadController(app)

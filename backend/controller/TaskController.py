@@ -1,7 +1,7 @@
 from flask import Flask, request, session
 from flask_session import Session
 from brook.model.User import User
-from brook.model.Project import Project
+from brook.model.Phase import Phase
 from brook.model.DiagnosingCase import DiagnosingCase
 from brook.model.Task import Task
 from flask import send_file, jsonify
@@ -61,28 +61,27 @@ def createTask():
     else:
         return {'isSuccess': False, 'message': 'Create task failed!'}
     
-    
 @route("/task/editTask", methods=["POST"])
 def editTask():
     session = getDBSession()
     data = request.get_json()
 
     taskIdInput = data.get('id', None)
-    taskNameInput = data.get('name', None)
+    taskNameInput = data.get('taskname', None)
     descriptionInput = data.get('description', None)
     priorityInput = data.get('priority', None)
     statusInput = data.get('status', None)
     taskToEdit = getTaskByID_backend(taskIdInput) 
-    
+
     print(f"get form: {taskIdInput} {taskNameInput} {priorityInput} {statusInput} {descriptionInput}")
-    
+
     if  (taskIdInput == []):
         return {'isSuccess': False, 'message': 'Task ID is required for editing!'}
-    
+
     if (taskToEdit == []):
         return {'isSuccess': False, 'message': 'The task does not exist for editing!'}
     else :
-        taskToEdit[0].name = taskNameInput
+        taskToEdit[0].taskName = taskNameInput
         taskToEdit[0].description = descriptionInput
         taskToEdit[0].priority = priorityInput
         taskToEdit[0].status = statusInput
@@ -90,7 +89,7 @@ def editTask():
     if session.update(taskToEdit[0]) is None: 
         return {'isSuccess': True, 'message': 'Edit task successful!'}
     else:
-        return {'isSuccess': False, 'message': 'Edit task failed!'} 
+        return {'isSuccess': False, 'message': 'Edit task failed!'}
 
 
 @route("/task/deleteTaskByID", methods=["DELETE"])
@@ -107,3 +106,4 @@ def deleteTaskByID():
         return {'isSuccess': True, 'message': 'Delete Task successful!'}
     else:                       
         return {'isSuccess': False, 'message': 'Delete Task failed!'}
+

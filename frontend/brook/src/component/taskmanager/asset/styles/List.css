@@ -1,0 +1,51 @@
+/* List Item Styles */
+.list-item {
+  display: flex;
+  flex-direction: column; /* จัดตำแหน่งให้ detail อยู่ถัดจาก list */
+  margin-bottom: 10px;
+}
+
+.list-header {
+  display: flex;
+  align-items: center; /* จัด checkbox และ title ให้อยู่แนวเดียวกัน */
+}
+
+.list-label {
+  display: flex;
+  align-items: center; /* ให้อยู่แนวเดียวกับ checkbox */
+  gap: 10px; /* เว้นระยะระหว่าง checkbox กับ title */
+  cursor: pointer;
+}
+
+.list-checkbox {
+  width: 18px; 
+  height: 18px;
+  margin-right: 10px; /* เว้นระยะระหว่าง checkbox และ title */
+  margin-top: 7px;
+  cursor: pointer;
+}
+
+/* List Title Styles */
+.list-title {
+  cursor: pointer;
+  text-decoration: none;
+  color: blue;
+  font-size: 1rem;
+}
+
+.list-title.completed {
+  color: gray;
+  text-decoration: line-through; 
+}
+
+/* List Detail Styles */
+.list-detail {
+  margin-top: 5px;
+  margin-left: 26px; 
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  background-color: #fff;
+  font-size: 0.9rem;
+  color: #555;
+}

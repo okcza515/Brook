@@ -1,0 +1,54 @@
+/* Task Container */
+.task-container {
+  margin-bottom: 20px;
+  padding: 20px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  background-color: #f9f9f9;
+}
+
+/* Task Header */
+.task-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+/* Task Title Group */
+.task-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px; /* ระยะห่างระหว่าง title กับ icons */
+}
+
+.task-title {
+  font-size: 1.5em; /* ขนาดตัวอักษร */
+  font-weight: bold;
+  margin: 0;
+}
+
+/* Task Icons */
+.task-icons {
+  display: flex;
+  gap: 8px; 
+}
+
+.task-icon {
+  width: 20px; 
+  height: 20px;
+  cursor: pointer; 
+  transition: transform 0.2s ease; 
+}
+
+.task-icon:hover {
+  transform: scale(1.2); 
+}
+
+.dialog-button-cancel {
+  background-color: #555;
+}
+
+.dialog-button-cancel:hover {
+  background-color: #3a3a3a;
+}

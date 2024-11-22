@@ -6,7 +6,6 @@ import os
 
 def getDBSession() -> DBSessionBase:
 	path = 'config/Database.json'
-	#path = os.path.join(os.getcwd(), 'config', 'Database.json')
 	with open(path) as fd:
 		config = json.load(fd)
 	session: PostgresDBSession = PostgresDBSession(config)

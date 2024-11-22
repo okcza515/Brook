@@ -1,6 +1,6 @@
 from enum import IntEnum
 
-class ProjectPriority (IntEnum):
+class PhasePriority (IntEnum):
     URGENT = 1
     HIGH = 2
     NORMAL  = 3
