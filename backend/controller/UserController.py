@@ -1,11 +1,11 @@
 from flask import Flask, request, session
 from controller.Authentication import LoginHandler, RegisterHandler, UserHandler
-from model.User import User
+from brook.model.User import User
 from argon2.exceptions import VerifyMismatchError
 #from controller.CaseHandler import CaseHandler
 #from controller.ProjectHandler import ProjectHandler
-from util.Router import route
-from util.DatabaseUtil import getDBSession
+from brook.util.Router import route
+from brook.util.DatabaseUtil import getDBSession
 from argon2 import PasswordHasher
 
 @route("/")

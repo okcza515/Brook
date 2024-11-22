@@ -1,27 +1,45 @@
-// import { useState, useEffect } from "react";
-// import { POST } from "./util/RequestUtil";
-// import { Main3DRenderer } from "./component/renderer/Main3DRenderer";
+import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import { BrookApplication } from "./core/BrookApplication";
 // import { Main3DRenderer } from "./core/Main3DRenderer";
 // import { LoginPage } from "./page/LoginPage";
+// import { RegisterPage } from "./page/RegisterPage";
+// import { ResetPasswordPage } from "./page/ResetPasswordPage";
+// import { HomePage } from "./page/HomePage";
+// import { PatientsPage } from "./page/PatientsPage";
+// import { PatientOverviwPage } from "./page/PatientOverviewPage";
 // import { UploadPage } from "./page/UploadPage";
-// import Merge from "./component/from106/Merge";
-import { Taskmanager } from "./component/taskmanager/TaskTableManagement";
-// import AddForm from "./component/Patient/AddForm";
-// import PatientTable from "./component/Patient/Table";
+import TaskPage from "./component/taskmanager/TaskPage";
 
-let ROOT_URL = "http://localhost/";
+let ROOT_URL = "http://localhost/api";
 
 function App() {
 	let application = new BrookApplication(ROOT_URL);
 
-  return (
-    <div style={{ overflowX: "hidden" }}>
-      {/* <Main3DRenderer application={application}/> */}
-      {/* <Merge /> */}
-      <Taskmanager />
-    </div>
-  );
+	return (
+		<Router>
+			<div style={{ overflowX: "hidden" }}>
+				<Routes>
+					{/* <Route
+						path="/login"
+						element={<LoginPage application={application} />}
+					/>
+					<Route path="/register" element={<RegisterPage />} />
+					<Route
+						path="/reset-password"
+						element={<ResetPasswordPage />}
+					/>
+					<Route path="/" element={<HomePage />} />
+					<Route path="/patients" element={<PatientsPage />} />
+					<Route
+						path="/patients/patient/:id"
+						element={<PatientOverviwPage />}
+					/>
+					<Route path="/upload" element={<UploadPage />} /> */}
+					<Route path="/tasks" element={<TaskPage />} />
+				</Routes>
+			</div>
+		</Router>
+	);
 }
 
 export default App;
