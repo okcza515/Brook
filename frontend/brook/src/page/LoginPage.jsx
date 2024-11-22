@@ -4,8 +4,10 @@ import styles from "../styles/auth.module.css";
 import { Input } from "../component/reusable/Input";
 import { Label } from "../component/reusable/Label";
 import Button from "../component/reusable/Button";
+import { useApplication } from "../ApplicationContext";
 
-export function LoginPage({ application }) {
+export function LoginPage() {
+	const application = useApplication();
 	const [error, setError] = useState(null);
 	const [isLoading, setIsLoading] = useState(false);
 	const navigate = useNavigate();
@@ -18,7 +20,10 @@ export function LoginPage({ application }) {
 		setIsLoading(true);
 
 		try {
-			const response = await application.loginHandler.login(email, password);
+			const response = await application.loginHandler.login(
+				email,
+				password
+			);
 
 			if (response && response.isSuccess) {
 				console.log("Login successful", response);
@@ -84,3 +89,5 @@ export function LoginPage({ application }) {
 		</>
 	);
 }
+
+export default LoginPage;

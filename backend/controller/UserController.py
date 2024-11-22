@@ -132,8 +132,7 @@ def logout():
         return {'isSuccess': False, 'message': 'Please logged in first'}
     
     try:
-        session.pop('userId', None)
-        session.pop('email', None)
+        session.clear()
         return {'isSuccess': True, 'message': 'Logout successful!'}
     except Exception as e:
         return {'isSuccess': False, 'message': f'An error occurred: {str(e)}'}
