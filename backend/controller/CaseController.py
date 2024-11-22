@@ -254,18 +254,18 @@ def createCase():
     clause = "WHERE id=?"
     params = [doctorId]
     print(f"Executing query to check for doctor: {params}")
-    doctor = dbSession.select(Doctor, clause, parameter=params, limit=1)
-    print(f"Query result for {params}: {doctor}")
-    if (doctor == []):
+    doctorList = dbSession.select(Doctor, clause, parameter=params, limit=1)
+    print(f"Query result for {params}: {doctorList}")
+    if (doctorList == []):
         return {'isSuccess': False, 'message': 'The doctor doesnt exist!'}
     
     # check if patient exists , in the future will use get function from other controller instead
     clause = "WHERE id=?"
     params = [patientId]
     print(f"Executing query to check for patient: {params}")
-    patient = dbSession.select(Patient, clause, parameter=params, limit=1)
-    print(f"Query result for {params}: {patient}")
-    if (patient == []):
+    patientList = dbSession.select(Patient, clause, parameter=params, limit=1)
+    print(f"Query result for {params}: {patientList}")
+    if (patientList == []):
         return {'isSuccess': False, 'message': 'The patient doesnt exist!'}
 
     case = DiagnosingCase().fromDict({

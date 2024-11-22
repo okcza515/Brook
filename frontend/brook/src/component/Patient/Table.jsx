@@ -1,82 +1,105 @@
-import React, { useState } from 'react';
-import '../../styles/patientTable.css';
+import React, { useState, useEffect } from 'react';
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogHeader,
+  DialogClose,
+  DialogTitle,
+  DialogFooter
+} from "../reusable/Dialog";
 import Button from "../reusable/Button";
+import AddPatientsForm from "./AddForm"; // นำเข้า AddPatientsForm ที่เป็นฟอร์มการเพิ่มผู้ป่วย
+import '../../styles/patientTable.css';
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell
+} from "../reusable/Table";
 
 const PatientTable = ({ application }) => {
-  const [patients, setPatients] = useState([
-    {
-      hn: '001',
-      firstName: 'John',
-      lastName: 'Doe',
-      birthDate: '1990-01-01',
-      gender: 'Male',
-      email: 'john.doe@example.com',
-      tel: '012-345-6789',
-      picture: 'https://via.placeholder.com/50',
-    },
-    {
-      hn: '002',
-      firstName: 'Jane',
-      lastName: 'Smith',
-      birthDate: '1985-05-15',
-      gender: 'Female',
-      email: 'jane.smith@example.com',
-      tel: '987-654-3210',
-      picture: 'https://via.placeholder.com/50',
-    },
-  ]);
+  const [patients, setPatients] = useState([]); // เริ่มต้นเป็น array ว่าง
 
-  // Handler to delete a patient entry
-  const handleDelete = (hn) => {
-    setPatients(patients.filter((patient) => patient.hn !== hn));
-  };
+  // ดึงข้อมูลผู้ป่วยจาก API
+  useEffect(() => {
+    const fetchPatients = async () => {
+      try {
+        const response = await fetch('/api/getPatient'); // ดึงข้อมูลจาก API
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json(); // แปลงข้อมูล JSON จาก response
+        setPatients(data); // เก็บข้อมูลลงใน state
+        //setPatients(response.data);  // เก็บข้อมูลลงใน state
+        //console.log(response.data);  // ข้อความที่ส่งกลับจาก backend
+      } catch (error) {
+        console.error("Error fetching patients:", error);
+      }
+    };
+
+    fetchPatients(); // เรียกใช้ฟังก์ชันดึงข้อมูล
+  }, []);  // ใช้ [] เพื่อให้ทำงานแค่ครั้งเดียวตอน component mount
+
+  const headers = ["HN", "First Name", "Last Name", "Birth Date", "Gender", "Email", "Tel", "Picture"];
 
   return (
-    <div className="table-container">
-      <table className="PatientTable" cellPadding="10" cellSpacing="0">
-        <thead>
-          <tr>
-            <th>HN</th>
-            <th>First Name</th>
-            <th>Last Name</th>
-            <th>Birth Date</th>
-            <th>Gender</th>
-            <th>Email</th>
-            <th>Tel</th>
-            <th>Picture</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
+    <div className="patient-table">
+      <div className="button-container">
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button className="add-button">Add Patient</Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Add New Patient</DialogTitle>
+            </DialogHeader>
+            <AddPatientsForm application={application} /> {/* ย้ายมาใส่ใน DialogContent */}
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button>Close</Button>
+              </DialogClose>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+      </div>
+
+      <Table>
+        <TableHeader>
+          <TableRow>
+            {headers.map((header, index) => (
+              <TableHead key={index}>{header}</TableHead>
+            ))}
+            <TableHead>Action</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {patients.map((patient) => (
-            <tr key={patient.hn}>
-              <td>{patient.hn}</td>
-              <td>{patient.firstName}</td>
-              <td>{patient.lastName}</td>
-              <td>{patient.birthDate}</td>
-              <td>{patient.gender}</td>
-              <td>{patient.email}</td>
-              <td>{patient.tel}</td>
-              <td>
+            <TableRow key={patient.hn}>
+              <TableCell>{patient.hn}</TableCell>
+              <TableCell>{patient.firstName}</TableCell>
+              <TableCell>{patient.lastName}</TableCell>
+              <TableCell>{patient.birthDate}</TableCell>
+              <TableCell>{patient.gender}</TableCell>
+              <TableCell>{patient.email}</TableCell>
+              <TableCell>{patient.tel}</TableCell>
+              <TableCell>
                 <img
                   className="PatientPicture"
-                  src={patient.picture}
+                  src={patient.picture || 'https://via.placeholder.com/50'}  // กรณีไม่มีภาพให้ใช้ placeholder
                   alt={`${patient.firstName} ${patient.lastName}`}
                 />
-              </td>
-              <td>
-                <Button 
-                  type="button" 
-                  onClick={() => handleDelete(patient.hn)} 
-                  className="delete-button"
-                >
-                  Delete
-                </Button>
-              </td>
-            </tr>
+              </TableCell>
+              <TableCell>
+                <Button type="button" className="delete-button">Delete</Button>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 };
