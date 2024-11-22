@@ -4,31 +4,36 @@ import styles from "../styles/auth.module.css";
 import { Input } from "../component/reusable/Input";
 import { Label } from "../component/reusable/Label";
 import Button from "../component/reusable/Button";
- 
-export function LoginPage({application}) {
+import { useApplication } from "../ApplicationContext";
+
+export function LoginPage() {
+	const application = useApplication();
 	const [error, setError] = useState(null);
 	const [isLoading, setIsLoading] = useState(false);
 	const navigate = useNavigate();
 
 	async function handleSubmitLogin(event) {
 		event.preventDefault();
-		const username = event.target.username.value;
+		const email = event.target.email.value;
 		const password = event.target.password.value;
 
 		setIsLoading(true);
 
 		try {
-			const response = await application.loginHandler.login(username, password);
+			const response = await application.loginHandler.login(
+				email,
+				password
+			);
 
 			if (response && response.isSuccess) {
 				console.log("Login successful", response);
-				navigate("/cases");
+				navigate("/");
 			} else {
 				setError(response.message || "Login failed");
 			}
 		} catch (error) {
 			console.error("Login failed", error);
-			setError("Something went wrong. Please try again.");
+			setError(error.message || "Something went wrong. Please try again.");
 		} finally {
 			setIsLoading(false);
 		}
@@ -39,7 +44,7 @@ export function LoginPage({application}) {
 			<form className={styles.loginForm} onSubmit={handleSubmitLogin}>
 				<div className={styles.container}>
 					<h1>Login</h1>
-					<Label className={styles.label} htmlFor="email">Email</Label>
+					<Label htmlFor="email">Email</Label>
 					<Input
 						id="email"
 						name="email"
@@ -48,9 +53,8 @@ export function LoginPage({application}) {
 						maxLength={64}
 						required
 					/>
-					<Label className={styles.label} htmlFor="password">Password</Label>
+					<Label htmlFor="password">Password</Label>
 					<Input
-						className={styles.password}
 						id="password"
 						name="password"
 						type="password"
@@ -85,3 +89,5 @@ export function LoginPage({application}) {
 		</>
 	);
 }
+
+export default LoginPage;

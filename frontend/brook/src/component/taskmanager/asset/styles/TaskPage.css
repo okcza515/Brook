@@ -1,29 +1,125 @@
-/* TaskPage Styles */
-.task-page-container {
-  padding: 20px;
+.task-page {
+	margin: 20px auto;
+	padding: 20px;
+	background: #ffffff;
+	border-radius: 8px;
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-.task-page-title {
-  font-size: 2em;
-  margin: 0 0 10px 0; /* Add margin-bottom for spacing */
+/* Header Section */
+.header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 20px;
 }
 
-.task-page-subheader {
+.header-left h1 {
+	margin: 0;
+	font-size: 24px;
+}
+
+.header-left p {
+	margin: 5px 0;
+	color: #555;
+}
+
+.header-right button {
+	color: white;
+	padding: 10px 20px;
+	border: none;
+	border-radius: 4px;
+	cursor: pointer;
+}
+
+.header-right button:hover {
+	background-color: #254b2d;
+}
+
+/* Task List Section */
+.task-list {
+	margin-top: 20px;
+}
+
+.task-item {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 15px;
+	margin-bottom: 15px;
+	border: 2px solid #ddd;
+	border-radius: 8px;
+	background-color: #f9f9f9;
+}
+
+.task-info {
+	width: 70%;
+}
+
+.task-status-priority {
+	display: flex;
+	gap: 10px;
+	margin-bottom: 10px;
+}
+
+.task-icon {
+	display: inline-block;
+	padding: 5px 10px;
+	color: white;
+	font-size: 12px;
+	font-weight: bold;
+	border-radius: 12px;
+	text-transform: uppercase;
+}
+
+.task-name {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.task-name h2 {
+	margin: 0;
+	font-size: 18px;
+}
+.display-name-icon{
   display: flex;
-  align-items: center;
-  justify-content: space-between; /* Space between name and button */
-  margin-bottom: 20px; /* Add spacing below the subheader */
+  text-align: start;
+  gap: 10px;
+}
+.task-icons {
+	display: flex;
+	gap: 10px;
 }
 
-.task-page-name {
-  font-size: 1.2em;
-  color: #555;
+.task-actions {
+	display: flex;
+	align-items: center;
 }
 
-.dialog-button-cancel {
-  background-color: #555;
+.task-icon-action {
+	cursor: pointer;
+	transition: transform 0.2s ease-in-out;
 }
 
-.dialog-button-cancel:hover {
-  background-color: #3a3a3a;
+.task-icon-action:hover {
+	transform: scale(1.2);
 }
+
+.task-actions button {
+	padding: 8px 12px;
+	border: none;
+	border-radius: 4px;
+	font-size: 16px;
+	cursor: pointer;
+	white-space: nowrap; /* Prevent text wrapping */
+	text-align: center; /* Center align text */
+	line-height: 20px; /* Vertically center text */
+	display: inline-block;
+	overflow: hidden; /* Hide overflow if necessary */
+}
+
+.task-actions button:hover {
+	background-color: #08280f;
+}
+

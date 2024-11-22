@@ -19,34 +19,86 @@ const PhasePage = () => {
 	const [dialogInput, setDialogInput] = useState("");
 
 	useEffect(() => {
-		// Mock data (หรือดึงข้อมูลจริงจาก API)
+		// ฟังก์ชัน fetch ข้อมูลจาก API
 		const fetchPhases = async () => {
-			const initialPhases = [
-				{ id: 1, title: "Phase 1", status: "In Progress", tasks: [] },
-				{ id: 2, title: "Phase 2", status: "Done", tasks: [] },
-			];
-			setPhases(initialPhases);
+		  try {
+			const response = await fetch('http://127.0.0.1:5000/phase/getAllPhase');
+			if (!response.ok) {
+			  throw new Error('Failed to fetch phases');
+			}
+			const data = await response.json();
+			// แปลงข้อมูลจาก API ให้ตรงกับข้อมูลที่ต้องการ
+			const formattedPhases = data.map(phase => ({
+			  id: phase.id,
+			  title: phase.phaseName,
+			  status: phase.status === 1 ? "In Progress" : "Done", // แปลงสถานะ
+			  tasks: phase.task,
+			}));
+			setPhases(formattedPhases);
+		  } catch (error) {
+			console.error('Error fetching data:', error);
+		  }
 		};
+	
 		fetchPhases();
-	}, []);
+	}, []); // เรียกใช้เฉพาะครั้งแรก
 
-	const addPhase = () => {
+	// add phase 
+	const addPhase = async () => {
 		if (dialogInput.trim()) {
 			const newPhase = {
-				id: phases.length + 1,
-				title: dialogInput,
-				status: "In Progress",
-				tasks: [],
+				phaseName: dialogInput, // Only include phaseName
 			};
-			setPhases([...phases, newPhase]);
-			setDialogInput("");
-			setDialogOpen(false);
+	
+			try {
+				const response = await fetch("http://127.0.0.1:5000/phase/createPhase", {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+					},
+					body: JSON.stringify(newPhase),
+				});
+				const result = await response.json();
+				if (result.isSuccess) {
+					// Update phases in the frontend
+					setPhases((prev) => [
+						...prev,
+						{ id: phases.length + 1, title: dialogInput, status: "In Progress", tasks: [] },
+					]);
+					setDialogInput("");
+					setDialogOpen(false);
+				} else {
+					console.error("Failed to create phase:", result.message);
+				}
+			} catch (error) {
+				console.error("Error creating phase:", error);
+			}
 		}
 	};
 
-	const deletePhase = (id) => {
-		const updatedPhases = phases.filter((phase) => phase.id !== id);
-		setPhases(updatedPhases);
+	// const deletePhase = (id) => {
+	// 	const updatedPhases = phases.filter((phase) => phase.id !== id);
+	// 	setPhases(updatedPhases);
+	// };
+
+	const deletePhase = async (id) => {
+		try {
+		  // ส่งคำขอ DELETE ไปยัง Flask API
+		  const response = await fetch(`http://127.0.0.1:5000/phase/delete/${id}`, {
+			method: 'DELETE',  // ใช้ HTTP method DELETE
+		  });
+	  
+		  if (!response.ok) {
+			throw new Error('Failed to delete phase');
+		  }
+	  
+		  // หากการลบสำเร็จ อัปเดต state phases โดยการกรอง phase ที่มี id นี้ออก
+		  const updatedPhases = phases.filter((phase) => phase.id !== id);
+		  setPhases(updatedPhases);
+	  
+		} catch (error) {
+		  console.error('Error deleting phase:', error);
+		}
 	};
 
 	const editPhaseTitle = (id, newTitle) => {
@@ -72,7 +124,7 @@ const PhasePage = () => {
 
 	return (
 		<div className="phase-page-container">
-			<h1>Phase Manager</h1>
+			<h1>Phase</h1>
 			<Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
 				<DialogTrigger asChild>
 					<Button className="add-phase-button">Add Phase</Button>

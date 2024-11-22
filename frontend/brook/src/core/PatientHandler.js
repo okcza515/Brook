@@ -31,7 +31,6 @@ export class PatientHandler {
     this.selectedFile = file;
   }
 
-  // ตรวจสอบความถูกต้องของข้อมูล (ไม่เช็คการกรอกข้อมูล)
   validateField(field) {
     switch (field) {
       case 'hn': 
@@ -99,6 +98,12 @@ export class PatientHandler {
     // ฟังก์ชันสร้าง FormData สำหรับการส่งข้อมูล
     createFormData() {
       const formData = new FormData();
+      const formattedDateOfBirth = this.formValue.dateOfBirth ? new Date(this.formValue.dateOfBirth).toLocaleDateString('en-GB') : '';
+
+      if (formattedDateOfBirth) {
+        this.formValue.dateOfBirth = formattedDateOfBirth;
+      }
+    
       Object.entries(this.formValue).forEach(([key, value]) => {
         formData.append(key, value);
       });
@@ -128,22 +133,3 @@ export class PatientHandler {
     this.selectedFile = null;
   }
 }
-
-  // submitForm() {
-  //   if (this.validateForm()) { // Validate the form before submitting
-  //     console.log("Submitted form: ", this.formValue);
-  //     // Perform the form submission, e.g., send to backend
-  //   } else {
-  //     console.log("Form has errors: ", this.errors); // Show errors if the form is not valid
-  //   }
-  // }
-
-  // logFormData(formData) {
-    //   console.log("Form Data Submitted:");
-    //   for (let pair of formData.entries()) {
-    //     console.log(`${pair[0]}: ${pair[1]}`);
-    //   }
-    //   if (this.selectedFile) {
-    //     console.log(`Selected file: ${this.selectedFile.name}`);
-    //   }
-    // }
