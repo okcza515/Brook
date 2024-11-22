@@ -11,6 +11,7 @@ import ProtectedRoute from "./routes/ProtectedRoute";
 import { ApplicationProvider } from "./ApplicationContext";
 import { BrookApplication } from "./core/BrookApplication";
 import RoleBaseHomepage from "./pages/homepage/RoleBaseHomepage";
+import PhasePage from "./component/phasemanager/PhasePage";
 
 const RoleUpdater = ({ role, setRole }) => {
 	const location = useLocation();
@@ -32,6 +33,7 @@ const App = () => {
 			<Router>
 				<Suspense fallback={<div>Loading...</div>}>
 					<Routes>
+						<Route path="/phases" element={<PhasePage />} />
 						<Route path="/" element={<Layout />}>
 							<Route
 								index
