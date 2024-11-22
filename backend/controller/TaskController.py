@@ -55,7 +55,6 @@ def createTask():
             "createdAt": createdAt,
             "isSubTask": 0, 
         })
-    
     if session.insert(newTask):
         return {'isSuccess': True, 'message': 'Create task successfully!'}
     else:
@@ -74,10 +73,8 @@ def editTask():
     taskToEdit = getTaskByID_backend(taskIdInput) 
 
     print(f"get form: {taskIdInput} {taskNameInput} {priorityInput} {statusInput} {descriptionInput}")
-
     if  (taskIdInput == []):
         return {'isSuccess': False, 'message': 'Task ID is required for editing!'}
-
     if (taskToEdit == []):
         return {'isSuccess': False, 'message': 'The task does not exist for editing!'}
     else :
@@ -95,12 +92,11 @@ def editTask():
 @route("/task/deleteTaskByID", methods=["DELETE"])
 def deleteTaskByID():
     session = getDBSession()
-    data = request.get_json()  # Parse the incoming JSON data
+    data = request.get_json() 
     taskIdInput = int(data.get('taskID', None))
     taskToDelete = getTaskByID_backend(taskIdInput)
     if (taskToDelete == []):
         return {'isSuccess': False, 'message': 'The task doesnt exist for deleting!'}
-    #check if there is any project in this task, if there is, do not delete
     if session.drop(taskToDelete[0]):
         print(taskToDelete)
         return {'isSuccess': True, 'message': 'Delete Task successful!'}
