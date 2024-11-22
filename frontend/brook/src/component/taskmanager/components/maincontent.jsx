@@ -63,10 +63,6 @@ const MainContent = () => {
 
 	const filteredTasks = filterTasks();
 
-	const handleAlert = (taskName) => {
-		alert(taskName);
-	};
-
 	const handleEditClick = (task) => {
         setTaskToEdit(task); // ตั้งค่าข้อมูลงานที่ต้องการแก้ไข
     };
