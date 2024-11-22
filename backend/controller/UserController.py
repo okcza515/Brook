@@ -143,8 +143,10 @@ def logout():
         return {'isSuccess': False, 'message': f'An error occurred: {str(e)}'}
 #############################################
 
+ADMIN = 3
+# NOTE 
 # only admin can get user by email
-@route("/user/getUserByEmail")
+@route("/user/getUserByEmail", role=ADMIN)
 def getUserByEmailFrontend():    
     if (not session.get('role') == 3):
         return {'isSuccess': False, 'message': 'You are not admin to perform this action.'}

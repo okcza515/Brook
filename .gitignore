@@ -1,0 +1,15 @@
+node_modules
+backend/venv
+backend/flask_session
+backend/controller/flask_session
+backend/config/Database.json
+__pycache__
+
+frontend/brook/node_modules
+frontend/brook/node_modules.bak2
+frontend/brook/package-lock.json
+frontend/brook/.env
+script/
+.DS_Store
+
+config/Database.json
