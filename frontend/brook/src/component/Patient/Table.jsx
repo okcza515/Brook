@@ -3,11 +3,11 @@ import {
   Dialog,
   DialogTrigger,
   DialogContent,
-  DialogHeader, 
+  DialogHeader,
   DialogClose,
   DialogTitle,
   DialogFooter
-} from "../reusable/Dialog"; 
+} from "../reusable/Dialog";
 import Button from "../reusable/Button";
 import AddPatientsForm from "./AddForm"; // นำเข้า AddPatientsForm ที่เป็นฟอร์มการเพิ่มผู้ป่วย
 import '../../styles/patientTable.css';
@@ -39,7 +39,7 @@ const PatientTable = ({ application }) => {
         console.error("Error fetching patients:", error);
       }
     };
-    
+
     fetchPatients(); // เรียกใช้ฟังก์ชันดึงข้อมูล
   }, []);  // ใช้ [] เพื่อให้ทำงานแค่ครั้งเดียวตอน component mount
 
@@ -50,17 +50,21 @@ const PatientTable = ({ application }) => {
       <div className="button-container">
         <Dialog>
           <DialogTrigger asChild>
-            <Button className="add-button">Add Patient</Button> {/* ปุ่ม Add Patient */}
+            <Button className="add-button">Add Patient</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Add New Patient</DialogTitle>
             </DialogHeader>
-            <DialogClose>
-              <AddPatientsForm application={application} /> {/* ฟอร์มที่เปิดขึ้นเมื่อคลิกปุ่ม */}
-            </DialogClose>
+            <AddPatientsForm application={application} /> {/* ย้ายมาใส่ใน DialogContent */}
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button>Close</Button>
+              </DialogClose>
+            </DialogFooter>
           </DialogContent>
         </Dialog>
+
       </div>
 
       <Table>

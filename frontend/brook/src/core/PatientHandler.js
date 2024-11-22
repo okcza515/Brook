@@ -31,7 +31,6 @@ export class PatientHandler {
     this.selectedFile = file;
   }
 
-  // ตรวจสอบความถูกต้องของข้อมูล (ไม่เช็คการกรอกข้อมูล)
   validateField(field) {
     switch (field) {
       case 'hn': 
@@ -99,6 +98,12 @@ export class PatientHandler {
     // ฟังก์ชันสร้าง FormData สำหรับการส่งข้อมูล
     createFormData() {
       const formData = new FormData();
+      const formattedDateOfBirth = this.formValue.dateOfBirth ? new Date(this.formValue.dateOfBirth).toLocaleDateString('en-GB') : '';
+
+      if (formattedDateOfBirth) {
+        this.formValue.dateOfBirth = formattedDateOfBirth;
+      }
+    
       Object.entries(this.formValue).forEach(([key, value]) => {
         formData.append(key, value);
       });

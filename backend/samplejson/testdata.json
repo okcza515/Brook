@@ -1,60 +1,93 @@
-{
-    "tasks": {
-        "today": [
-            {
-                "HP_Num": "HP099",
-                "task": "Edit me me",
-                "dueDate": "Today",
-                "stage": "in progress",
-                "team": "Hi",
-                "assignee": "Kub"
-            },
-            {
-                "HP_Num": "HP006",
-                "task": "Hen",
-                "dueDate": "Today",
-                "stage": "in progress",
-                "team": "June",
-                "assignee": "Kim"
-            }
-        ],
-        "tomorrow": [
-            {
-                "HP_Num": "HP005",
-                "task": "Gum",
-                "dueDate": "Tomorrow",
-                "stage": "in progress",
-                "team": "Hi",
-                "assignee": "Gone"
-            },
-            {
-                "HP_Num": "HP001",
-                "task": "Report1-002",
-                "dueDate": "Tomorrow",
-                "stage": "in progress",
-                "team": "Operations",
-                "assignee": "Gelly Lames"
-            }
-        ],
-        "thisWeek": [
-            {
-                "HP_Num": "HP003",
-                "task": "Order check-ins",
-                "dueDate": "Wednesday",
-                "stage": "In progress",
-                "team": "Retails",
-                "assignee": "Emily Davis"
-            }
-        ],
-        "other": [
-            {
-                "HP_Num": "HP040",
-                "task": "ada",
-                "dueDate": "Thursday",
-                "stage": "in progress",
-                "team": "kim",
-                "assignee": "man"
-            }
-        ]
-    }
-}
+// [
+//   {
+//     "name": "Initial Project Setup",
+//     "description": "Set up the initial project environment and dependencies.",
+//     "projectID": 1,
+//     "assignTo": 2,
+//     "diagnosingCaseID": 5,
+//     "completedAt": null,
+//     "createdAt": "2024-10-31",
+//     "updatedAt": null,
+//     "referenceTaskID": null,
+//     "priority": 2,
+//     "status": 1
+//   },
+//   {
+//     "name": "User Authentication",
+//     "description": "Implement login and registration modules with authentication.",
+//     "projectID": 2,
+//     "assignTo": 3,
+//     "diagnosingCaseID": 6,
+//     "completedAt": null,
+//     "createdAt": "2024-10-30",
+//     "updatedAt": "2024-10-31",
+//     "referenceTaskID": 1,
+//     "priority": 1,
+//     "status": 2
+//   },
+//   {
+//     "name": "Database Optimization",
+//     "description": "Optimize database queries for better performance.",
+//     "projectID": 1,
+//     "assignTo": 4,
+//     "diagnosingCaseID": 7,
+//     "completedAt": "2024-10-31",
+//     "createdAt": "2024-10-29",
+//     "updatedAt": "2024-10-31",
+//     "referenceTaskID": null,
+//     "priority": 3,
+//     "status": 3
+//   },
+//   {
+//     "name": "UI Component Development",
+//     "description": "Develop reusable UI components for the project.",
+//     "projectID": 3,
+//     "assignTo": 5,
+//     "diagnosingCaseID": 8,
+//     "completedAt": null,
+//     "createdAt": "2024-10-28",
+//     "updatedAt": null,
+//     "referenceTaskID": null,
+//     "priority": 2,
+//     "status": 1
+//   },
+//   {
+//     "name": "API Integration",
+//     "description": "Integrate backend API with frontend UI components.",
+//     "projectID": 2,
+//     "assignTo": 6,
+//     "diagnosingCaseID": 9,
+//     "completedAt": null,
+//     "createdAt": "2024-10-27",
+//     "updatedAt": "2024-10-30",
+//     "referenceTaskID": 2,
+//     "priority": 1,
+//     "status": 2
+//   },
+//   {
+//     "name": "Bug Fixing",
+//     "description": "Fix bugs reported in the previous sprint.",
+//     "projectID": 1,
+//     "assignTo": 7,
+//     "diagnosingCaseID": 10,
+//     "completedAt": null,
+//     "createdAt": "2024-10-26",
+//     "updatedAt": "2024-10-31",
+//     "referenceTaskID": 3,
+//     "priority": 1,
+//     "status": 2
+//   },
+//   {
+//     "name": "Performance Testing",
+//     "description": "Conduct performance testing for load and stress conditions.",
+//     "projectID": 1,
+//     "assignTo": 8,
+//     "diagnosingCaseID": 11,
+//     "completedAt": null,
+//     "createdAt": "2024-10-25",
+//     "updatedAt": null,
+//     "referenceTaskID": null,
+//     "priority": 2,
+//     "status": 1
+//   }
+// ]

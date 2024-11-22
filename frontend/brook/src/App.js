@@ -12,6 +12,8 @@ import { ApplicationProvider } from "./ApplicationContext";
 import { BrookApplication } from "./core/BrookApplication";
 import RoleBaseHomepage from "./pages/homepage/RoleBaseHomepage";
 import PhasePage from "./component/phasemanager/PhasePage";
+import AddPatientsForm from "./component/Patient/AddForm";
+import PatientTable from "./component/Patient/Table"
 
 const RoleUpdater = ({ role, setRole }) => {
 	const location = useLocation();
@@ -33,7 +35,9 @@ const App = () => {
 			<Router>
 				<Suspense fallback={<div>Loading...</div>}>
 					<Routes>
-						<Route path="/phases" element={<PhasePage />} />
+						{/* <Route path="/phases" element={<PhasePage />} /> */}
+						<Route path ="/PatientForm" element={<AddPatientsForm application={application}/>}/>
+						<Route path ="/PatientTable" element={<PatientTable application={application}/>}/>
 						<Route path="/" element={<Layout />}>
 							<Route
 								index

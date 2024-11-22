@@ -4,6 +4,7 @@ from xerial.StringColumn import StringColumn
 from xerial.Children import Children
 from xerial.DateTimeColumn import DateTimeColumn
 from xerial.IntegerColumn import IntegerColumn
+
 from brook.model.Priority import TaskPriority
 from brook.model.Status import TaskStatus
 
@@ -11,12 +12,9 @@ from brook.model.Status import TaskStatus
 class Task (Record):
     taskName = StringColumn(length=128, isNotNull=True)
     description = StringColumn(length=-1)
-    # phaseId = IntegerColumn(foreignKey="Phase.id", isIndex=True, isNotNull=True)
-    # assignTo = IntegerColumn(foreignKey="User.id", isIndex=True, isNotNull=True)
-    # caseId = IntegerColumn(foreignKey="DiagnosingCase.id", isIndex=True, isNotNull=True)
-    phaseId = IntegerColumn(foreignKey="Phase.id", isIndex=True)
-    assignTo = IntegerColumn(foreignKey="User.id", isIndex=True)
-    caseId = IntegerColumn(foreignKey="DiagnosingCase.id", isIndex=True)
+    projectID = IntegerColumn(foreignKey="Project.id", isIndex=True, isNotNull=True)
+    assignTo = IntegerColumn(foreignKey="User.id", isIndex=True, isNotNull=True)
+    diagnosingCaseID = IntegerColumn(foreignKey="DiagnosingCase.id", isIndex=True, isNotNull=True)
     completedAt = DateTimeColumn() 
     createdAt = DateTimeColumn(isNotNull=True)
     updatedAt = DateTimeColumn()
