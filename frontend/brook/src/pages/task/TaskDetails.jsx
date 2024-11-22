@@ -1,4 +1,4 @@
-import TaskPage from "../../component/taskmanager/TaskPage";
+import TaskPage from "../../component/TaskManager/TaskPage";
 const TaskDetails = () => {
 	return (
 		<div>
