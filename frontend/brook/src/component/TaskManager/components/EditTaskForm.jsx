@@ -1,19 +1,28 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
 	Dialog,
-	DialogTrigger,
 	DialogContent,
 	DialogTitle,
+	DialogFooter,
 } from "../../reusable/Dialog";
+import Button from "../../reusable/Button";
 import { Label } from "../../reusable/Label";
 import { Input } from "../../reusable/Input";
-import Button from "../../reusable/Button";
 import Form from "../../reusable/Form";
-import "../asset/styles/AddTaskForm.css";
-
+import "../../../styles/EditTaskForm.css";
+import { env } from "../../../config/env";
 const API_BASE_URL = "http://127.0.0.1:5000/task";
 
-const AddTask = ({ onTaskAdded }) => {
+const EditTask = ({ isOpen, onClose, onConfirm, task }) => {
+	// State for form fields
+	const [taskData, setTaskData] = useState({
+		id: "",
+		taskname: "", // Ensure taskname is initialized
+		description: "",
+		priority: 1,
+		status: 1,
+	});
+
 	// Task priority and status options
 	const TaskPriority = {
 		1: "URGENT",
@@ -28,16 +37,20 @@ const AddTask = ({ onTaskAdded }) => {
 		3: "FINISHED",
 	};
 
-	// State to control modal visibility
-	const [isOpen, setIsOpen] = useState(false); // Dialog visibility state
+	// Synchronize state with the task prop when it changes
+	useEffect(() => {
+		if (task) {
+			setTaskData({
+				id: task.id,
+				taskname: task.taskname, // Ensure taskname is being set
+				description: task.description,
+				priority: task.priority,
+				status: task.status,
+			});
+		}
+	}, [task]); // Depend on task prop to re-run when the task is updated
 
-	const [taskData, setTaskData] = useState({
-		taskName: "",
-		priority: 1, // Default priority
-		status: 1, // Default status
-		description: "",
-	});
-
+	// Handle form field changes
 	const handleChange = (e) => {
 		const { name, value } = e.target;
 		setTaskData((prev) => ({
@@ -46,51 +59,47 @@ const AddTask = ({ onTaskAdded }) => {
 		}));
 	};
 
+	// Handle form submission
 	const handleSubmit = async (e) => {
 		e.preventDefault();
 		try {
-			const response = await fetch(`${API_BASE_URL}/createTask`, {
+			const response = await fetch(`${API_BASE_URL}/editTask`, {
 				method: "POST",
 				headers: {
 					"Content-Type": "application/json",
 				},
-				body: JSON.stringify(taskData), // Send simplified taskData
+				body: JSON.stringify(taskData), // Send updated task data
 			});
 
 			if (response.ok) {
 				const result = await response.json();
-				console.log("Task created successfully:", result);
-				setTaskData({
-					taskName: "",
-					priority: 1,
-					status: 1,
-					description: "",
-				});
-				onTaskAdded(); // Reload task list
-				setIsOpen(false); // Close the dialog after adding task
+				console.log("Task edited successfully:", result);
+				if (result.isSuccess) {
+					onConfirm(); // Refresh the task list
+					onClose(); // Close the modal
+				} else {
+					console.error(result.message);
+				}
 			} else {
 				const error = await response.json();
-				console.error("Error adding task:", error.message);
+				console.error("Error editing task:", error.message);
 			}
 		} catch (error) {
-			console.error("Error adding task:", error);
+			console.error("Error editing task:", error);
 		}
 	};
 
 	return (
-		<Dialog open={isOpen} onOpenChange={setIsOpen}>
-			<DialogTrigger asChild>
-				<Button onClick={() => setIsOpen(true)}>Add Task</Button>
-			</DialogTrigger>
+		<Dialog open={isOpen} onOpenChange={onClose}>
 			<DialogContent>
-				<DialogTitle>Add a New Task</DialogTitle>
-				<Form onSubmit={handleSubmit} className="add-task-form">
+				<DialogTitle>Edit Task</DialogTitle>
+				<Form onSubmit={handleSubmit} className="edit-task-form">
 					<div className="form-group">
-						<Label htmlFor="taskName">Task Name</Label>
+						<Label htmlFor="taskname">Task Name</Label>
 						<Input
-							id="taskName"
-							name="taskName"
-							value={taskData.taskName}
+							id="taskname"
+							name="taskname" // Ensure name is taskname
+							value={taskData.taskname} // Bind to taskData.taskname
 							onChange={handleChange}
 							required
 						/>
@@ -114,9 +123,6 @@ const AddTask = ({ onTaskAdded }) => {
 							)}
 						</select>
 					</div>
-
-					{/* Uncommented status section */}
-					{/* 
 					<div className="form-group">
 						<Label htmlFor="status">Status</Label>
 						<select
@@ -135,12 +141,8 @@ const AddTask = ({ onTaskAdded }) => {
 								)
 							)}
 						</select>
-					</div> 
-					*/}
-
-					{/* Uncommented description section */}
-					{/* 
-					<div className="form-group">
+					</div>
+					{/* <div className="form-group">
 						<Label htmlFor="description">Description</Label>
 						<Input
 							id="description"
@@ -148,16 +150,19 @@ const AddTask = ({ onTaskAdded }) => {
 							value={taskData.description}
 							onChange={handleChange}
 						/>
-					</div> 
-					*/}
-
-					<Button type="submit" className="add-task-button">
-						Add Task
-					</Button>
+					</div> */}
+					<DialogFooter>
+						<Button onClick={onClose} className="cancel-btn">
+							Cancel
+						</Button>
+						<Button type="submit" className="save-btn">
+							Save Changes
+						</Button>
+					</DialogFooter>
 				</Form>
 			</DialogContent>
 		</Dialog>
 	);
 };
 
-export default AddTask;
+export default EditTask;

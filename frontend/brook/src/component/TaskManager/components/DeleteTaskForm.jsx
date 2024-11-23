@@ -6,7 +6,7 @@ import {
 	DialogFooter,
 } from "../../reusable/Dialog";
 import Button from "../../reusable/Button";
-import "../asset/styles/DeleteTaskFrom.css";
+import "../../../styles/DeleteTaskFrom.css";
 import { env } from "../../../config/env";
 const API_BASE_URL = "http://127.0.0.1:5000/task";
 

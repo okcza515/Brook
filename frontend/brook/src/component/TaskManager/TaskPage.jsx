@@ -5,7 +5,7 @@ import Button from "../reusable/Button";
 import EditIcon from "./asset/Icon/EditIcon";
 import DeleteIcon from "./asset/Icon/DeleteIcon";
 import DeleteTask from "./components/DeleteTaskForm";
-import "./asset/styles/TaskPage.css";
+import "../../styles/TaskPage.css";
 import { env } from "../../config/env";
 const API_BASE_URL = "http://127.0.0.1:5000/task";
 

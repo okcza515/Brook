@@ -36,6 +36,7 @@ const DoctorEdition = lazy(() => import("../pages/doctor/DoctorEdition"));
 const DoctorCreation = lazy(() => import("../pages/doctor/DoctorCreation"));
 const NotFound = lazy(() => import("../pages/NotFound"));
 const Unauthorized = lazy(() => import("../pages/Unauthorized"));
+const ReportSummary = lazy(() => import("../component/ReportSummaryComponents/ReportSummary"));
 
 const routeConfig = [
 	{
@@ -221,6 +222,19 @@ const routeConfig = [
 		allowedRoles: ["admin", "technician"],
 		element: <TaskEdition />,
 	},
+	{
+		path: "/report",
+		isProtected: true,
+		name: "ReportCase",
+		allowedRoles: ["admin", "technician","doctor"],
+		element: <ReportSummary />,
+	},
+
+	// Catch-all route
+	// {
+	//   path: "*"
+	//   , element: <NotFound />,
+	// }
 ];
 
 export default routeConfig;

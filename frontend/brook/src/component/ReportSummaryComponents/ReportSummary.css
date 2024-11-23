@@ -1,8 +1,13 @@
-.body {
+body {
     background-color: #F3F4F6;
-    overflow-y: auto;  /* Allows vertical scrolling */
-    overflow-x: hidden; /* Prevents horizontal scrolling */
-    height: 100vh; /* Makes sure the body takes the full height of the viewport */
+    overflow-y: scroll; /* Keeps vertical scrolling functionality */
+    scrollbar-width: none; /* Hides scrollbar for Firefox */
+    -ms-overflow-style: none; /* Hides scrollbar for IE/Edge */
+    height: 100vh;
+}
+
+body::-webkit-scrollbar {
+    display: none; /* Hides scrollbar for Chrome/Safari */
 }
 
 /* Report Component */
@@ -15,7 +20,6 @@
     border-radius: 1rem;
     margin: 3% 2%;
     height: 100%; /* Ensure the container can grow vertically */
-    overflow-y: auto;  /* Allow scrolling inside this container if content overflows */
 }
 
 /* Ensure the content does not overflow the body */
@@ -30,7 +34,6 @@
     width: 100%;
     padding-left: 2rem; 
     background-color: #F3F4F6;
-    overflow-y: auto; /* Allow the content to scroll if necessary */
 }
 
 @media (min-width: 768px) {
@@ -77,7 +80,7 @@
     flex-direction: column;
     align-items: flex-start; /* Align texts to the left */
     padding: 5%; /* Adjust padding for space within the header */
-    background-color: #a384cf;
+    background-color: #01645a;
     color: white;
     flex: 1; /* Make header occupy half of the container height */
     gap: 15px; /* Reduce spacing between rows */
@@ -108,8 +111,9 @@
 }
 
 .patient-personal-details {
-    margin-top: 20px; /* Adjust margin to prevent too much spacing from top */
+    margin-top: 10px; /* Adjust margin to prevent too much spacing from top */
     padding-left: 20px; /* Small left padding for alignment */
+    top: 50px;
 }
 
 .patient-gender {
@@ -119,7 +123,7 @@
 }
 
 .patient-section-title {
-    color: #a384cf;
+    color: #01645a;
     margin: 10px 0; /* Add spacing above and below titles */
     text-align: left; /* Ensure titles are aligned to the left */
 }
@@ -199,7 +203,10 @@
     margin-left: 7%;
 }
 
-  
+.section-phase-list-row {
+    overflow-x: auto;
+}
+
 .table-container {
     margin-top: 16px;
 }
@@ -262,6 +269,11 @@
 .table-container {
     overflow-x: auto;
     margin: 20px;
+}
+
+.task-table {
+    white-space: nowrap;
+    width: 100%;
 }
   
 .mandible-table {

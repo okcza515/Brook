@@ -31,7 +31,7 @@
     padding: 8px 16px;
     font-size: 15px;
     border-radius: 5px;
-    background-color: #9333ea; /* Purple color */
+    background-color: #01645a; /* Purple color */
     color: white;
     border: none; /* Removes the button's own border */
     cursor: pointer;
@@ -39,7 +39,7 @@
   }
   
   .modal-body-copy-button:hover {
-    background-color: #9333ea; /* Slightly lighter purple */
+    background-color: #01645a; /* Slightly lighter purple */
   }
   
   .link-icon {
