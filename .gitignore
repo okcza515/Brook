@@ -1,4 +1,3 @@
-node_modules
 backend/venv
 backend/flask_session
 backend/controller/flask_session
@@ -8,8 +7,15 @@ __pycache__
 frontend/brook/node_modules
 frontend/brook/node_modules.bak2
 frontend/brook/package-lock.json
+frontend/brook/package.json
 frontend/brook/.env
 script/
 .DS_Store
 
+backend/samplejson/taskDataTest.json
+frontend/brook/src/component/taskmanager/asset/Icon/Delete.jsx
+tmt text
+
 config/Database.json
+
+node_modules
