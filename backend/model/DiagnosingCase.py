@@ -4,10 +4,10 @@ from xerial.StringColumn import StringColumn
 from xerial.DateTimeColumn import DateTimeColumn
 from xerial.IntegerColumn import IntegerColumn
 from xerial.Children import Children
-from brook.model.Priority import CasePriority
-from brook.model.Status import CaseStatus
+from model.Priority import CasePriority
+from model.Status import CaseStatus
 
-from brook.model.Status import CaseStatus
+from model.Status import CaseStatus
 
 
 @REGISTER

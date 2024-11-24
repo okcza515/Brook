@@ -1,14 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';  // นำเข้า axios
 import {
   Dialog,
   DialogTrigger,
   DialogContent,
-  DialogHeader, 
+  DialogHeader,
   DialogClose,
   DialogTitle,
   DialogFooter
-} from "../reusable/Dialog"; 
+} from "../reusable/Dialog";
 import Button from "../reusable/Button";
 import AddPatientsForm from "./AddForm"; // นำเข้า AddPatientsForm ที่เป็นฟอร์มการเพิ่มผู้ป่วย
 import '../../styles/patientTable.css';
@@ -28,14 +27,19 @@ const PatientTable = ({ application }) => {
   useEffect(() => {
     const fetchPatients = async () => {
       try {
-        const response = await axios.get('/api/getPatient'); // ดึงข้อมูลจาก API
-        setPatients(response.data);  // เก็บข้อมูลลงใน state
+        const response = await fetch('/api/getPatient'); // ดึงข้อมูลจาก API
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json(); // แปลงข้อมูล JSON จาก response
+        setPatients(data); // เก็บข้อมูลลงใน state
+        //setPatients(response.data);  // เก็บข้อมูลลงใน state
         //console.log(response.data);  // ข้อความที่ส่งกลับจาก backend
       } catch (error) {
         console.error("Error fetching patients:", error);
       }
     };
-    
+
     fetchPatients(); // เรียกใช้ฟังก์ชันดึงข้อมูล
   }, []);  // ใช้ [] เพื่อให้ทำงานแค่ครั้งเดียวตอน component mount
 
@@ -46,17 +50,21 @@ const PatientTable = ({ application }) => {
       <div className="button-container">
         <Dialog>
           <DialogTrigger asChild>
-            <Button className="add-button">Add Patient</Button> {/* ปุ่ม Add Patient */}
+            <Button className="add-button">Add Patient</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Add New Patient</DialogTitle>
             </DialogHeader>
-            <DialogClose>
-              <AddPatientsForm application={application} /> {/* ฟอร์มที่เปิดขึ้นเมื่อคลิกปุ่ม */}
-            </DialogClose>
+            <AddPatientsForm application={application} /> {/* ย้ายมาใส่ใน DialogContent */}
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button>Close</Button>
+              </DialogClose>
+            </DialogFooter>
           </DialogContent>
         </Dialog>
+
       </div>
 
       <Table>
