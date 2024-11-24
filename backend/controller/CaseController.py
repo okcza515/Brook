@@ -10,12 +10,11 @@ from brook.model.Task import Task
 from brook.util.DatabaseUtil import getDBSession
 from brook.util.Router import route
 from brook.util.InputValidation import validateInput
-from brook.controller.UserController import getUserByUserIdBackend
 from xerial.DateTimeColumn import DateTimeColumn
 from datetime import datetime
 
 #################################################
-# region :function that are called by frontend but used in backend
+# region :function that are not called by frontend but used in backend
 def getAllCaseByUserIdBackend(userId, isRelated=True):
     dbSession = getDBSession()
     
