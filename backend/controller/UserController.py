@@ -221,19 +221,8 @@ def logout(role = [TECHNICIAN, DOCTOR, ADMIN]):
         return {'isSuccess': False, 'message': str(e)}
 #############################################
 
-<<<<<<< HEAD
 @route("/user/getUserByEmail")
 def getUserByEmail():        
-=======
-ADMIN = 3
-# NOTE 
-# only admin can get user by email
-@route("/user/getUserByEmail", role=ADMIN)
-def getUserByEmailFrontend():    
-    if (not session.get('role') == 3):
-        return {'isSuccess': False, 'message': 'You are not admin to perform this action.'}
-    
->>>>>>> 3b6fb4546f9c3ae83aeeb60dd8a3f54b0d515e2d
     data = request.get_json() 
     #print("get form: ", data)
         
