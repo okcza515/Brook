@@ -12,6 +12,7 @@ from brook.util.Router import route
 from brook.util.InputValidation import validateInput
 from xerial.DateTimeColumn import DateTimeColumn
 from datetime import datetime
+from brook.controller.UserController import checkPermission
 
 #################################################
 # region :function that are not called by frontend but used in backend
@@ -99,9 +100,8 @@ def getCaseByCaseIdBackend(caseId, isRelated=False,hasChildren=False):
 
 # only admin can get all cases
 @route("/case/getAllCase") 
-def getAllCase():
-    # if (not session.get("role")== 3):
-    #     return {"isSuccess": False, "message": "You are not admin to perform this action!"}
+def getAllCase(role = ADMIN):
+    checkPermission(expectedRole=role)
     
     dbSession = getDBSession()
     try:
@@ -211,8 +211,6 @@ def getAllCaseByPatientId():
 # everyone expect guest(role = none) can get case by caseId
 @route("/case/getCaseByCaseId")
 def getCaseByCaseIdFrontend():
-    if (session.get("role", None)== None):
-        return {"isSuccess": False, "message": "You are not logged in to perform this action!"}
     
     data = request.get_json()  # Parse the incoming JSON data
     print(f"get form: {data}")
@@ -234,9 +232,9 @@ def getCaseByCaseIdFrontend():
 
 # only admin can create case
 @route("/case/createCase", methods=["POST"])
-def createCase():
-    # if (not session.get("role")== 3):
-    #     return {"isSuccess": False, "message": "You are not admin to perform this action!"}
+def createCase(role = ADMIN):
+    checkPermission(expectedRole=role)
+
     
     dbSession = getDBSession()
     data = request.get_json()  
@@ -276,9 +274,9 @@ def createCase():
 
 # only admin can edit case  
 @route("/case/editCase", methods=["POST"])
-def editCase():
-    # if (not session.get("role")== 3):
-    #     return {"isSuccess": False, "message": "You are not admin to perform this action!"}
+def editCase(role = ADMIN):
+    checkPermission(expectedRole=role)
+
     
     dbSession = getDBSession()
     data = request.get_json()  
@@ -301,23 +299,23 @@ def editCase():
         return {"isSuccess": False, "message": str(e)}
 
         
-    # # check if doctor exists , in the future will use get function from other controller instead
-    # clause = "WHERE id=?"
-    # params = [doctorId]
-    # print(f"Executing query to check for doctor: {params}")
-    # doctor = dbSession.select(Doctor, clause, parameter=params, limit=1)
-    # print(f"Query result for {params}: {doctor}")
-    # if (doctor == []):
-    #     return {'isSuccess': False, 'message': 'The doctor doesnt exist!'}
+    # check if doctor exists , in the future will use get function from other controller instead
+    clause = "WHERE id=?"
+    params = [doctorId]
+    print(f"Executing query to check for doctor: {params}")
+    doctor = dbSession.select(Doctor, clause, parameter=params, limit=1)
+    print(f"Query result for {params}: {doctor}")
+    if (doctor == []):
+        return {'isSuccess': False, 'message': 'The doctor doesnt exist!'}
     
-    # # check if patient exists , in the future will use get function from other controller instead
-    # clause = "WHERE id=?"
-    # params = [patientId]
-    # print(f"Executing query to check for patient: {params}")
-    # patient = dbSession.select(Patient, clause, parameter=params, limit=1)
-    # print(f"Query result for {params}: {patient}")
-    # if (patient == []):
-    #     return {'isSuccess': False, 'message': 'The patient doesnt exist!'}
+    # check if patient exists , in the future will use get function from other controller instead
+    clause = "WHERE id=?"
+    params = [patientId]
+    print(f"Executing query to check for patient: {params}")
+    patient = dbSession.select(Patient, clause, parameter=params, limit=1)
+    print(f"Query result for {params}: {patient}")
+    if (patient == []):
+        return {'isSuccess': False, 'message': 'The patient doesnt exist!'}
         
     returnedData = getCaseByCaseIdBackend(caseId)
     print("what is returned: ", returnedData)
@@ -346,9 +344,9 @@ def editCase():
 
 # only admin can delete case
 @route("/case/deleteCaseByCaseId", methods=["DELETE"])
-def deleteCaseByCaseId():
-    if (not session.get("role")== 3):
-        return {"isSuccess": False, "message": "You are not admin to perform this action!"}
+def deleteCaseByCaseId(role = ADMIN):
+    checkPermission(expectedRole=role)
+    
     
     dbSession = getDBSession()
     data = request.get_json()  # Parse the incoming JSON data
@@ -391,9 +389,9 @@ def deleteCaseByCaseId():
 
 # only admin can add case member
 @route("/case/addCaseMember", methods=["POST"])
-def addCaseMember():
-    if (not session.get("role")== 3):
-        return {"isSuccess": False, "message": "You are not admin to perform this action!"}
+def addCaseMember(role = ADMIN):
+    checkPermission(expectedRole=role)
+    
     
     dbSession = getDBSession()
     data = request.get_json()  # Parse the incoming JSON data
@@ -432,9 +430,9 @@ def addCaseMember():
 
 # only admin can delete case member
 @route("/case/deleteCaseMember", methods=["POST"])
-def deleteCaseMember():
-    if (not session.get("role")== 3):
-        return {"isSuccess": False, "message": "You are not admin to perform this action!"}
+def deleteCaseMember(role = ADMIN):
+    checkPermission(expectedRole=role)
+    
     
     dbSession = getDBSession()
     data = request.get_json()  # Parse the incoming JSON data
@@ -484,8 +482,7 @@ def deleteCaseMember():
 # everyone expect guest(role = none) can get case member by caseId        
 @route("/case/getAllCaseMemberByCaseId")
 def getAllCaseMemberByCaseIdFrontend():
-    if (session.get("role") == None):
-        return {"isSuccess": False, "message": "You are not logged in to perform this action!"}
+
     
     data = request.get_json()  # Parse the incoming JSON data
     print(f"get form: {data}")
