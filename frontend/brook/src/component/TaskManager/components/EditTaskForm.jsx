@@ -10,47 +10,28 @@ import { Label } from "../../reusable/Label";
 import { Input } from "../../reusable/Input";
 import Form from "../../reusable/Form";
 import "../../../styles/EditTaskForm.css";
-import { env } from "../../../config/env";
-const API_BASE_URL = "http://127.0.0.1:5000/task";
 
-const EditTask = ({ isOpen, onClose, onConfirm, task }) => {
-	// State for form fields
+const EditTask = ({ application, isOpen, onClose, onConfirm, task }) => {
 	const [taskData, setTaskData] = useState({
 		id: "",
-		taskname: "", // Ensure taskname is initialized
+		taskName: "",
 		description: "",
 		priority: 1,
 		status: 1,
 	});
 
-	// Task priority and status options
-	const TaskPriority = {
-		1: "URGENT",
-		2: "HIGH",
-		3: "NORMAL",
-		4: "LOW",
-	};
-
-	const TaskStatus = {
-		1: "PENDING",
-		2: "IN_PROGRESS",
-		3: "FINISHED",
-	};
-
-	// Synchronize state with the task prop when it changes
 	useEffect(() => {
 		if (task) {
 			setTaskData({
 				id: task.id,
-				taskname: task.taskname, // Ensure taskname is being set
+				taskName: task.taskName,
 				description: task.description,
 				priority: task.priority,
 				status: task.status,
 			});
 		}
-	}, [task]); // Depend on task prop to re-run when the task is updated
+	}, [task]);
 
-	// Handle form field changes
 	const handleChange = (e) => {
 		const { name, value } = e.target;
 		setTaskData((prev) => ({
@@ -59,31 +40,12 @@ const EditTask = ({ isOpen, onClose, onConfirm, task }) => {
 		}));
 	};
 
-	// Handle form submission
 	const handleSubmit = async (e) => {
 		e.preventDefault();
 		try {
-			const response = await fetch(`${API_BASE_URL}/editTask`, {
-				method: "POST",
-				headers: {
-					"Content-Type": "application/json",
-				},
-				body: JSON.stringify(taskData), // Send updated task data
-			});
-
-			if (response.ok) {
-				const result = await response.json();
-				console.log("Task edited successfully:", result);
-				if (result.isSuccess) {
-					onConfirm(); // Refresh the task list
-					onClose(); // Close the modal
-				} else {
-					console.error(result.message);
-				}
-			} else {
-				const error = await response.json();
-				console.error("Error editing task:", error.message);
-			}
+			await application.taskHandler.editTask(taskData); // ใช้งานผ่าน application
+			onConfirm(); // Refresh task list
+			onClose(); // Close modal
 		} catch (error) {
 			console.error("Error editing task:", error);
 		}
@@ -95,11 +57,11 @@ const EditTask = ({ isOpen, onClose, onConfirm, task }) => {
 				<DialogTitle>Edit Task</DialogTitle>
 				<Form onSubmit={handleSubmit} className="edit-task-form">
 					<div className="form-group">
-						<Label htmlFor="taskname">Task Name</Label>
+						<Label htmlFor="taskName">Task Name</Label>
 						<Input
-							id="taskname"
-							name="taskname" // Ensure name is taskname
-							value={taskData.taskname} // Bind to taskData.taskname
+							id="taskName"
+							name="taskName"
+							value={taskData.taskName}
 							onChange={handleChange}
 							required
 						/>
@@ -109,48 +71,16 @@ const EditTask = ({ isOpen, onClose, onConfirm, task }) => {
 						<select
 							id="priority"
 							name="priority"
-							className="select-input"
 							value={taskData.priority}
 							onChange={handleChange}
 							required
 						>
-							{Object.entries(TaskPriority).map(
-								([value, label]) => (
-									<option key={value} value={value}>
-										{label}
-									</option>
-								)
-							)}
+							<option value={1}>URGENT</option>
+							<option value={2}>HIGH</option>
+							<option value={3}>NORMAL</option>
+							<option value={4}>LOW</option>
 						</select>
 					</div>
-					<div className="form-group">
-						<Label htmlFor="status">Status</Label>
-						<select
-							id="status"
-							name="status"
-							className="select-input"
-							value={taskData.status}
-							onChange={handleChange}
-							required
-						>
-							{Object.entries(TaskStatus).map(
-								([value, label]) => (
-									<option key={value} value={value}>
-										{label}
-									</option>
-								)
-							)}
-						</select>
-					</div>
-					{/* <div className="form-group">
-						<Label htmlFor="description">Description</Label>
-						<Input
-							id="description"
-							name="description"
-							value={taskData.description}
-							onChange={handleChange}
-						/>
-					</div> */}
 					<DialogFooter>
 						<Button onClick={onClose} className="cancel-btn">
 							Cancel
