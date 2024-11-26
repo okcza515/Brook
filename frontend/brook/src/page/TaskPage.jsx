@@ -1,15 +1,13 @@
 import React, { useState, useEffect } from "react";
-import AddTask from "./components/AddTaskForm";
-import EditTask from "./components/EditTaskForm";
-import Button from "../reusable/Button";
-import EditIcon from "./asset/Icon/EditIcon";
-import DeleteIcon from "./asset/Icon/DeleteIcon";
-import DeleteTask from "./components/DeleteTaskForm";
-import "./asset/styles/TaskPage.css";
-import { env } from "../../config/env";
-const API_BASE_URL = "http://127.0.0.1:5000/task";
+import AddTask from "../component/TaskManager/components/AddTaskForm";
+import EditTask from "../component/TaskManager/components/EditTaskForm";
+import Button from "../component/reusable/Button";
+import EditIcon from "../component/TaskManager/asset/Icon/EditIcon";
+import DeleteIcon from "../component/TaskManager/asset/Icon/DeleteIcon";
+import DeleteTask from "../component/TaskManager/components/DeleteTaskForm";
+import "../../src/styles/TaskPage.css";
 
-const TaskPage = () => {
+const TaskPage = ({ application }) => {
 	const TaskPriority = {
 		1: { label: "URGENT", color: "#dc3545" },
 		2: { label: "HIGH", color: "#fd7e14" },
@@ -24,13 +22,12 @@ const TaskPage = () => {
 	};
 
 	const [tasks, setTasks] = useState([]);
-	const [taskToEdit, setTaskToEdit] = useState(null); // State for editing a task
-	const [taskToDelete, setTaskToDelete] = useState(null); // State for deleting a task
+	const [taskToEdit, setTaskToEdit] = useState(null);
+	const [taskToDelete, setTaskToDelete] = useState(null);
 
 	const fetchTasks = async () => {
 		try {
-			const response = await fetch(`${API_BASE_URL}/getAllTasks`);
-			const data = await response.json();
+			const data = await application.taskHandler.getAllTasks();
 			setTasks(data);
 		} catch (error) {
 			console.error("Error fetching tasks:", error);
@@ -46,7 +43,7 @@ const TaskPage = () => {
 	};
 
 	const handleEditTask = (task) => {
-		setTaskToEdit(task); // Open the edit modal with task data
+		setTaskToEdit(task);
 	};
 
 	const handleAddSubtask = (taskId) => {
@@ -58,12 +55,12 @@ const TaskPage = () => {
 			<header className="header">
 				<div className="header-left">
 					<h1>Task Manager</h1>
-					<p>
-						<strong>Name:</strong> Phase
-					</p>
 				</div>
 				<div className="header-right">
-					<AddTask onTaskAdded={handleTaskAdded} />
+					<AddTask
+						application={application}
+						onTaskAdded={handleTaskAdded}
+					/>
 				</div>
 			</header>
 
@@ -96,20 +93,16 @@ const TaskPage = () => {
 								</span>
 							</div>
 							<div className="task-name">
-								<div className="display-name-icon">
-									<h2>Task: {task.taskName} │</h2>
-									<div className="task-icons">
-										<EditIcon
-											className="task-icon-action"
-											onClick={() => handleEditTask(task)}
-										/>
-										<DeleteIcon
-											className="task-icon-action"
-											onClick={() =>
-												setTaskToDelete(task.id)
-											}
-										/>
-									</div>
+								<h2>{task.taskName}</h2>
+								<div className="task-icons">
+									<EditIcon
+										className="task-icon-action"
+										onClick={() => handleEditTask(task)}
+									/>
+									<DeleteIcon
+										className="task-icon-action"
+										onClick={() => setTaskToDelete(task.id)}
+									/>
 								</div>
 							</div>
 						</div>
@@ -125,6 +118,7 @@ const TaskPage = () => {
 			{/* Edit Task Modal */}
 			{taskToEdit && (
 				<EditTask
+					application={application}
 					isOpen={!!taskToEdit}
 					onClose={() => setTaskToEdit(null)}
 					onConfirm={fetchTasks}
@@ -134,6 +128,7 @@ const TaskPage = () => {
 
 			{/* Delete Task Modal */}
 			<DeleteTask
+				application={application}
 				isOpen={!!taskToDelete}
 				onClose={() => setTaskToDelete(null)}
 				onConfirm={fetchTasks}

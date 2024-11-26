@@ -25,6 +25,18 @@ def getTaskByID_backend(taskID):
     print(f"Query result for {taskID}: {existing_task}")
     return existing_task
 
+def extractTaskData(data):
+    taskIdInput = data.get('id', None)
+    taskNameInput = data.get('taskname', None)
+    descriptionInput = data.get('description', None)
+    priorityInput = int(data.get('priority', None))
+    statusInput = data.get('status', None)
+    parentTaskIdInput = data.get('parentTaskId', None) 
+    isSubTask = (1 if parentTaskIdInput != 0 else 0) 
+
+    return taskIdInput, taskNameInput, descriptionInput, priorityInput, statusInput, parentTaskIdInput, isSubTask
+
+
 @route("/task/createTask", methods=["POST"])
 def createTask():
     session = getDBSession()

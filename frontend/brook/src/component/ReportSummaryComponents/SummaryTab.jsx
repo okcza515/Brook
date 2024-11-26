@@ -89,22 +89,22 @@ const SummaryTab = () => {
 
       <div>
         <h3 className="section-phase-list">1.1.1 Patient Consultation</h3>
-        <ReusableTable rows={tableData.slice(0, 2)} /> {/* First 2 rows */}
+        <ReusableTable className="section-phase-list-row" rows={tableData.slice(0, 2)} /> {/* First 2 rows */}
       </div>
 
       <div>
         <h3 className="section-phase-list">1.1.2 Physical Examination and Imaging</h3>
-        <ReusableTable rows={tableData.slice(2, 4)} /> {/* Rows 3 and 4 */}
+        <ReusableTable className="section-phase-list-row" rows={tableData.slice(2, 4)} /> {/* Rows 3 and 4 */}
       </div>
 
       <div>
         <h3 className="section-phase-list">1.1.3 Selection of Implants</h3>
-        <ReusableTable rows={tableData.slice(4, 6)} /> {/* Rows 5 and 6 */}
+        <ReusableTable className="section-phase-list-row" rows={tableData.slice(4, 6)} /> {/* Rows 5 and 6 */}
       </div>
 
       <div>
         <h3 className="section-phase-list">1.1.4 Preoperative Instructions</h3>
-        <ReusableTable rows={tableData.slice(6, 8)} /> {/* Rows 7 and 8 */}
+        <ReusableTable className="section-phase-list-row" rows={tableData.slice(6, 8)} /> {/* Rows 7 and 8 */}
       </div>
 
     </>

@@ -31,7 +31,7 @@ export class LoginHandler {
 	async logout() {
 		try {
 			const response = await fetch(`${this.apiUrl}/user/logout`, {
-				method: "GET",
+				method: "POST",
                 credentials: 'include',
 			});
 			if (!response.ok) {
