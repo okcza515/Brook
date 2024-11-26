@@ -4,7 +4,7 @@ import { UserHandler } from "./UserHandler";
 import { LoginHandler } from "./LoginHandler";
 import { DoctorFormBuilder } from "./DoctorHandler";
 import { CaseHandler } from "./CaseHandler";
-
+import { TaskHandler } from "./TaskHandler";
 export class BrookApplication {
 	constructor(rootURL) {
 		this.rootURL = rootURL;
@@ -15,5 +15,6 @@ export class BrookApplication {
 		this.loginHandler = new LoginHandler(rootURL);
 		this.caseHandler = new CaseHandler(rootURL);
 		this.doctorFormBuilder = new DoctorFormBuilder(rootURL);
+		this.taskHandler = new TaskHandler(rootURL);
 	}
 }

@@ -37,11 +37,6 @@ def extractTaskData(data):
 
     return taskIdInput, taskNameInput, descriptionInput, priorityInput, statusInput, parentTaskIdInput, isSubTask
 
-@route("/task/getAllTasks")                        
-def getTask():
-    session = getDBSession()
-    taskList: list[Task] = session.select(Task, "")
-    return [i.toDict() for i in taskList]
 
 @route("/task/createTask", methods=["POST"])
 def createTask():

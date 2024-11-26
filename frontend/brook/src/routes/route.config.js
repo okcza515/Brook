@@ -13,7 +13,9 @@ const TechnicianDetails = lazy(() =>
 	import("../pages/technician/TechnicianDetails")
 );
 const PatientsTable = lazy(() => import("../pages/patient/PatientsPage"));
-const PatientDetails = lazy(() => import("../pages/patient/PatientDetailsPage"));
+const PatientDetails = lazy(() =>
+	import("../pages/patient/PatientDetailsPage")
+);
 const PatientCreation = lazy(() => import("../pages/patient/PatientCreation"));
 const PatientEdition = lazy(() => import("../pages/patient/PatientEdition"));
 const PatientCasesTable = lazy(() => import("../pages/case/CasesTable"));
@@ -36,7 +38,9 @@ const DoctorEdition = lazy(() => import("../pages/doctor/DoctorEdition"));
 const DoctorCreation = lazy(() => import("../pages/doctor/DoctorCreation"));
 const NotFound = lazy(() => import("../pages/NotFound"));
 const Unauthorized = lazy(() => import("../pages/Unauthorized"));
-const ReportSummary = lazy(() => import("../component/ReportSummaryComponents/ReportSummary"));
+const ReportSummary = lazy(() =>
+	import("../component/ReportSummaryComponents/ReportSummary")
+);
 
 const routeConfig = [
 	{
@@ -52,49 +56,49 @@ const routeConfig = [
 		element: <Unauthorized />,
 	},
 	{
-		path: "/users", 
+		path: "/users",
 		isProtected: true,
 		name: "UsersTable",
 		allowedRoles: ["admin"],
 		element: <UsersTable />,
 	},
 	{
-		path: "/users/create", 
+		path: "/users/create",
 		isProtected: true,
 		name: "UserCreation",
 		allowedRoles: ["admin"],
 		element: <UserCreation />,
 	},
 	{
-		path: "/users/:userId/edit", 
+		path: "/users/:userId/edit",
 		isProtected: true,
 		name: "UserEdition",
 		allowedRoles: ["admin"],
 		element: <UserEdition />,
 	},
 	{
-		path: "/patients/create", 
+		path: "/patients/create",
 		isProtected: true,
 		name: "PatientCreation",
 		allowedRoles: ["admin"],
 		element: <PatientCreation />,
 	},
 	{
-		path: "/patients/:patientId/edit", 
+		path: "/patients/:patientId/edit",
 		isProtected: true,
 		name: "PatientEdition",
 		allowedRoles: ["admin"],
 		element: <PatientEdition />,
 	},
 	{
-		path: "/doctors", 
+		path: "/doctors",
 		isProtected: true,
 		name: "DoctorsTable",
 		allowedRoles: ["admin"],
 		element: <DoctorsTable />,
 	},
 	{
-		path: "/doctors/create", 
+		path: "/doctors/create",
 		isProtected: true,
 		name: "DoctorCreation",
 		allowedRoles: ["admin"],
@@ -108,14 +112,14 @@ const routeConfig = [
 		element: <DoctorDetails />,
 	},
 	{
-		path: "/doctors/:doctorId/edit", 
+		path: "/doctors/:doctorId/edit",
 		isProtected: true,
 		name: "DoctorEdition",
 		allowedRoles: ["admin"],
 		element: <DoctorEdition />,
 	},
 	{
-		path: "/technicians", 
+		path: "/technicians",
 		isProtected: true,
 		name: "TechniciansTable",
 		allowedRoles: ["admin"],
@@ -171,7 +175,6 @@ const routeConfig = [
 		element: <TaskDetails />,
 	},
 
-	
 	{
 		path: "/technician/dashboard",
 		isProtected: true,
@@ -226,7 +229,7 @@ const routeConfig = [
 		path: "/report",
 		isProtected: true,
 		name: "ReportCase",
-		allowedRoles: ["admin", "technician","doctor"],
+		allowedRoles: ["admin", "technician", "doctor"],
 		element: <ReportSummary />,
 	},
 
