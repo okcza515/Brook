@@ -9,7 +9,7 @@ import DatePickerComponent from '../reusable/Datapicker';
 
 
 const AddPatientsForm = ({ application }) => {
-  const patientsForm = application.patient.addFormHandler;
+  const patientsForm = application.patientHandler;
 
   const [formValue, setFormValue] = useState(patientsForm.getDefaultField());
   const [selectedFile, setSelectedFile] = useState(null);
@@ -122,43 +122,6 @@ const AddPatientsForm = ({ application }) => {
       {isFile && selectedFile && <span className="file-name">Selected file: {selectedFile.name}</span>}
     </div>
   );
-  // const renderFormField = (name, label, type = "text", options = null, isFile = false, isMonthYearPicker = false) => (
-  //   <div className="form-group">
-  //     <label htmlFor={name}>{label}</label>
-  //     {isMonthYearPicker ? (
-  //       <DatePickerComponent
-  //         selectedDate={formValue[name]}
-  //         onDateChange={(date) => handleInputChange(name, date)}
-  //       />
-  //     ) : options ? (
-  //       <SelectComponent
-  //         placeholder={`Select ${label}`}
-  //         options={options}
-  //         value={formValue[name] || ''}
-  //         onValueChange={(value) => handleInputChange(name, value)}
-  //       />
-  //     ) : (
-  //       <Input
-  //         id={name}
-  //         type={isFile ? "file" : type}
-  //         value={formValue[name] || ''}
-  //         onChange={(e) => 
-  //           isFile 
-  //             ? handleFileChange(e) 
-  //             : name === 'telephone' 
-  //             ? handleTelephoneChange(e) 
-  //             : name === 'hn' 
-  //             ? handleHNChange(e) 
-  //             : handleInputChange(name, e.target.value)
-  //         }
-  //         accept={isFile ? "image/*" : undefined}
-  //       />
-  //     )}
-  //     {errors[name] && <span className="error-text">{errors[name]}</span>}
-  //     {isFile && selectedFile && <span className="file-name">Selected file: {selectedFile.name}</span>}
-  //   </div>
-  // );
-  
 
   return (
     <div className="form-container">

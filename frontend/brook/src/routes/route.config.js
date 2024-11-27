@@ -14,7 +14,7 @@ const TechnicianDetails = lazy(() =>
 );
 const PatientsTable = lazy(() => import("../pages/patient/PatientsPage"));
 const PatientDetails = lazy(() =>
-	import("../pages/patient/PatientDetailsPage")
+	import("../pages/patient/PatientDetails")
 );
 const PatientCreation = lazy(() => import("../pages/patient/PatientCreation"));
 const PatientEdition = lazy(() => import("../pages/patient/PatientEdition"));

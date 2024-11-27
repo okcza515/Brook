@@ -2,6 +2,8 @@ from flask import Flask, request, session,jsonify
 from flask_session import Session
 from brook.model.Patient import Patient
 from brook.model.Gender import Gender
+from brook.model.Task import Task
+from brook.model.Doctor import Doctor
 from brook.util.DatabaseUtil import getDBSession
 from brook.util.Router import route
 from datetime import datetime
@@ -17,15 +19,46 @@ def allowed_file(filename):
 @route("/getPatient", methods=["GET"])
 def getAllPatients():
     """
-    Fetches all patients from the database.
+    Handles fetching of all patients, optionally filtered by name, email, or other attributes.
     """
-    db_session = getDBSession()
+    hn = request.args.get("hn", "")
+    name = request.args.get("name", "")
     try:
-        patients = db_session.select(Patient)
-        return jsonify([patient.to_dict() for patient in patients]), 200
+        # เรียกฟังก์ชันการดึงข้อมูลผู้ป่วย
+        patients = getAllPatientsInfo(hn =hn, name=name)
+        
+        return jsonify({"isSuccess": True, "data": patients}), 200
     except Exception as e:
         app.logger.error(f"Error in getAllPatients: {str(e)}")
         return jsonify({"isSuccess": False, "message": "Error occurred while fetching patients."}), 500
+
+def getAllPatientsInfo(name="", hn=""):
+    """
+    Fetches all patients, optionally filters based on hn or name.
+    """
+    db_session = getDBSession()
+    clause = ""
+    parameters = []
+
+    if hn:
+        clause += " WHERE hn LIKE ?"
+        parameters.append(f"%{hn}%")
+
+    if name:
+        if clause:
+            clause += " AND (LOWER(firstname) LIKE LOWER(?) OR LOWER(lastname) LIKE LOWER(?))"
+        else:
+            clause += " WHERE (LOWER(firstname) LIKE LOWER(?) OR LOWER(lastname) LIKE LOWER(?))"
+        parameters.extend([f"%{name}%", f"%{name}%"])
+
+    try:
+        # ใช้ select เพื่อดึงข้อมูลจาก table `patients`
+        patient_list = db_session.select(Patient, clause=clause, parameter=parameters)
+        # แปลงข้อมูลเป็น dictionary ตามที่ต้องการ
+        return [patient.toDict() for patient in patient_list]
+    except Exception as e:
+        app.logger.error(f"Error in getAllPatientsInfo: {str(e)}")
+        return []
 
 @route('/addPatient', methods=['POST'])
 def addPatient():
