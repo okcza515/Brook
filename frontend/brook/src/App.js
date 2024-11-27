@@ -5,14 +5,19 @@ import {
 	Route,
 	useLocation,
 } from "react-router-dom";
-import { Layout } from "./pages/Layout";
+import { Layout } from "./component/Layout";
 import { env } from "./config/env";
 import routeConfig from "./routes/route.config";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import { ApplicationProvider } from "./ApplicationContext";
 import { BrookApplication } from "./core/BrookApplication";
 import RoleBaseHomepage from "./pages/homepage/RoleBaseHomepage";
-import PhasePage from "./component/phasemanager/PhasePage";
+import { LoginPage } from "./page/LoginPage";
+import { RegisterPage } from "./page/RegisterPage";
+import PasswordResetPage from "./page/PasswordResetPage";
+
+import AddPatientsForm from "./component/Patient/AddForm";
+import TablePatient from "./component/Patient/Table";
 
 const RoleUpdater = ({ role, setRole }) => {
 	const location = useLocation();
@@ -34,7 +39,22 @@ const App = () => {
 			<Router>
 				<Suspense fallback={<div>Loading...</div>}>
 					<Routes>
-						<Route path="/phases" element={<PhasePage />} />
+						<Route path="/login" element={<LoginPage />} />
+						<Route path="/register" element={<RegisterPage />} />
+						<Route
+							path="/reset-password"
+							element={<PasswordResetPage />}
+						/>
+						<Route
+							path="/PatientForm"
+							element={
+								<AddPatientsForm application={application} />
+							}
+						/>
+						<Route
+							path="/PatientTable"
+							element={<TablePatient application={application} />}
+						/>
 						<Route path="/" element={<Layout />}>
 							<Route
 								index

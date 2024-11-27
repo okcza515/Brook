@@ -1,7 +1,7 @@
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faLink } from '@fortawesome/free-solid-svg-icons';
-import "./ModalBody.css";
+import "./styles/ModalBody.css";
 
 const ModalBody = ({ reportUrl, copyToClipboard }) => {
   return (

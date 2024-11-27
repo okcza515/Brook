@@ -1,6 +1,10 @@
+import AddDoctorForm from "../../component/Doctor/AddDoctorForm";
+
 const DoctorCreation = () => {
-  return (
-    <div>DoctorCreation</div>
-  )
-}
-export default DoctorCreation
+	return (
+		<div>
+			<AddDoctorForm />
+		</div>
+	);
+};
+export default DoctorCreation;

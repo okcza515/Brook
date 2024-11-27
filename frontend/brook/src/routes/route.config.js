@@ -1,9 +1,6 @@
 import { lazy } from "react";
 
 // Lazy-loaded components
-const LoginPage = lazy(() => import("../page/LoginPage"));
-
-const PasswordResetPage = lazy(() => import("../page/PasswordResetPage"));
 // const AdminHomepage = lazy(() => import("../pages/homepage/AdminHomepage"));
 // const DoctorHomepage = lazy(() => import("../pages/homepage/DoctorHomepage"));
 // const TechnicianHomepage = lazy(() => import("../pages/homepage/TechnicianHomepage"));
@@ -15,8 +12,10 @@ const TechniciansTable = lazy(() =>
 const TechnicianDetails = lazy(() =>
 	import("../pages/technician/TechnicianDetails")
 );
-const PatientsTable = lazy(() => import("../pages/patient/PatientsTable"));
-const PatientDetails = lazy(() => import("../pages/patient/PatientDetails"));
+const PatientsPage = lazy(() => import("../pages/patient/PatientsPage"));
+const PatientDetails = lazy(() =>
+	import("../pages/patient/PatientDetails")
+);
 const PatientCreation = lazy(() => import("../pages/patient/PatientCreation"));
 const PatientEdition = lazy(() => import("../pages/patient/PatientEdition"));
 const CaseDetails = lazy(() => import("../pages/case/CaseDetails"));
@@ -39,6 +38,9 @@ const DoctorEdition = lazy(() => import("../pages/doctor/DoctorEdition"));
 const DoctorCreation = lazy(() => import("../pages/doctor/DoctorCreation"));
 const NotFound = lazy(() => import("../pages/NotFound"));
 const Unauthorized = lazy(() => import("../pages/Unauthorized"));
+const ReportSummary = lazy(() =>
+	import("../pages/ReportSummaryComponents/ReportSummary")
+);
 
 let routeConfig = [
 	{
@@ -54,62 +56,49 @@ let routeConfig = [
 		element: <Unauthorized />,
 	},
 	{
-		path: "/login",
-		isProtected: false,
-		name: "LoginPage",
-		element: <LoginPage />,
-	},
-	{
-		path: "/reset-password",
-		isProtected: false,
-		name: "PasswordResetPage",
-		element: <PasswordResetPage />,
-	},
-	// Admin-only routes
-	{
-		path: "/users", // see list of admins or technicians
+		path: "/users",
 		isProtected: true,
 		name: "UsersTable",
 		allowedRoles: ["admin"],
 		element: <UsersTable />,
 	},
 	{
-		path: "/users/create", // create admin or technician
+		path: "/users/create",
 		isProtected: true,
 		name: "UserCreation",
 		allowedRoles: ["admin"],
 		element: <UserCreation />,
 	},
 	{
-		path: "/users/:userId/edit", // edit admin or technician
+		path: "/users/:userId/edit",
 		isProtected: true,
 		name: "UserEdition",
 		allowedRoles: ["admin"],
 		element: <UserEdition />,
 	},
 	{
-		path: "/patients/create", // create patients
+		path: "/patients/create",
 		isProtected: true,
 		name: "PatientCreation",
 		allowedRoles: ["admin"],
 		element: <PatientCreation />,
 	},
 	{
-		path: "/patients/:patientId/edit", // edit patient
+		path: "/patients/:patientId/edit",
 		isProtected: true,
 		name: "PatientEdition",
 		allowedRoles: ["admin"],
 		element: <PatientEdition />,
 	},
 	{
-		path: "/doctors", // list of doctors
+		path: "/doctors",
 		isProtected: true,
 		name: "DoctorsTable",
 		allowedRoles: ["admin"],
 		element: <DoctorsTable />,
 	},
 	{
-		path: "/doctors/create", // create doctors
+		path: "/doctors/create",
 		isProtected: true,
 		name: "DoctorCreation",
 		allowedRoles: ["admin"],
@@ -123,14 +112,14 @@ let routeConfig = [
 		element: <DoctorDetails />,
 	},
 	{
-		path: "/doctors/:doctorId/edit", // edit doctors
+		path: "/doctors/:doctorId/edit",
 		isProtected: true,
 		name: "DoctorEdition",
 		allowedRoles: ["admin"],
 		element: <DoctorEdition />,
 	},
 	{
-		path: "/technicians", // list of technicians
+		path: "/technicians",
 		isProtected: true,
 		name: "TechniciansTable",
 		allowedRoles: ["admin"],
@@ -143,14 +132,12 @@ let routeConfig = [
 		allowedRoles: ["admin"],
 		element: <TechnicianDetails />,
 	},
-
-	// Admin & Doctor shared routes
 	{
 		path: "/patients",
 		isProtected: true,
-		name: "PatientsTable",
+		name: "PatientsPage",
 		allowedRoles: ["admin", "doctor", "technician"],
-		element: <PatientsTable />,
+		element: <PatientsPage />,
 	},
 	{
 		path: "/patients/:patientId",
@@ -181,7 +168,6 @@ let routeConfig = [
 		element: <TaskDetails />,
 	},
 
-	// Technician-specific routes
 	{
 		path: "/technician/dashboard",
 		isProtected: true,
@@ -238,6 +224,13 @@ let routeConfig = [
 		name: "TaskEdition",
 		allowedRoles: ["admin", "technician"],
 		element: <TaskEdition />,
+	},
+	{
+		path: "/report",
+		isProtected: true,
+		name: "ReportCase",
+		allowedRoles: ["admin", "technician", "doctor"],
+		element: <ReportSummary />,
 	},
 
 	// Catch-all route
