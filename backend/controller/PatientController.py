@@ -2,6 +2,8 @@ from flask import Flask, request, session,jsonify
 from flask_session import Session
 from brook.model.Patient import Patient
 from brook.model.Gender import Gender
+from brook.model.Task import Task
+from brook.model.Doctor import Doctor
 from brook.util.DatabaseUtil import getDBSession
 from brook.util.Router import route
 from datetime import datetime
@@ -15,13 +17,49 @@ ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg'}
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
-# @route('/api/getPatient', methods=['GET'])
-# def getPatient():
-#     """
-#     ดึงรายชื่อผู้ป่วยทั้งหมดจากฐานข้อมูล
-#     """
-#     patients = Patient.query.all()  # ดึงข้อมูลจากฐานข้อมูล
-#     return jsonify([patient.to_dict() for patient in patients]), 200
+@route("/getPatient", methods=["GET"])
+def getAllPatients():
+    """
+    Handles fetching of all patients, optionally filtered by name, email, or other attributes.
+    """
+    hn = request.args.get("hn", "")
+    name = request.args.get("name", "")
+    try:
+        # เรียกฟังก์ชันการดึงข้อมูลผู้ป่วย
+        patients = getAllPatientsInfo(hn =hn, name=name)
+        
+        return jsonify({"isSuccess": True, "data": patients}), 200
+    except Exception as e:
+        app.logger.error(f"Error in getAllPatients: {str(e)}")
+        return jsonify({"isSuccess": False, "message": "Error occurred while fetching patients."}), 500
+
+def getAllPatientsInfo(name="", hn=""):
+    """
+    Fetches all patients, optionally filters based on hn or name.
+    """
+    db_session = getDBSession()
+    clause = ""
+    parameters = []
+
+    if hn:
+        clause += " WHERE hn LIKE ?"
+        parameters.append(f"%{hn}%")
+
+    if name:
+        if clause:
+            clause += " AND (LOWER(firstname) LIKE LOWER(?) OR LOWER(lastname) LIKE LOWER(?))"
+        else:
+            clause += " WHERE (LOWER(firstname) LIKE LOWER(?) OR LOWER(lastname) LIKE LOWER(?))"
+        parameters.extend([f"%{name}%", f"%{name}%"])
+
+    try:
+        # ใช้ select เพื่อดึงข้อมูลจาก table `patients`
+        patient_list = db_session.select(Patient, clause=clause, parameter=parameters)
+        # แปลงข้อมูลเป็น dictionary ตามที่ต้องการ
+        return [patient.toDict() for patient in patient_list]
+    except Exception as e:
+        app.logger.error(f"Error in getAllPatientsInfo: {str(e)}")
+        return []
 
 @route('/addPatient', methods=['POST'])
 def addPatient():
@@ -34,12 +72,12 @@ def addPatient():
             os.makedirs(upload_folder)
 
         data = request.form.to_dict()
-        # print(f"Data from form: {data}") 
+        print(f"Data from form: {data}") 
         if not data:
             return {'error': 'No data provided in the form.'}, 400
-
-        # เช็คว่ามีการส่งไฟล์มาด้วยหรือไม่
-        file = request.files.get('image')
+        
+        #print(f"Files in request: {request.files}")
+        file = request.files.get('image')  
         if file and file.filename:
             if allowed_file(file.filename):
                 try:
@@ -57,8 +95,8 @@ def addPatient():
             data['image'] = None
 
         # print(f"Processed Data: {data}")
-        # แปลงค่าของ gender จากข้อความ ('male' หรือ 'female') เป็นค่าของ Gender enum
-        gender_str = data.get('gender').lower()  # ค่าที่รับมาอาจเป็น 'male' หรือ 'female'
+        
+        gender_str = data.get('gender').lower() 
         if gender_str == 'male':
             gender = Gender.MALE
         elif gender_str == 'female':
@@ -66,28 +104,26 @@ def addPatient():
         else:
             return {'error': 'Invalid gender value. Please use "male" or "female".'}, 400
 
+        dateTimeInput = datetime.strptime(data.get('dateOfBirth'), '%Y-%m-%d')
         new_patient = Patient(
             hn=data.get('hn'),
             firstname=data.get('firstname'),
             lastname=data.get('lastname'),
-            dateOfBirth=datetime.strptime(data.get('dateOfBirth'), '%d/%m/%Y'),
+            dateOfBirth=dateTimeInput,
             telephone=data.get('telephone'),
             gender=gender,
             email=data.get('email'),
-            image=data.get('image')
+            image=data['image']
+            #image=data.get('image')
         )
 
         # บันทึกข้อมูลลงฐานข้อมูล
         if session.insert(new_patient):
             return {'message': 'Patient added successfully'}, 200
         else:
-            session.rollback()  # rollback หากเกิดข้อผิดพลาด
+            session.rollback()  
             return {'error': 'Failed to add patient.'}, 500
 
-
-        #print("Patient Data:", data)
-
-        # return {'message': 'Patient added successfully'}, 200
 
     except Exception as e:
         # print(f"Error: {str(e)}")

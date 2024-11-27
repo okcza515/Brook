@@ -10,8 +10,9 @@ import { Label } from "../../reusable/Label";
 import { Input } from "../../reusable/Input";
 import Form from "../../reusable/Form";
 import "../../../styles/EditTaskForm.css";
-
-const EditTask = ({ application, isOpen, onClose, onConfirm, task }) => {
+import { useApplication } from "../../../ApplicationContext";
+const EditTask = ({ isOpen, onClose, onConfirm, task }) => {
+	const application = useApplication();
 	const [taskData, setTaskData] = useState({
 		id: "",
 		taskName: "",
@@ -43,9 +44,9 @@ const EditTask = ({ application, isOpen, onClose, onConfirm, task }) => {
 	const handleSubmit = async (e) => {
 		e.preventDefault();
 		try {
-			await application.taskHandler.editTask(taskData); // ใช้งานผ่าน application
-			onConfirm(); // Refresh task list
-			onClose(); // Close modal
+			await application.taskHandler.editTask(taskData);
+			onConfirm();
+			onClose();
 		} catch (error) {
 			console.error("Error editing task:", error);
 		}
@@ -79,6 +80,20 @@ const EditTask = ({ application, isOpen, onClose, onConfirm, task }) => {
 							<option value={2}>HIGH</option>
 							<option value={3}>NORMAL</option>
 							<option value={4}>LOW</option>
+						</select>
+					</div>
+					<div className="form-group">
+						<Label htmlFor="status">Status</Label>
+						<select
+							id="status"
+							name="status"
+							value={taskData.status}
+							onChange={handleChange}
+							required
+						>
+							<option value={1}>PENDING</option>
+							<option value={2}>IN_PROGRESS</option>
+							<option value={3}>FINISHED</option>
 						</select>
 					</div>
 					<DialogFooter>
