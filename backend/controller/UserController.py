@@ -100,7 +100,7 @@ def checkIfOtpHasBeenVerified(emailOfOtp):
     token = verifiedOtpDict.get(emailOfOtp)
     if token:
         if session.get('verifiedOtpToken') != token.get('token'):
-            raise Exception('Invalid token.')
+            raise Exception('Invalid token., seems like you did not verify otp yet')
         if datetime.now() > token.get('expiresAt'):
             verifiedOtpDict.pop(emailOfOtp, None)
             session.pop('verifiedOtpToken', None)
@@ -117,7 +117,7 @@ def checkDuplicateEmail(email, userId):
     if userList:
         raise Exception('Email already exist.')
 
-def getUser(getIndex = 0, email =None, userId = None, name= None, shouldExist = True, ErrorMessage = None):
+def getUser(getIndex = 0, email =None, userId = None, name= None, shouldExist = True, errorMessage = None):
     if(email):
         userList: list[User] = queryUserByEmail(email)
     elif(userId):
@@ -129,53 +129,56 @@ def getUser(getIndex = 0, email =None, userId = None, name= None, shouldExist = 
     userFound = bool(userList)
     
     if shouldExist and not userFound:
-        if ErrorMessage:
-            raise Exception(ErrorMessage)
+        if errorMessage:
+            raise Exception(errorMessage)
         raise Exception('User not found')
     elif not shouldExist and userFound:
-        if ErrorMessage:
-            raise Exception(ErrorMessage)
+        if errorMessage:
+            raise Exception(errorMessage)
         raise Exception('User already exist')
     
     return userList[getIndex] if userFound else None
 
-def checkPermission(allMustMatch = False, expectedUserId=None, expectedEmail=None, expectedRole=None, ErrorMessage=None):
-    Error = None
+def checkPermission(allMustMatch=False, expectedUserId=None, expectedEmail=None, expectedRole=None, errorMessage=None):
+    def validateSessionValue(sessionKey, expectedValue, message):
+        sessionValue = session.get(sessionKey)
+        if isinstance(expectedValue, list):
+            if sessionValue not in expectedValue:
+                return message
+        elif sessionValue != expectedValue:
+            return message
+        return None
+
+    defaultErrorMessages = {
+        "userId": "You are not one of the expected users to perform this action.",
+        "email": "You are not one of the owners of the email to perform this action.",
+        "role": lambda roles: (
+        f"You do not have the required role(s): "
+        f"{', '.join(UserRole(role).name.lower() for role in (roles if isinstance(roles, list) else [roles]) if role is not None)}."
+    )
+    }
+    
+    errors = []
+
     if expectedUserId:
-        userId = session.get('userId')
-        if isinstance(expectedUserId, list):
-            if userId not in expectedUserId:
-                Error = ErrorMessage if ErrorMessage else 'You are not one of the expected users to perform this action.'
-        else:
-            if userId != expectedUserId:
-                Error = ErrorMessage if ErrorMessage else 'You are not the user to perform this action.'
+        error = validateSessionValue("userId", expectedUserId, errorMessage or defaultErrorMessages["userId"])
+        if error:
+            errors.append(error)
+    if expectedEmail:
+        error = validateSessionValue("email", expectedEmail, errorMessage or defaultErrorMessages["email"])
+        if error:
+            errors.append(error)
+    if expectedRole:
+        error = validateSessionValue("role", expectedRole, errorMessage or defaultErrorMessages["role"](expectedRole))
+        if error:
+            errors.append(error)
 
-    elif expectedEmail:
-        email = session.get('email')
-        if isinstance(expectedEmail, list):
-            if email not in expectedEmail:
-                Error = ErrorMessage if ErrorMessage else 'You are not the owner of the email to perform this action.'
-        else:
-            if email != expectedEmail:
-                Error = ErrorMessage if ErrorMessage else 'You are not the owner of the email to perform this action.'
-            elif not allMustMatch:
-                Error = None
-
-    elif expectedRole:
-        role = session.get('role')
-        if isinstance(expectedRole, list):
-            if role not in expectedRole:
-                Error = ErrorMessage if ErrorMessage else f'You are not {UserRole(expectedRole).name.lower()} to perform this action.'
-        else:
-            if role != expectedRole:
-                Error = ErrorMessage if ErrorMessage else f'You are not {UserRole(expectedRole).name.lower()} to perform this action.'
-            elif not allMustMatch:
-                Error = None
-
-    if Error:
-        raise Exception(Error)
-
-
+    if allMustMatch:
+        if errors != []:
+            raise Exception(errors)
+    else:
+        if len(errors) == (1 if expectedUserId else 0) + (1 if expectedEmail else 0) + (1 if expectedRole else 0):
+            raise Exception(errors[0]) 
 ##############################################
 ##############################################
 # endregion
@@ -192,9 +195,9 @@ def login(role = [GUEST, None]):
     #print(f"get form: {data}")
        
     try:
-        checkPermission(expectedRole=role, ErrorMessage="You are already logged in.")
+        checkPermission(expectedRole=role, errorMessage="You are already logged in.")
         email = validateInput(data, "email", str)
-        user: User = getUser(email=email, ErrorMessage="Invalid email or password") #for security, error message shouldn't be "User not found"
+        user: User = getUser(email=email, errorMessage="Invalid email or password") #for security, error message shouldn't be "User not found"
         
         password = validateInput(data, "password", str)
         ph = PasswordHasher()
@@ -208,7 +211,6 @@ def login(role = [GUEST, None]):
     session['email'] = user.email
     session['role'] = user.role
     session.modified = True
-    print(session.get('role'), "this is role after login")
     return {'isSuccess': True, 'message': 'Login success!'} 
         
 #############################################
@@ -216,8 +218,9 @@ def login(role = [GUEST, None]):
 @route("/user/logout", methods=["POST"])
 def logout(role = [TECHNICIAN, DOCTOR, ADMIN]):    
     try:
-        checkPermission(expectedRole=role, ErrorMessage="You are not logged in.")
+        checkPermission(expectedRole=role, errorMessage="You are not logged in.")
         session.clear()
+        session.modified = True
         return {'isSuccess': True, 'message': 'Logout successful!'}
     except Exception as e:
         return {'isSuccess': False, 'message': str(e)}
@@ -262,7 +265,7 @@ def register(role = ADMIN):
         checkPermission(expectedRole=role)
         user: User = User().fromDict(data)
         user.validate()
-        getUser(email=user.email, shouldExist=False, ErrorMessage="Email already taken")
+        getUser(email=user.email, shouldExist=False, errorMessage="Email already taken")
         
         user.hashPassword()
     except Exception as e:
