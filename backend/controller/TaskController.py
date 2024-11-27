@@ -40,8 +40,8 @@ def createTask():
     descriptionInput = data.get('description', '')  
     priorityInput = int(data.get('priority', 1))  
     statusInput = 1  
-    parentTaskIdInput = data.get('parentTaskId', 0) 
-    isSubTask = 0
+    parentTaskIdInput = data.get('parentTaskId', None) 
+    isSubTask = data.get('isSubTask', None) 
     createdAt = (DateTimeColumn().getNowString()())
     assignTo = data.get('assignTo',None)
 

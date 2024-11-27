@@ -15,7 +15,6 @@ class Task (Record):
     projectID = IntegerColumn(foreignKey="Project.id", isIndex=True)
     assignTo = IntegerColumn(foreignKey="User.id", isIndex=True)
     diagnosingCaseID = IntegerColumn(foreignKey="DiagnosingCase.id", isIndex=True)
-
     isSubTask = IntegerColumn(isNotNull=True, default=0)
     parentTaskId= IntegerColumn(foreignKey="Task.id")
     priority = IntegerColumn(enum=TaskPriority, isNotNull=True, default=1) 
@@ -23,3 +22,4 @@ class Task (Record):
 
     subTasks = Children(reference="Task.parentTaskId")
     assignedUsers = Children(reference="User.id") 
+    

@@ -13,7 +13,7 @@ from brook.util.InputValidation import validateInput
 from xerial.DateTimeColumn import DateTimeColumn
 from datetime import datetime
 from brook.controller.UserController import checkPermission
-
+from brook.model.UserRole import UserRole, GUEST, TECHNICIAN, DOCTOR, ADMIN
 
 #################################################
 # region :function that are not called by frontend but used in backend
