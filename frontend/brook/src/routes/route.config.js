@@ -12,9 +12,9 @@ const TechniciansTable = lazy(() =>
 const TechnicianDetails = lazy(() =>
 	import("../pages/technician/TechnicianDetails")
 );
-const PatientsTable = lazy(() => import("../pages/patient/PatientsPage"));
+const PatientsTable = lazy(() => import("../pages/patient/PatientsTable"));
 const PatientDetails = lazy(() =>
-	import("../pages/patient/PatientDetailsPage")
+	import("../pages/patient/PatientDetails")
 );
 const PatientCreation = lazy(() => import("../pages/patient/PatientCreation"));
 const PatientEdition = lazy(() => import("../pages/patient/PatientEdition"));
@@ -39,7 +39,7 @@ const DoctorCreation = lazy(() => import("../pages/doctor/DoctorCreation"));
 const NotFound = lazy(() => import("../pages/NotFound"));
 const Unauthorized = lazy(() => import("../pages/Unauthorized"));
 const ReportSummary = lazy(() =>
-	import("../component/ReportSummaryComponents/ReportSummary")
+	import("../pages/ReportSummaryComponents/ReportSummary")
 );
 
 const routeConfig = [

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import LinkModal from './LinkModal';
-import "./LinkButton.css";
+import "./styles/LinkButton.css";
 
 const LinkButton = () => {
   const [showModal, setShowModal] = useState(false);
