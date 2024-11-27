@@ -1,9 +1,8 @@
-import { Outlet, Link, useNavigate } from "react-router-dom";
-import routeConfig from "../routes/route.config";
 import { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import routeConfig from "../routes/route.config";
 
-// Todo: Refactor
-const Test = () => {
+const NavByRole = () => {
 	const roleInStorage = localStorage.getItem("role");
 	const [role, setRole] = useState(roleInStorage);
 	const navigate = useNavigate();
@@ -88,11 +87,5 @@ const Test = () => {
 		</div>
 	);
 };
-export const Layout = () => {
-	return (
-		<>
-			<Test />
-			<Outlet />
-		</>
-	);
-};
+
+export default NavByRole;
