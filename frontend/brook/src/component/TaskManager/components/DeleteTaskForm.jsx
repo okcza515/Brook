@@ -1,0 +1,43 @@
+import React from "react";
+import {
+	Dialog,
+	DialogContent,
+	DialogTitle,
+	DialogFooter,
+} from "../../reusable/Dialog";
+import Button from "../../reusable/Button";
+import "../../../styles/DeleteTaskFrom.css";
+
+const DeleteTask = ({ application, isOpen, onClose, onConfirm, taskId }) => {
+	const handleConfirmDelete = async () => {
+		try {
+			await application.taskHandler.deleteTaskByID(taskId);
+			onConfirm(taskId);
+			onClose();
+		} catch (error) {
+			console.error("Error deleting task:", error);
+		}
+	};
+
+	return (
+		<Dialog open={isOpen} onOpenChange={onClose}>
+			<DialogContent>
+				<DialogTitle>Confirm Delete</DialogTitle>
+				<p>Are you sure you want to delete this task?</p>
+				<DialogFooter>
+					<Button onClick={onClose} className="cancel-btn">
+						Cancel
+					</Button>
+					<Button
+						onClick={handleConfirmDelete}
+						className="delete-btn"
+					>
+						Delete
+					</Button>
+				</DialogFooter>
+			</DialogContent>
+		</Dialog>
+	);
+};
+
+export default DeleteTask;

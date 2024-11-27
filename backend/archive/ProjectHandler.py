@@ -1,10 +1,11 @@
 from flask import Flask, request, session
 from flask_session import Session
-from brook.model.Project import Project
-from brook.model.ProjectMember import ProjectMember
-from brook.model.TaskMember import TaskMember
+from model.Project import Project
+from model.ProjectMember import ProjectMember
+from model.TaskMember import TaskMember
 
-from brook.util.DatabaseUtil import getDBSession
+from util.DatabaseUtil import getDBSession
+#from App_init import app
 from xerial.DateTimeColumn import DateTimeColumn
 from datetime import datetime #Datetime mockup
 
