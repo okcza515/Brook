@@ -12,15 +12,11 @@ from brook.model.Status import TaskStatus
 class Task (Record):
     taskName = StringColumn(length=128, isNotNull=True)
     description = StringColumn(length=-1)
-    # projectID = IntegerColumn(foreignKey="Project.id", isIndex=True, isNotNull=True)
-    # assignTo = IntegerColumn(foreignKey="User.id", isIndex=True, isNotNull=True)
-    # diagnosingCaseID = IntegerColumn(foreignKey="DiagnosingCase.id", isIndex=True, isNotNull=True)
-    projectID = IntegerColumn(foreignKey="Project.id", isIndex=True)
-    assignTo = IntegerColumn(foreignKey="User.id", isIndex=True)
-    diagnosingCaseID = IntegerColumn(foreignKey="DiagnosingCase.id", isIndex=True)
-    completedAt = DateTimeColumn() 
-    createdAt = DateTimeColumn(isNotNull=True)
-    updatedAt = DateTimeColumn()
+    projectID = IntegerColumn(foreignKey="Project.id", isIndex=True, isNotNull=True)
+    assignTo = IntegerColumn(foreignKey="User.id", isIndex=True, isNotNull=True)
+    diagnosingCaseID = IntegerColumn(foreignKey="DiagnosingCase.id", isIndex=True, isNotNull=True)
+
+    
     isSubTask = IntegerColumn(isNotNull=True, default=0)
     parentTaskId= IntegerColumn(foreignKey="Task.id")
     priority = IntegerColumn(enum=TaskPriority, isNotNull=True, default=1) 
@@ -28,3 +24,4 @@ class Task (Record):
 
     subTasks = Children(reference="Task.parentTaskId")
     assignedUsers = Children(reference="User.id") 
+    

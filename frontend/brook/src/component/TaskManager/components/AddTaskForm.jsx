@@ -10,14 +10,16 @@ import { Input } from "../../reusable/Input";
 import Button from "../../reusable/Button";
 import Form from "../../reusable/Form";
 import "../../../styles/AddTaskForm.css";
+import { useApplication } from "../../../ApplicationContext";
 
-const AddTask = ({ application, onTaskAdded }) => {
+const AddTask = ({ onTaskAdded }) => {
+	const application = useApplication();
 	const [isOpen, setIsOpen] = useState(false);
 	const [taskData, setTaskData] = useState({
 		taskName: "",
 		priority: 1,
 		status: 1,
-		description: "",
+		isSubTask: 0,
 	});
 
 	const handleChange = (e) => {
@@ -36,7 +38,7 @@ const AddTask = ({ application, onTaskAdded }) => {
 				taskName: "",
 				priority: 1,
 				status: 1,
-				description: "",
+				isSubTask: 0,
 			});
 			onTaskAdded();
 			setIsOpen(false);

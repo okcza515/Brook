@@ -7,8 +7,9 @@ import {
 } from "../../reusable/Dialog";
 import Button from "../../reusable/Button";
 import "../../../styles/DeleteTaskFrom.css";
-
-const DeleteTask = ({ application, isOpen, onClose, onConfirm, taskId }) => {
+import { useApplication } from "../../../ApplicationContext";
+const DeleteTask = ({ isOpen, onClose, onConfirm, taskId }) => {
+	const application = useApplication();
 	const handleConfirmDelete = async () => {
 		try {
 			await application.taskHandler.deleteTaskByID(taskId);
