@@ -10,5 +10,5 @@ const routedCaseDetail = {
 	element: CaseDetails,
 };
 
-// export default CaseDetails;
-export default routedCaseDetail;
+export default CaseDetails;
+// export default routedCaseDetail;
