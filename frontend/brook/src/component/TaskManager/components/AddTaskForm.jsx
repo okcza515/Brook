@@ -19,7 +19,7 @@ const AddTask = ({ onTaskAdded }) => {
 		taskName: "",
 		priority: 1,
 		status: 1,
-		description: "",
+		isSubTask: 0,
 	});
 
 	const handleChange = (e) => {
@@ -38,7 +38,7 @@ const AddTask = ({ onTaskAdded }) => {
 				taskName: "",
 				priority: 1,
 				status: 1,
-				description: "",
+				isSubTask: 0,
 			});
 			onTaskAdded();
 			setIsOpen(false);
