@@ -106,7 +106,7 @@ def queryPatientByPatientId(patientId):
     except:
         raise Exception
 
-@route ('/patient/getPatientByPatientId', methods=['GET'])
+@route ('/patient/getPatientByPatientId', methods=['POST'])
 def getPatientByPatientId():
     data = request.get_json()
     try:
@@ -114,6 +114,6 @@ def getPatientByPatientId():
         patientList = queryPatientByPatientId(patientId)
     except Exception as e:
         return {'isSuccess': False, 'message': str(e)}
-    return [patient.toDict() for patient in patientList]
+    return patientList[0].toDict()
 # endregion
 ###############################################################
