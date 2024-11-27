@@ -10,8 +10,10 @@ import { Input } from "../../reusable/Input";
 import Button from "../../reusable/Button";
 import Form from "../../reusable/Form";
 import "../../../styles/AddTaskForm.css";
+import { useApplication } from "../../../ApplicationContext";
 
-const AddTask = ({ application, onTaskAdded }) => {
+const AddTask = ({ onTaskAdded }) => {
+	const application = useApplication();
 	const [isOpen, setIsOpen] = useState(false);
 	const [taskData, setTaskData] = useState({
 		taskName: "",

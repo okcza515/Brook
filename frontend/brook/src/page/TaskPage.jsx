@@ -6,8 +6,10 @@ import EditIcon from "../component/TaskManager/asset/Icon/EditIcon";
 import DeleteIcon from "../component/TaskManager/asset/Icon/DeleteIcon";
 import DeleteTask from "../component/TaskManager/components/DeleteTaskForm";
 import "../../src/styles/TaskPage.css";
+import { useApplication } from "../ApplicationContext";
 
-const TaskPage = ({ application }) => {
+const TaskPage = () => {
+	const application = useApplication();
 	const TaskPriority = {
 		1: { label: "URGENT", color: "#dc3545" },
 		2: { label: "HIGH", color: "#fd7e14" },
@@ -28,9 +30,11 @@ const TaskPage = ({ application }) => {
 	const fetchTasks = async () => {
 		try {
 			const data = await application.taskHandler.getAllTasks();
-			setTasks(data);
+			console.log(data); // Log the data to check the response
+			setTasks(data || []); // Default to an empty array if no data
 		} catch (error) {
 			console.error("Error fetching tasks:", error);
+			setTasks([]); // Set tasks to an empty array in case of error
 		}
 	};
 
@@ -43,7 +47,11 @@ const TaskPage = ({ application }) => {
 	};
 
 	const handleEditTask = (task) => {
-		setTaskToEdit(task);
+		setTaskToEdit(task); // Set task to edit and open modal
+	};
+
+	const handleDeleteTask = (taskId) => {
+		setTaskToDelete(taskId); // Set task to delete and open modal
 	};
 
 	const handleAddSubtask = (taskId) => {
@@ -65,54 +73,62 @@ const TaskPage = ({ application }) => {
 			</header>
 
 			<div className="task-list">
-				{tasks.map((task) => (
-					<div className="task-item" key={task.id}>
-						<div className="task-info">
-							<div className="task-status-priority">
-								<span
-									className="task-icon"
-									style={{
-										backgroundColor:
-											TaskPriority[task.priority]
-												?.color || "#6c757d",
-									}}
-								>
-									{TaskPriority[task.priority]?.label ||
-										"UNKNOWN"}
-								</span>
-								<span
-									className="task-icon"
-									style={{
-										backgroundColor:
-											TaskStatus[task.status]?.color ||
-											"#6c757d",
-									}}
-								>
-									{TaskStatus[task.status]?.label ||
-										"UNKNOWN"}
-								</span>
-							</div>
-							<div className="task-name">
-								<h2>{task.taskName}</h2>
-								<div className="task-icons">
-									<EditIcon
-										className="task-icon-action"
-										onClick={() => handleEditTask(task)}
-									/>
-									<DeleteIcon
-										className="task-icon-action"
-										onClick={() => setTaskToDelete(task.id)}
-									/>
+				{tasks.length > 0 ? (
+					tasks.map((task) => (
+						<div className="task-item" key={task.id}>
+							<div className="task-info">
+								<div className="task-status-priority">
+									<span
+										className="task-icon"
+										style={{
+											backgroundColor:
+												TaskPriority[task.priority]
+													?.color || "#6c757d",
+										}}
+									>
+										{TaskPriority[task.priority]?.label ||
+											"UNKNOWN"}
+									</span>
+									<span
+										className="task-icon"
+										style={{
+											backgroundColor:
+												TaskStatus[task.status]
+													?.color || "#6c757d",
+										}}
+									>
+										{TaskStatus[task.status]?.label ||
+											"UNKNOWN"}
+									</span>
+								</div>
+								<div className="task-name">
+									<h2>{task.taskName}</h2>
+									<div className="task-icons">
+										<EditIcon
+											className="task-icon-action"
+											onClick={() => handleEditTask(task)}
+										/>
+										<DeleteIcon
+											className="task-icon-action"
+											onClick={() =>
+												handleDeleteTask(task.id)
+											}
+										/>
+									</div>
 								</div>
 							</div>
+							<div className="task-actions">
+								<Button
+									onClick={() => handleAddSubtask(task.id)}
+								>
+									Add Subtask
+								</Button>
+							</div>
 						</div>
-						<div className="task-actions">
-							<Button onClick={() => handleAddSubtask(task.id)}>
-								Add Subtask
-							</Button>
-						</div>
-					</div>
-				))}
+					))
+				) : (
+					<p>No tasks available</p> // Display message if no tasks
+				)}
 			</div>
 
 			{/* Edit Task Modal */}

@@ -14,6 +14,7 @@ from xerial.DateTimeColumn import DateTimeColumn
 from datetime import datetime
 from brook.controller.UserController import checkPermission
 
+
 #################################################
 # region :function that are not called by frontend but used in backend
 def getAllCaseByUserIdBackend(userId, isRelated=True):
