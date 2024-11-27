@@ -4,7 +4,7 @@ import { Input } from "../reusable/Input";
 import SelectComponent from "../reusable/Select";
 import Form from "../reusable/Form";
 import '../../styles/patientForm.css';
-import { env } from "../../config/env";
+
 
 
 const AddPatientsForm = ({ application }) => {
@@ -24,7 +24,9 @@ const AddPatientsForm = ({ application }) => {
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
+    console.log(file);
     setSelectedFile(file);
+    patientsForm.validateField('image');
     setErrors(patientsForm.errors);
   };
 
@@ -35,12 +37,22 @@ const AddPatientsForm = ({ application }) => {
     }
   };
 
+  const handleHNChange = (e) => {
+    const value = e.target.value;
+    if (/^\d{0,7}$/.test(value)) { // อนุญาตเฉพาะตัวเลขและจำกัดความยาวไม่เกิน 7 ตัว
+      handleInputChange('hn', value);
+    }
+  };
+  
+
   const resetForm = () => {
     patientsForm.resetForm();
     setFormValue(patientsForm.getFormValue());
     setErrors({});
     setSelectedFile(null);
     setIsSubmitting(false);
+    setShowPopup(false);
+    document.getElementById('image').value = '';
   };
 
   const handleSubmit = async (e) => {
@@ -48,43 +60,30 @@ const AddPatientsForm = ({ application }) => {
     setIsSubmitting(true);
     setErrors({});
 
-    const isValid = patientsForm.validateForm();
-    setErrors(patientsForm.errors);
-
-    if (!isValid) {
-        setIsSubmitting(false);
-        return; 
-    }
-    const formData = new FormData();
-    Object.entries(formValue).forEach(([key, value]) => {
-      formData.append(key, value);
-    });
-    if (selectedFile) {
-      formData.append('image', selectedFile);
-    }
-    try {
-      const response = await fetch(`${env.REACT_APP_API_PATH}/addPatient`, {
-        method: 'POST',
-        body: formData,
-      });
-      
-      const result = await response.json();
-  
-      if (response.ok) {
-        console.log('Form submitted successfully:', result);
-        resetForm();
-        setShowPopup(true); 
-      } else {
-        console.error('Error:', result.error);
-        setErrors(result.error ? { general: result.error } : {});
-      }
-    } catch (error) {
-      console.error('Fetch error:', error);
-      setErrors({ general: 'Something went wrong. Please try again later.' });
-    } finally {
+    if (!patientsForm.validateForm()) { // ตรวจสอบก่อนส่ง
+      setErrors({ ...patientsForm.errors });
       setIsSubmitting(false);
+      return; // ไม่ส่งฟอร์มหากไม่ผ่าน validation
     }
-  };
+     // ตรวจสอบว่ามีไฟล์รูปภาพหรือไม่
+    if (!selectedFile) {
+      setErrors({ image: 'Please upload an image.' });
+      setIsSubmitting(false);
+    return;
+    }
+    const response = await patientsForm.submitToAPI();
+  
+    if (response.success) {
+      console.log("Form submitted successfully:", response.data);
+      resetForm();
+      setShowPopup(true);
+    } else {
+      console.error("Submission errors:", response.errors);
+      setErrors(response.errors);
+    }
+  
+    setIsSubmitting(false);
+  };  
   
   const renderFormField = (name, label, type = "text", options = null, isFile = false) => (
     <div className="form-group">
@@ -106,7 +105,10 @@ const AddPatientsForm = ({ application }) => {
               ? handleFileChange(e) 
               : name === 'telephone' 
               ? handleTelephoneChange(e) 
+              : name === 'hn' 
+              ? handleHNChange(e) 
               : handleInputChange(name, e.target.value)
+             
           }
           accept={isFile ? "image/*" : undefined}
         />
@@ -119,7 +121,7 @@ const AddPatientsForm = ({ application }) => {
   return (
     <div className="form-container">
       <h2>Add New Patient</h2>
-      <Form onSubmit={handleSubmit}>
+      <Form onSubmit={handleSubmit} encType="multipart/form-data" >
         {renderFormField('hn', 'Hospital Number')}
         {renderFormField('firstname', 'First Name')}
         {renderFormField('lastname', 'Last Name')}
@@ -155,7 +157,3 @@ const AddPatientsForm = ({ application }) => {
 export default AddPatientsForm;
 
     
-  // const formattedDateOfBirth = formValue.dateOfBirth ? new Date(formValue.dateOfBirth).toLocaleDateString('en-GB') : '';
-  // if (formattedDateOfBirth) {
-  //   formValue.dateOfBirth = formattedDateOfBirth;
-  // }

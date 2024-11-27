@@ -37,7 +37,7 @@ const App = () => {
 					<Routes>
 						{/* <Route path="/phases" element={<PhasePage />} /> */}
 						<Route path ="/PatientForm" element={<AddPatientsForm application={application}/>}/>
-						<Route path ="/PatientTable" element={<PatientTable application={application}/>}/>
+						{/* <Route path ="/PatientTable" element={<PatientTable application={application}/>}/> */}
 						<Route path="/" element={<Layout />}>
 							<Route
 								index

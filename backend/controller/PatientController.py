@@ -14,13 +14,17 @@ ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg'}
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
-# @route('/api/getPatient', methods=['GET'])
+# @route('/getPatient', methods=['GET'])
 # def getPatient():
-#     """
-#     ดึงรายชื่อผู้ป่วยทั้งหมดจากฐานข้อมูล
-#     """
-#     patients = Patient.query.all()  # ดึงข้อมูลจากฐานข้อมูล
-#     return jsonify([patient.to_dict() for patient in patients]), 200
+#     try:
+#         session = getDBSession()  # ใช้ session จาก getDBSession()
+#         patients = session.query(Patient).all()  # ดึงข้อมูลผู้ป่วยทั้งหมด
+#         patient_list = [patient.to_dict() for patient in patients]  # แปลงเป็น dictionary
+#         return jsonify(patient_list), 200
+#     except Exception as e:
+#         return {'error': str(e)}, 500
+#     finally:
+#         session.close()  # ปิด session เมื่อเสร็จสิ้น
 
 @route('/addPatient', methods=['POST'])
 def addPatient():
@@ -33,12 +37,12 @@ def addPatient():
             os.makedirs(upload_folder)
 
         data = request.form.to_dict()
-        # print(f"Data from form: {data}") 
+        print(f"Data from form: {data}") 
         if not data:
             return {'error': 'No data provided in the form.'}, 400
-
-        # เช็คว่ามีการส่งไฟล์มาด้วยหรือไม่
-        file = request.files.get('image')
+        
+        print(f"Files in request: {request.files}")
+        file = request.files.get('image')  
         if file and file.filename:
             if allowed_file(file.filename):
                 try:
@@ -53,23 +57,23 @@ def addPatient():
             else:
                 return {'error': 'Invalid file type. Only PNG, JPG, and JPEG are allowed.'}, 400
         else:
-            data['image'] = None
+            return {'error': 'No file found in the request.'}
 
         # print(f"Processed Data: {data}")
-        # แปลงค่าของ gender จากข้อความ ('male' หรือ 'female') เป็นค่าของ Gender enum
-        gender_str = data.get('gender').lower()  # ค่าที่รับมาอาจเป็น 'male' หรือ 'female'
+        
+        gender_str = data.get('gender').lower() 
         if gender_str == 'male':
             gender = Gender.MALE
         elif gender_str == 'female':
             gender = Gender.FEMALE
         else:
             return {'error': 'Invalid gender value. Please use "male" or "female".'}, 400
-
+        dateTimeInput = datetime.strptime(data.get('dateOfBirth'), '%Y-%m-%d')
         new_patient = Patient(
             hn=data.get('hn'),
             firstname=data.get('firstname'),
             lastname=data.get('lastname'),
-            dateOfBirth=datetime.strptime(data.get('dateOfBirth'), '%d/%m/%Y'),
+            dateOfBirth=dateTimeInput,
             telephone=data.get('telephone'),
             gender=gender,
             email=data.get('email'),
@@ -80,14 +84,18 @@ def addPatient():
         if session.insert(new_patient):
             return {'message': 'Patient added successfully'}, 200
         else:
-            session.rollback()  # rollback หากเกิดข้อผิดพลาด
+            session.rollback()  
             return {'error': 'Failed to add patient.'}, 500
 
 
-        #print("Patient Data:", data)
+        # print("Patient Data:", data)
 
         # return {'message': 'Patient added successfully'}, 200
 
     except Exception as e:
         # print(f"Error: {str(e)}")
         return {'error': str(e)}, 400
+
+
+
+
