@@ -19,7 +19,7 @@ import PasswordResetPage from "./page/PasswordResetPage";
 import AddPatientsForm from "./component/Patient/AddForm";
 import TablePatient from "./component/Patient/Table";
 
-
+import PhasePage from "./page/PhasePage"
 
 const RoleUpdater = ({ role, setRole }) => {
 	const location = useLocation();
@@ -41,7 +41,7 @@ const App = () => {
 			<Router>
 				<Suspense fallback={<div>Loading...</div>}>
 					<Routes>
-
+						<Route path="/phases" element={<PhasePage />} />
 						<Route path="/login" element={<LoginPage />} />
 						<Route path="/register" element={<RegisterPage />} />
 						<Route
