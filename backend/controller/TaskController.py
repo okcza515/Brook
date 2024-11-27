@@ -5,130 +5,129 @@ from brook.model.Phase import Phase
 from brook.model.DiagnosingCase import DiagnosingCase
 from brook.model.Task import Task
 from flask import send_file, jsonify
-import json
-import logging
 from datetime import datetime
 from brook.util.DatabaseUtil import getDBSession
 from xerial.DateTimeColumn import DateTimeColumn
 from brook.util.Router import route
+from brook.model.UserRole import UserRole, GUEST, TECHNICIAN, DOCTOR, ADMIN
+from brook.util.InputValidation import validateInput
+from brook.controller.UserController import checkPermission
 
 
-@route("/task/getAllTasks")                        
-def getTask():
+@route("/task/queryAllTasks")                        
+def queryTask():
     session = getDBSession()
     taskList: list[Task] = session.select(Task, "")
     return [i.toDict() for i in taskList]
 
-def getTaskByID_backend(taskID):
-    session = getDBSession()
-    print(f"Executing query to check for task: {taskID}")
-    existing_task: list[Task] = session.select(Task, "WHERE id =?", parameter=[taskID])
-    print(f"Query result for {taskID}: {existing_task}")
-    return existing_task
+
 
 @route("/task/createTask", methods=["POST"]) 
-def createTask():
+def createTask(role = [TECHNICIAN,ADMIN]): 
+    try:
+        checkPermission(expectedRole=role[0])  # ตรวจสอบ role แรก
+    except:
+        checkPermission(expectedRole=role[1])  # หากไม่ผ่าน ตรวจสอบ role ที่สอง
     session = getDBSession()
     data = request.get_json()
 
-    taskNameInput = data.get('taskName', None)
-    if not taskNameInput:
-        return {'isSuccess': False, 'message': 'Task name is required!'}
+    task: Task = Task().fromDict(data)
+    task.validate()
 
-    # Set default values for missing fields
-    taskIdInput = int(data.get('taskId', 0)) 
-    descriptionInput = data.get('description', '')  
-    priorityInput = int(data.get('priority', 1))  
-    statusInput = 1  
-    parentTaskIdInput = data.get('parentTaskId', None) 
-    isSubTask = data.get('isSubTask', None) 
-    createdAt = (DateTimeColumn().getNowString()())
-    # assignTo = data.get('assignTo',None)
-
-    print(f"Received input: taskId={taskIdInput}, taskName={taskNameInput}, description={descriptionInput}, priority={priorityInput}, parentTaskId={parentTaskIdInput},startDateTime={createdAt}")
-
-    if parentTaskIdInput:
+    print(f"Received input: taskId={task.id}, taskName={task.taskName}, priority={task.priority}, parentTaskId={task.parentTaskId}, assignTo={task.assignTo}")
+    if task.parentTaskId:
         newTask = Task().fromDict({
-            "taskID": taskIdInput,
-            "taskName": taskNameInput,
-            "description": descriptionInput,
-            "priority": priorityInput,
-            "status": statusInput,
-            "isSubTask": isSubTask, 
-            "parentTaskId": parentTaskIdInput,
-            "createdAt": createdAt
+            "taskID": task.id,
+            "taskName": task.taskName,
+            "description": task.description,
+            "priority": task.priority,
+            "status": task.status,
+            "isSubTask": task.isSubTask, 
+            "parentTaskId": task.parentTaskId,
+            "assignTo": task.assignTo,
+            "phaseId": task.phaseId,
+            "diagnosingCaseId": task.diagnosingCaseId,
         })
     else :
         newTask = Task().fromDict({
-            "taskID": taskIdInput,
-            "taskName": taskNameInput,
-            "description": descriptionInput,
-            "priority": priorityInput,
-            "status": statusInput,
-            "isSubTask": isSubTask, 
-            "createdAt" : createdAt
-            # "assignTo": assignTo
+            "taskID": task.id,
+            "taskName": task.taskName,
+            "description": task.description,
+            "priority": task.priority,
+            "status": task.status,
+            "isSubTask": task.isSubTask, 
+            "assignTo": task.assignTo,
+            "phaseId": task.phaseId,
+            "diagnosingCaseId": task.diagnosingCaseId,
         })
-    # Insert the new Phase into the database
+        # Insert the new Phase into the database
     if session.insert(newTask):  # Checks if the insertion is successful
         return {'isSuccess': True, 'message': 'Task created successfully!'}
     else:
         return {'isSuccess': False, 'message': 'Failed to create Task!'}
     
 @route('/task/editTask', methods=['POST'])
-def editTask():
+def editTask(role = [TECHNICIAN,ADMIN]): 
+    try:
+        checkPermission(expectedRole=role[0])  # ตรวจสอบ role แรก
+    except:
+        checkPermission(expectedRole=role[1])  # หากไม่ผ่าน ตรวจสอบ role ที่สอง
     session = getDBSession()  
     try:
         data = request.get_json()
-        taskId = data.get('id')  
-        taskName = data.get('taskName') 
-        description = data.get('description')
-        priority = data.get('priority')
-        status = data.get('status') 
-        assignTo = data.get('assignTo')
+        task: Task = Task().fromDict(data)
+        task.validate()
 
-        if not taskId:
-            return ({'isSuccess': False, 'message': 'Task ID is required!'}), 400
+        if not task.id:
+            return ({'isSuccess': False, 'message': 'Task ID is required!'})
         try:
-            taskId = int(taskId)
+            taskId = int(task.id)
         except ValueError:
-            return jsonify({'isSuccess': False, 'message': 'Invalid Task ID! Must be an integer.'}), 400
+            return {'isSuccess': False, 'message': 'Invalid Task ID! Must be an integer.'}
         taskToUpdate = session.selectByID(Task, ID=taskId)
         if not taskToUpdate:
-            return jsonify({'isSuccess': False, 'message': f'Task with ID {taskId} not found!'}), 404
-        if taskName is not None:
-            taskToUpdate.taskName = taskName
-        if description is not None:
-            taskToUpdate.description = description
-        # if assignTo is not None:
-        #     taskToUpdate.assignTo = assignTo    
-        if status is not None:
+            return {'isSuccess': False, 'message': f'Task with ID {taskId} not found!'}
+        if task.taskName is not None:
+            taskToUpdate.taskName = task.taskName
+        if task.description is not None:
+            taskToUpdate.description = task.description
+        if task.phaseId is not None:
+            taskToUpdate.phaseId = int(task.phaseId)
+        if task.diagnosingCaseId is not None:
+            taskToUpdate.diagnosingCaseId = int(task.diagnosingCaseId)
+        if task.assignTo is not None:
+            taskToUpdate.assignTo = task.assignTo    
+        if task.status is not None:
             try:
-                status = int(status)
+                status = int(task.status)
                 if status < 1 or status > 3:
-                    return jsonify({'isSuccess': False, 'message': 'Status must be between 1 and 3!'}), 400
+                    return {'isSuccess': False, 'message': 'Status must be between 1 and 3!'}
                 taskToUpdate.status = status
             except ValueError:
-                return jsonify({'isSuccess': False, 'message': 'Status must be an integer!'}), 
-        if priority is not None:
+                return {'isSuccess': False, 'message': 'Status must be an integer!'}
+        if task.priority is not None:
             try:
-                priority = int(priority)
+                priority = int(task.priority)
                 if priority < 1 or priority > 4:
-                    return jsonify({'isSuccess': False, 'message': 'Priority must be between 1 and 3!'}), 400
+                    return{'isSuccess': False, 'message': 'Priority must be between 1 and 3!'}
                 taskToUpdate.priority = priority
             except ValueError:
-                return jsonify({'isSuccess': False, 'message': 'Priority must be an integer!'}), 400
-        taskToUpdate.updatedAt = datetime.now()
+                return {'isSuccess': False, 'message': 'Priority must be an integer!'}
         session.update(taskToUpdate)
-        return jsonify({'isSuccess': True, 'message': 'Task updated successfully!'}), 200
+        return{'isSuccess': True, 'message': 'Task updated successfully!'}
     except Exception as e:
-        return jsonify({'isSuccess': False, 'message': f'Internal Server Error: {str(e)}'}), 500
+        return {'isSuccess': False, 'message': f'Internal Server Error: {str(e)}'}
 
 @route('/task/delete/<int:id>', methods=['DELETE'])
-def deleteTask(id):
-    session = getDBSession()
+def deleteTask(id, role = [TECHNICIAN,ADMIN]):
     try:
-        taskId = id
+        checkPermission(expectedRole=role[0])  # ตรวจสอบ role แรก
+    except:
+        checkPermission(expectedRole=role[1])  # หากไม่ผ่าน ตรวจสอบ role ที่สอง
+    session = getDBSession()
+    data = request.get_json()
+    try:
+        taskId = validateInput(data, "id", int)
         taskToDelete = session.select(Task,"WHERE id= ?",parameter=[taskId])
         if (taskToDelete == []):
             return {'isSuccess': False, 'message': 'The task doesnt exist for deleting!'}
@@ -139,6 +138,13 @@ def deleteTask(id):
             return {'isSuccess': False, 'message': 'Delete Task failed!'}
     except:
         return {"isSuccess": False, "message": "Delete fail"}
+
+# def getTaskByID_backend(taskID):
+#     session = getDBSession()
+#     print(f"Executing query to check for task: {taskID}")
+#     existing_task: list[Task] = session.select(Task, "WHERE id =?", parameter=[taskID])
+#     print(f"Query result for {taskID}: {existing_task}")
+#     return existing_task
 
 # @route("/task/createTask", methods=["POST"])
 # def createTask():
