@@ -6,6 +6,7 @@ import {
 	useLocation,
 } from "react-router-dom";
 import { Layout } from "./pages/Layout";
+import { env } from "./config/env";
 import routeConfig from "./routes/route.config";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import { ApplicationProvider } from "./ApplicationContext";
@@ -26,7 +27,7 @@ const RoleUpdater = ({ role, setRole }) => {
 
 const App = () => {
 	const [role, setRole] = useState(localStorage.getItem("role"));
-	let application = new BrookApplication(process.env.REACT_APP_API_PATH);
+	let application = new BrookApplication(env.REACT_APP_API_PATH);
 
 	return (
 		<ApplicationProvider application={application}>
