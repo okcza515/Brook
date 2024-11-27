@@ -12,130 +12,203 @@ from brook.util.DatabaseUtil import getDBSession
 from xerial.DateTimeColumn import DateTimeColumn
 from brook.util.Router import route
 
+
 @route("/task/getAllTasks")                        
 def getTask():
     session = getDBSession()
     taskList: list[Task] = session.select(Task, "")
     return [i.toDict() for i in taskList]
 
+def getTaskByID_backend(taskID):
+    session = getDBSession()
+    print(f"Executing query to check for task: {taskID}")
+    existing_task: list[Task] = session.select(Task, "WHERE id =?", parameter=[taskID])
+    print(f"Query result for {taskID}: {existing_task}")
+    return existing_task
 
-@route("/task/createTask", methods=["POST"])
+@route("/task/createTask", methods=["POST"]) 
 def createTask():
     session = getDBSession()
-    try:
-        # ตรวจสอบว่าคำขอมี JSON หรือไม่
-        if not request.is_json:
-            return jsonify({'isSuccess': False, 'message': 'Request payload must be JSON!'}), 400
+    data = request.get_json()
 
-        # รับข้อมูล JSON
-        data = request.get_json()
-        print(f"Received JSON: {data}")  # Debug log
+    taskNameInput = data.get('taskName', None)
+    if not taskNameInput:
+        return {'isSuccess': False, 'message': 'Task name is required!'}
 
-        # ดึงข้อมูลที่ส่งมาจาก Client
-        taskNameInput = data.get('taskName')  # ตรงกับ field taskName ใน model
-        priorityInput = data.get('priority')  # ตรงกับ priority
-        statusInput = data.get('status')  # ตรงกับ status
-        description = data.get('description', None)  # Optional field
+    # Set default values for missing fields
+    taskIdInput = int(data.get('taskId', 0)) 
+    descriptionInput = data.get('description', '')  
+    priorityInput = int(data.get('priority', 1))  
+    statusInput = 1  
+    parentTaskIdInput = data.get('parentTaskId', None) 
+    isSubTask = data.get('isSubTask', None) 
+    createdAt = (DateTimeColumn().getNowString()())
+    # assignTo = data.get('assignTo',None)
 
-        # ตรวจสอบข้อมูลที่จำเป็น
-        if not all([taskNameInput, priorityInput, statusInput]):
-            return jsonify({'isSuccess': False, 'message': 'Missing required fields!'}), 400
+    print(f"Received input: taskId={taskIdInput}, taskName={taskNameInput}, description={descriptionInput}, priority={priorityInput}, parentTaskId={parentTaskIdInput},startDateTime={createdAt}")
 
-        # ตรวจสอบค่าที่ได้รับ
-        try:
-            priorityInput = int(priorityInput)
-            statusInput = int(statusInput)
-        except ValueError:
-            return jsonify({'isSuccess': False, 'message': 'Priority and status must be integers!'}), 400
-
-        # ตั้งค่าเวลาสร้าง
-        createdAt = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-
-        # สร้าง instance ใหม่ของ Task
-        new_task = Task().fromDict({
+    if parentTaskIdInput:
+        newTask = Task().fromDict({
+            "taskID": taskIdInput,
             "taskName": taskNameInput,
+            "description": descriptionInput,
             "priority": priorityInput,
             "status": statusInput,
-            "description": description,
-            "createdAt": createdAt,
+            "isSubTask": isSubTask, 
+            "parentTaskId": parentTaskIdInput,
+            "createdAt": createdAt
         })
-        print(f"New Task: {new_task.toDict()}")  # Debug log
-
-        # บันทึก Task ลงในฐานข้อมูล
-        if session.insert(new_task):
-            return jsonify({'isSuccess': True, 'message': 'Task created successfully!'}), 201
-        else:
-            return jsonify({'isSuccess': False, 'message': 'Failed to create task!'}), 500
-
-    except Exception as e:
-        logging.error(f"Error creating task: {e}")
-        return jsonify({'isSuccess': False, 'message': f'Internal Server Error: {str(e)}'}), 500
-
-
-@route("/task/updateTask", methods=["POST"])
-def updateTask():
-    session = getDBSession()  # เริ่มการเชื่อมต่อฐานข้อมูล
+    else :
+        newTask = Task().fromDict({
+            "taskID": taskIdInput,
+            "taskName": taskNameInput,
+            "description": descriptionInput,
+            "priority": priorityInput,
+            "status": statusInput,
+            "isSubTask": isSubTask, 
+            "createdAt" : createdAt
+            # "assignTo": assignTo
+        })
+    # Insert the new Phase into the database
+    if session.insert(newTask):  # Checks if the insertion is successful
+        return {'isSuccess': True, 'message': 'Task created successfully!'}
+    else:
+        return {'isSuccess': False, 'message': 'Failed to create Task!'}
+    
+@route('/task/editTask', methods=['POST'])
+def editTask():
+    session = getDBSession()  
     try:
-        # รับข้อมูล JSON จาก request
         data = request.get_json()
+        taskId = data.get('id')  
+        taskName = data.get('taskName') 
+        description = data.get('description')
+        priority = data.get('priority')
+        status = data.get('status') 
+        assignTo = data.get('assignTo')
 
-        # รับข้อมูลที่ต้องการ
-        taskId = data.get('taskID')  # Task ID ที่ต้องการแก้ไข
-        taskName = data.get('taskName')  # ชื่อ Task ใหม่
-        description = data.get('description')  # คำอธิบายใหม่
-        priority = data.get('priority')  # Priority ใหม่
-        status = data.get('status')  # สถานะของ Task
-
-        # ตรวจสอบว่า taskID ถูกส่งมาหรือไม่
         if not taskId:
-            return jsonify({'isSuccess': False, 'message': 'Task ID is required!'}), 400
-
+            return ({'isSuccess': False, 'message': 'Task ID is required!'}), 400
         try:
             taskId = int(taskId)
         except ValueError:
             return jsonify({'isSuccess': False, 'message': 'Invalid Task ID! Must be an integer.'}), 400
-
-        # ดึง Task ที่ต้องการแก้ไขจากฐานข้อมูล
         taskToUpdate = session.selectByID(Task, ID=taskId)
         if not taskToUpdate:
             return jsonify({'isSuccess': False, 'message': f'Task with ID {taskId} not found!'}), 404
-
-        # อัปเดตฟิลด์เฉพาะที่ส่งมา
         if taskName is not None:
             taskToUpdate.taskName = taskName
         if description is not None:
             taskToUpdate.description = description
-        if priority is not None:
-            try:
-                priority = int(priority)
-                if priority < 1 or priority > 4:
-                    return jsonify({'isSuccess': False, 'message': 'Priority must be between 1 and 4!'}), 400
-                taskToUpdate.priority = priority
-            except ValueError:
-                return jsonify({'isSuccess': False, 'message': 'Priority must be an integer!'}), 400
+        # if assignTo is not None:
+        #     taskToUpdate.assignTo = assignTo    
         if status is not None:
             try:
                 status = int(status)
                 if status < 1 or status > 3:
                     return jsonify({'isSuccess': False, 'message': 'Status must be between 1 and 3!'}), 400
                 taskToUpdate.status = status
-                # อัปเดต completedAt หาก status เป็น 1 (สมบูรณ์)
-                taskToUpdate.completedAt = datetime.now() if status == 1 else None
             except ValueError:
-                return jsonify({'isSuccess': False, 'message': 'Status must be an integer!'}), 400
-
-        # อัปเดตเวลาที่แก้ไขล่าสุด
+                return jsonify({'isSuccess': False, 'message': 'Status must be an integer!'}), 
+        if priority is not None:
+            try:
+                priority = int(priority)
+                if priority < 1 or priority > 4:
+                    return jsonify({'isSuccess': False, 'message': 'Priority must be between 1 and 3!'}), 400
+                taskToUpdate.priority = priority
+            except ValueError:
+                return jsonify({'isSuccess': False, 'message': 'Priority must be an integer!'}), 400
         taskToUpdate.updatedAt = datetime.now()
-
-        # บันทึกการเปลี่ยนแปลงในฐานข้อมูล
         session.update(taskToUpdate)
         return jsonify({'isSuccess': True, 'message': 'Task updated successfully!'}), 200
-
     except Exception as e:
-        # จับข้อผิดพลาดและส่งข้อความแจ้งกลับ
         return jsonify({'isSuccess': False, 'message': f'Internal Server Error: {str(e)}'}), 500
 
+@route('/task/delete/<int:id>', methods=['DELETE'])
+def deleteTask(id):
+    session = getDBSession()
+    try:
+        taskId = id
+        taskToDelete = session.select(Task,"WHERE id= ?",parameter=[taskId])
+        if (taskToDelete == []):
+            return {'isSuccess': False, 'message': 'The task doesnt exist for deleting!'}
+        session.drop(taskToDelete[0])
+        if(session.drop(taskToDelete[0])):
+                return{'isSuccess': True, 'message': 'Delete Task successful!'}
+        else:
+            return {'isSuccess': False, 'message': 'Delete Task failed!'}
+    except:
+        return {"isSuccess": False, "message": "Delete fail"}
 
+# @route("/task/createTask", methods=["POST"])
+# def createTask():
+#     session = getDBSession()
+#     data = request.get_json()
 
+#     parentTaskIdInput = data.get('parentTaskId', None) 
+#     isSubTask = (1 if parentTaskIdInput != 0 else 0) 
+#     taskNameInput, descriptionInput, priorityInput, statusInput  = extractTaskData(data)
+#     createdAt = datetime.now().strftime('%Y-%m-%d %H:%M:%S')   
+    
+#     print(f"get form: {taskNameInput} {descriptionInput} {priorityInput} ParentTaskId: {parentTaskIdInput}")
 
+#     if parentTaskIdInput:
+#         newTask = Task().fromDict({
+#             "taskname": taskNameInput,
+#             "priority": priorityInput,
+#             "description": descriptionInput,
+#             "createdAt": createdAt,
+#             "isSubTask": isSubTask, 
+#             "parentTaskId": parentTaskIdInput,  
+#         })
+#     else:
+#         newTask = Task().fromDict({
+#             "taskname": taskNameInput,
+#             "priority": priorityInput,
+#             "description": descriptionInput,
+#             "createdAt": createdAt,
+#             "isSubTask": isSubTask, 
+#         })
+#     if session.insert(newTask):
+#         return {'isSuccess': True, 'message': 'Create task successfully!'}
+#     else:
+#         return {'isSuccess': False, 'message': 'Create task failed!'}
 
+# @route("/task/editTask", methods=["POST"])
+# def editTask():
+#     session = getDBSession()
+#     data = request.get_json()
+
+#     taskIdInput = data.get('id', None)
+#     taskToEdit = getTaskByID_backend(taskIdInput) 
+#     taskNameInput, descriptionInput, priorityInput, statusInput = extractTaskData(data)
+
+#     print(f"get form: {taskIdInput} {taskNameInput} {priorityInput} {statusInput} {descriptionInput}")
+#     if  (taskIdInput == []):
+#         return {'isSuccess': False, 'message': 'Task ID is required for editing!'}
+#     if (taskToEdit == []):
+#         return {'isSuccess': False, 'message': 'The task does not exist for editing!'}
+#     else :
+#         taskToEdit[0].taskName = taskNameInput
+#         taskToEdit[0].description = descriptionInput
+#         taskToEdit[0].priority = priorityInput
+#         taskToEdit[0].status = statusInput
+
+#     if session.update(taskToEdit[0]) is None: 
+#         return {'isSuccess': True, 'message': 'Edit task successful!'}
+#     else:
+#         return {'isSuccess': False, 'message': 'Edit task failed!'}
+
+# @route("/task/deleteTaskByID", methods=["DELETE"])
+# def deleteTaskByID():
+#     session = getDBSession()
+#     data = request.get_json() 
+#     taskIdInput = int(data.get('taskID', None))
+#     taskToDelete = getTaskByID_backend(taskIdInput)
+#     if (taskToDelete == []):
+#         return {'isSuccess': False, 'message': 'The task doesnt exist for deleting!'}
+#     if session.drop(taskToDelete[0]):
+#         print(taskToDelete)
+#         return {'isSuccess': True, 'message': 'Delete Task successful!'}
+#     else:                       
+#         return {'isSuccess': False, 'message': 'Delete Task failed!'}

@@ -63,7 +63,7 @@ export function UploadPage() {
         camera.position.set(0, 90, 300);
         scene.add(mesh);
 
-        // Adjust camera view for cross-sections
+        // Adjust camera views
         switch (i) {
           case 0:
             // X-axis view (YZ-plane)

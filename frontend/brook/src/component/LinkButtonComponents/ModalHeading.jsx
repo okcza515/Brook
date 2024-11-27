@@ -1,5 +1,5 @@
 import React from 'react';
-import "./ModalHeading.css";
+import "./styles/ModalHeading.css";
 
 const ModalHeading = () => {
   return (

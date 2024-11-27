@@ -1,0 +1,38 @@
+.navList {
+	display: flex;
+	list-style: none;
+	background-color: #01645a;
+	padding: 0.5rem 1rem;
+	align-items: center;
+	line-height: 3rem;
+}
+
+.navList a, .navList h1 {
+	color: whitesmoke;
+}
+
+.navList a {
+	text-decoration: none;
+	font-weight: 500;
+}
+
+.navList a:hover {
+	text-decoration: underline;
+}
+
+.navList li {
+	margin: 0 0.5rem;
+}
+
+.navList li:first-child {
+	margin-right: 2rem;
+}
+
+.navList .activeLink {
+    font-weight: bold;
+    color: aquamarine;
+}
+
+.navList .logoutButton {
+	margin-left: auto;
+}

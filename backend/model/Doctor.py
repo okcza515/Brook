@@ -3,15 +3,21 @@ from xerial.Record import Record
 from xerial.StringColumn import StringColumn
 from xerial.IntegerColumn import IntegerColumn
 from xerial.Children import Children
+from brook.util.InputValidation import validateInput
 
 @REGISTER
 class Doctor (Record):
-    userId = IntegerColumn(foreignKey='User.id',isIndex=True)
-    #firstName = StringColumn(length=128,isNotNull=True)
-    #lastName = StringColumn(length=128,isNotNull=True)
-    #email = StringColumn(length=128,isNotNull=True)
-    #isDeleted = IntegerColumn(isNotNull=True,default=1)
-    medicalLicense = StringColumn(length=128,isNotNull=True)
-    hospital = StringColumn(length=128)
-    
-    ownedCase = Children(reference='DiagnosingCase.doctorId')
+	userId = IntegerColumn(foreignKey='User.id',isIndex=True)
+	medicalLicense = StringColumn(length=128,isNotNull=True)
+	hospital = StringColumn(length=128)
+	
+	ownedCase = Children(reference='DiagnosingCase.doctorId')
+	
+	def validate(self):
+		data = self.toDict()
+		validated = {
+			"medicalLicense": validateInput(data, "medicalLicense", str,allowEmpty=False),
+			"hospital":  validateInput(data, "hospital", str),
+		}
+		self.fromDict(validated)
+		return validated
