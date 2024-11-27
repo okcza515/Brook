@@ -1,6 +1,11 @@
+import PhasePage from "../../page/PhasePage";
+
 const PhaseDetails = () => {
-  return (
-    <div>PhaseDetails</div>
-  )
-}
-export default PhaseDetails
+	return (
+		<div>
+			PhaseDetails
+			<PhasePage />
+		</div>
+	);
+};
+export default PhaseDetails;
