@@ -4,8 +4,8 @@ import Button from "../reusable/Button";
 import { Input } from "../reusable/Input";
 import { Label } from "../reusable/Label";
 import styles from "./DoctorForm.module.css";
-import { DoctorFormBuilder } from "../../core/DoctorHandler";
 import { BrookApplication } from "../../core/BrookApplication";
+import { useApplication } from "../../ApplicationContext";
 
 /**
  * InputField component renders a controlled input field with label and error handling.
@@ -48,9 +48,8 @@ const InputField = ({ control, name, label, placeholder = "", ...props }) => (
  * @param {BrookApplication} props.application - The BrookApplication instance for handling application-wide logic.
  * @returns {JSX.Element} The rendered AddDoctorForm component.
  */
-const AddDoctorForm = ({ application }) => {
-	// Create form builder instance
-	const doctorFormBuilder = application.doctorFormBuilder;
+const AddDoctorForm = () => {
+	const { doctorFormBuilder } = useApplication();
 
 	// Extract form methods from DoctorFormBuilder
 	const { handleSubmit, control } = doctorFormBuilder.form();

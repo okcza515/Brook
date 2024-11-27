@@ -32,7 +32,7 @@ export class DoctorFormBuilder {
 	constructor(rootURL) {
 		this.rootURL = rootURL;
 
-		// this.schema = doctorFormSchema;
+		this.schema = doctorFormSchema;
 		this.resolver = zodResolver(this.schema);
 		this.defaultValue = {
 			firstName: "",
@@ -43,8 +43,14 @@ export class DoctorFormBuilder {
 			ownedCase: "",
 			password: "",
 			role: "2", // Default value for role
+			userId:""
 		};
 	}
+
+	form = () => useForm({
+		defaultValues:this.defaultValue,
+		resolver:this.resolver
+	})
 
 	onSubmit = async (data) => {
 		await POST(`${this.rootURL}/doctor/register`, data);
