@@ -12,7 +12,7 @@ const TechniciansTable = lazy(() =>
 const TechnicianDetails = lazy(() =>
 	import("../pages/technician/TechnicianDetails")
 );
-const PatientsTable = lazy(() => import("../pages/patient/PatientsTable"));
+const PatientsPage = lazy(() => import("../pages/patient/PatientsPage"));
 const PatientDetails = lazy(() =>
 	import("../pages/patient/PatientDetails")
 );
@@ -135,9 +135,9 @@ const routeConfig = [
 	{
 		path: "/patients",
 		isProtected: true,
-		name: "PatientsTable",
+		name: "PatientsPage",
 		allowedRoles: ["admin", "doctor", "technician"],
-		element: <PatientsTable />,
+		element: <PatientsPage />,
 	},
 	{
 		path: "/patients/:patientId",

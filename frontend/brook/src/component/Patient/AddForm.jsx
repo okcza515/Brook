@@ -4,9 +4,6 @@ import { Input } from "../reusable/Input";
 import SelectComponent from "../reusable/Select";
 import Form from "../reusable/Form";
 import '../../styles/patientForm.css';
-import DatePickerComponent from '../reusable/Datapicker';
-
-
 
 const AddPatientsForm = ({ application }) => {
   const patientsForm = application.patientHandler;
