@@ -207,6 +207,8 @@ def login(role = [GUEST, None]):
     session['userId'] = user.id
     session['email'] = user.email
     session['role'] = user.role
+    session.modified = True
+    print(session.get('role'), "this is role after login")
     return {'isSuccess': True, 'message': 'Login success!'} 
         
 #############################################
@@ -238,8 +240,7 @@ def getUserByEmail():
 
 @route("/user/getAllUser")
 def getAllUser(role = ADMIN):
-    if (not session.get('role') == role):
-        return {'isSuccess': False, 'message': 'You are not admin to perform this action.'}
+    checkPermission(expectedRole=role)
     
     dbSession = getDBSession()
     try:
