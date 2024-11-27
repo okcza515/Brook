@@ -40,10 +40,10 @@ def createTask():
     descriptionInput = data.get('description', '')  
     priorityInput = int(data.get('priority', 1))  
     statusInput = 1  
-    parentTaskIdInput = data.get('parentTaskId', 0) 
-    isSubTask = 0
+    parentTaskIdInput = data.get('parentTaskId', None) 
+    isSubTask = data.get('isSubTask', None) 
     createdAt = (DateTimeColumn().getNowString()())
-    assignTo = data.get('assignTo',None)
+    # assignTo = data.get('assignTo',None)
 
     print(f"Received input: taskId={taskIdInput}, taskName={taskNameInput}, description={descriptionInput}, priority={priorityInput}, parentTaskId={parentTaskIdInput},startDateTime={createdAt}")
 
@@ -66,8 +66,8 @@ def createTask():
             "priority": priorityInput,
             "status": statusInput,
             "isSubTask": isSubTask, 
-            "createdAt" : createdAt,
-            "assignTo": assignTo
+            "createdAt" : createdAt
+            # "assignTo": assignTo
         })
     # Insert the new Phase into the database
     if session.insert(newTask):  # Checks if the insertion is successful
@@ -100,8 +100,8 @@ def editTask():
             taskToUpdate.taskName = taskName
         if description is not None:
             taskToUpdate.description = description
-        if assignTo is not None:
-            taskToUpdate.assignTo = assignTo    
+        # if assignTo is not None:
+        #     taskToUpdate.assignTo = assignTo    
         if status is not None:
             try:
                 status = int(status)
