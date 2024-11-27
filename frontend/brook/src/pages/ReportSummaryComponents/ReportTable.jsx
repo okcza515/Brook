@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import LinkButton from "../LinkButtonComponents/LinkButton";
+import LinkButton from "../../component/LinkButtonComponents/LinkButton";
 import "../LinkButtonComponents/LinkButton.css";
 import "./ReportTable.css"; // Import the CSS file
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
