@@ -14,17 +14,18 @@ ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg'}
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
-# @route('/getPatient', methods=['GET'])
-# def getPatient():
-#     try:
-#         session = getDBSession()  # ใช้ session จาก getDBSession()
-#         patients = session.query(Patient).all()  # ดึงข้อมูลผู้ป่วยทั้งหมด
-#         patient_list = [patient.to_dict() for patient in patients]  # แปลงเป็น dictionary
-#         return jsonify(patient_list), 200
-#     except Exception as e:
-#         return {'error': str(e)}, 500
-#     finally:
-#         session.close()  # ปิด session เมื่อเสร็จสิ้น
+@route("/getPatient", methods=["GET"])
+def getAllPatients():
+    """
+    Fetches all patients from the database.
+    """
+    db_session = getDBSession()
+    try:
+        patients = db_session.select(Patient)
+        return jsonify([patient.to_dict() for patient in patients]), 200
+    except Exception as e:
+        app.logger.error(f"Error in getAllPatients: {str(e)}")
+        return jsonify({"isSuccess": False, "message": "Error occurred while fetching patients."}), 500
 
 @route('/addPatient', methods=['POST'])
 def addPatient():
@@ -41,7 +42,7 @@ def addPatient():
         if not data:
             return {'error': 'No data provided in the form.'}, 400
         
-        print(f"Files in request: {request.files}")
+        #print(f"Files in request: {request.files}")
         file = request.files.get('image')  
         if file and file.filename:
             if allowed_file(file.filename):
@@ -57,7 +58,7 @@ def addPatient():
             else:
                 return {'error': 'Invalid file type. Only PNG, JPG, and JPEG are allowed.'}, 400
         else:
-            return {'error': 'No file found in the request.'}
+            data['image'] = None
 
         # print(f"Processed Data: {data}")
         
@@ -68,6 +69,7 @@ def addPatient():
             gender = Gender.FEMALE
         else:
             return {'error': 'Invalid gender value. Please use "male" or "female".'}, 400
+
         dateTimeInput = datetime.strptime(data.get('dateOfBirth'), '%Y-%m-%d')
         new_patient = Patient(
             hn=data.get('hn'),
@@ -77,7 +79,8 @@ def addPatient():
             telephone=data.get('telephone'),
             gender=gender,
             email=data.get('email'),
-            image=data.get('image')
+            image=data['image']
+            #image=data.get('image')
         )
 
         # บันทึกข้อมูลลงฐานข้อมูล
@@ -87,10 +90,6 @@ def addPatient():
             session.rollback()  
             return {'error': 'Failed to add patient.'}, 500
 
-
-        # print("Patient Data:", data)
-
-        # return {'message': 'Patient added successfully'}, 200
 
     except Exception as e:
         # print(f"Error: {str(e)}")

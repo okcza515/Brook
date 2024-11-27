@@ -72,8 +72,8 @@ export class PatientHandler {
         }
         break;
       case 'image':  // Additional validation for image file type (if needed)
-        if (this.selectedFile && !['image/jpeg', 'image/png'].includes(this.selectedFile.type)) {
-          this.errors.image = 'Please upload a valid image file (JPEG/PNG) not exceed 5MB';
+        if (this.selectedFile && !['image/jpeg', 'image/png','imagejpg'].includes(this.selectedFile.type)) {
+          this.errors.image = 'Please upload a valid image file (JPEG/PNG/JPG) not exceed 5MB';
         } else {
           delete this.errors.image;
         }
@@ -117,7 +117,10 @@ export class PatientHandler {
     } else {
       this.errors.image = 'No image file selected';
     }
-    console.log(formData);
+    formData.forEach((value, key) => {
+      console.log(key, value);
+    });
+
     return formData;
    
 

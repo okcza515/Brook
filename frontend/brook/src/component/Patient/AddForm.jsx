@@ -4,6 +4,7 @@ import { Input } from "../reusable/Input";
 import SelectComponent from "../reusable/Select";
 import Form from "../reusable/Form";
 import '../../styles/patientForm.css';
+import DatePickerComponent from '../reusable/Datapicker';
 
 
 
@@ -24,11 +25,15 @@ const AddPatientsForm = ({ application }) => {
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
-    console.log(file);
-    setSelectedFile(file);
-    patientsForm.validateField('image');
-    setErrors(patientsForm.errors);
+    if (file) {
+      console.log(file);
+      setSelectedFile(file);
+      patientsForm.setSelectedFile(file); 
+      patientsForm.validateField('image');
+      setErrors(patientsForm.errors);
+    }
   };
+  
 
   const handleTelephoneChange = (e) => {
     const value = e.target.value;
@@ -60,12 +65,12 @@ const AddPatientsForm = ({ application }) => {
     setIsSubmitting(true);
     setErrors({});
 
-    if (!patientsForm.validateForm()) { // ตรวจสอบก่อนส่ง
+    if (!patientsForm.validateForm()) { 
       setErrors({ ...patientsForm.errors });
       setIsSubmitting(false);
-      return; // ไม่ส่งฟอร์มหากไม่ผ่าน validation
+      return; 
     }
-     // ตรวจสอบว่ามีไฟล์รูปภาพหรือไม่
+     
     if (!selectedFile) {
       setErrors({ image: 'Please upload an image.' });
       setIsSubmitting(false);
@@ -117,6 +122,43 @@ const AddPatientsForm = ({ application }) => {
       {isFile && selectedFile && <span className="file-name">Selected file: {selectedFile.name}</span>}
     </div>
   );
+  // const renderFormField = (name, label, type = "text", options = null, isFile = false, isMonthYearPicker = false) => (
+  //   <div className="form-group">
+  //     <label htmlFor={name}>{label}</label>
+  //     {isMonthYearPicker ? (
+  //       <DatePickerComponent
+  //         selectedDate={formValue[name]}
+  //         onDateChange={(date) => handleInputChange(name, date)}
+  //       />
+  //     ) : options ? (
+  //       <SelectComponent
+  //         placeholder={`Select ${label}`}
+  //         options={options}
+  //         value={formValue[name] || ''}
+  //         onValueChange={(value) => handleInputChange(name, value)}
+  //       />
+  //     ) : (
+  //       <Input
+  //         id={name}
+  //         type={isFile ? "file" : type}
+  //         value={formValue[name] || ''}
+  //         onChange={(e) => 
+  //           isFile 
+  //             ? handleFileChange(e) 
+  //             : name === 'telephone' 
+  //             ? handleTelephoneChange(e) 
+  //             : name === 'hn' 
+  //             ? handleHNChange(e) 
+  //             : handleInputChange(name, e.target.value)
+  //         }
+  //         accept={isFile ? "image/*" : undefined}
+  //       />
+  //     )}
+  //     {errors[name] && <span className="error-text">{errors[name]}</span>}
+  //     {isFile && selectedFile && <span className="file-name">Selected file: {selectedFile.name}</span>}
+  //   </div>
+  // );
+  
 
   return (
     <div className="form-container">
