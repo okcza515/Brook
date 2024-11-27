@@ -47,7 +47,7 @@ const PatientPage = () => {
 	  <h1>Patients</h1>
         <Dialog>
           <DialogTrigger asChild>
-            <Button className="add-button">Add Patient</Button>
+            <Button>Add Patient</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
@@ -90,7 +90,7 @@ const PatientPage = () => {
                 />
               </TableCell>
               <TableCell>
-                <Button type="button" className="delete-button">Delete</Button>
+                <Button type="button" className={styles.deleteButton}>Delete</Button>
               </TableCell>
             </TableRow>
           ))}
