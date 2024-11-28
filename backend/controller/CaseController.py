@@ -232,10 +232,11 @@ def getCaseByCaseId(role = [TECHNICIAN, DOCTOR, ADMIN]):
         checkPermission(expectedRole=role)
         data = request.get_json()
         caseId = validateInput(data, "caseId", int)
-        case = getCase(caseId=caseId)
+        case = getCase(caseId=caseId).toDict()
         caseMemberMapperList: list[DiagnosingCaseMember] = getCaseMemberMapper(caseId=caseId, getAll=True)
         members = [mapper.userId for mapper in caseMemberMapperList]
-        return {"case": case.toDict(), "members": [member.toDict() for member in members]}
+        case["members"] = [{"id": i.id,"firstName": i.firstName,"lastName": i.lastName} for i in members]
+        return {"case": case}
     except Exception as e:
         return {"isSuccess": False, "message": str(e)}
 
