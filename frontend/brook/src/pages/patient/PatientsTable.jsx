@@ -9,7 +9,7 @@ import {
 } from "../../component/reusable/Table";
 import styles from "../../styles/page.module.css";
 
-export const PatientsTable = ({ patients, handleDelete }) => {
+export const PatientsTable = ({ patients, handleDelete, onRowClick }) => {
 	const headers = [
 		"HN",
 		"First Name",
@@ -37,7 +37,10 @@ export const PatientsTable = ({ patients, handleDelete }) => {
 			</TableHeader>
 			<TableBody>
 				{patients.map((patient) => (
-					<TableRow key={patient.hn}>
+					<TableRow
+						key={patient.hn}
+						onClick={() => onRowClick(patient.id)}
+					>
 						<TableCell>{patient.hn}</TableCell>
 						<TableCell>{patient.firstname}</TableCell>
 						<TableCell>{patient.lastname}</TableCell>

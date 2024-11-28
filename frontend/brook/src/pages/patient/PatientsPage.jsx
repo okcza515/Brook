@@ -1,19 +1,19 @@
 import { useState, useEffect } from "react";
 import Button from "../../component/reusable/Button";
 import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableHead,
-  TableCell
+	Table,
+	TableHeader,
+	TableBody,
+	TableRow,
+	TableHead,
+	TableCell,
 } from "../../component/reusable/Table";
 import {
 	Dialog,
 	DialogTrigger,
 	DialogContent,
 	DialogHeader,
-	DialogTitle
+	DialogTitle,
 } from "../../component/reusable/Dialog";
 import { useApplication } from "../../ApplicationContext";
 import AddPatientsForm from "../../component/Patient/AddForm";
@@ -23,9 +23,8 @@ import { PatientsTable } from "./PatientsTable";
 
 const PatientPage = () => {
 	const { application } = useApplication();
+	const navigate = useNavigate();
 	const [patients, setPatients] = useState([]);
-	const headers = ["HN", "First Name", "Last Name", "Birth Date", "Gender", "Email", "Tel", "Picture"];
-  	const navigate = useNavigate();
 
 	const fetchPatients = async () => {
 		try {
@@ -64,7 +63,7 @@ const PatientPage = () => {
 		fetchPatients();
 	}, [application.patientHandler]);
 
-	const handlePatientCase = (id) => {
+	const seePatientCases = (id) => {
 		navigate(`/patients/${id}`);
 	};
 
@@ -85,9 +84,13 @@ const PatientPage = () => {
 				</Dialog>
 			</div>
 
-			<PatientsTable patients={patients} handleDelete={handleDelete}/>
+			<PatientsTable
+				patients={patients}
+				handleDelete={handleDelete}
+				onRowClick={seePatientCases}
+			/>
 		</div>
-  	);
+	);
 };
 
 export default PatientPage;
