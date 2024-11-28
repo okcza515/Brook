@@ -91,33 +91,34 @@ export function CasesTable({ patient }) {
 			);
 
 			if (!addedCase) {
-				throw new Error("Added new case failed.");
+				throw new Error("Added new case failed. No case Added.");
 			}
-			const all = await Promise.all([
-				application.caseHandler.addCaseMember({
-					caseId: addedCase.id,
-					userId: selectedTechnicians,
-					isMember: 1,
-				}),
-				...selectedTechnicians.map((technicianId) =>
-					application.caseHandler.addCaseMember({
-						caseId: addedCase.id,
-						userId: Number(technicianId),
-						isMember: 1,
-					})
-				),
-			]);
-			console.log({ all });
+			if ("isSuccess" in addedCase && addedCase.isSuccess === false) {
+				throw new Error(addedCase.message);
+			}
 
+			const membersAdded = [];
+
+			if (selectedTechnicians.length > 0) {
+				for (const techId of selectedTechnicians) {
+					const addedResponse =
+						await application.caseHandler.addCaseMember({
+							caseId: addedCase.case.id,
+							userId: Number(techId),
+							isMember: 1,
+						});
+					membersAdded.push({
+						caseId: addedCase.case.id,
+						userId: Number(techId),
+						response: addedResponse,
+					});
+				}
+			}
+			console.log({ membersAdded });
 			setCases([...cases, addedCase]);
 
 			setMembers((prevMembers) => [
 				...prevMembers,
-				{
-					caseId: addedCase.id,
-					userId: selectedTechnicians,
-					isMember: 1,
-				},
 				...selectedTechnicians.map((technicianId) => ({
 					caseId: addedCase.id,
 					userId: technicianId,
@@ -131,6 +132,7 @@ export function CasesTable({ patient }) {
 			setSelectedTechnicians([]);
 		} catch (error) {
 			setError("Failed to add case. Please try again.");
+			alert(error.message);
 			console.log({ error });
 		}
 	};
@@ -233,7 +235,9 @@ export function CasesTable({ patient }) {
 												t.id.toString() === technicianId
 										);
 										return (
-											<div key={technicianId}>
+											<div
+												key={`Technician${technicianId}`}
+											>
 												{technician
 													? technician.id
 													: "Technician not found"}
@@ -249,7 +253,7 @@ export function CasesTable({ patient }) {
 									<option value="">--Select--</option>
 									{technicians.map((technician) => (
 										<option
-											key={technician.id}
+											key={`TechnicianOption${technician.id}`}
 											value={technician.id}
 										>
 											{technician.id}:{" "}
@@ -287,8 +291,8 @@ export function CasesTable({ patient }) {
 						<Table>
 							<TableHeader>
 								<TableRow>
-									{headers.map((header, index) => (
-										<TableHead key={index}>
+									{headers.map((header) => (
+										<TableHead key={`header${header}`}>
 											{header}
 										</TableHead>
 									))}
