@@ -5,9 +5,10 @@ import { Input } from "../component/reusable/Input";
 import { Label } from "../component/reusable/Label";
 import Button from "../component/reusable/Button";
 import { useApplication } from "../ApplicationContext";
+import { UserRoleName } from "../config/userRole";
 
 export function LoginPage() {
-	const application = useApplication();
+	const { application, setRole, setUserId } = useApplication();
 	const [error, setError] = useState(null);
 	const [isLoading, setIsLoading] = useState(false);
 	const navigate = useNavigate();
@@ -27,13 +28,21 @@ export function LoginPage() {
 
 			if (response && response.isSuccess) {
 				console.log("Login successful", response);
+
+				const role = UserRoleName[response.user.role] || "missing role";
+
+				setUserId(response.user.id);
+				setRole(role);
 				navigate("/");
+				console.log("navigated to homepage");
 			} else {
 				setError(response.message || "Login failed");
 			}
 		} catch (error) {
 			console.error("Login failed", error);
-			setError(error.message || "Something went wrong. Please try again.");
+			setError(
+				error.message || "Something went wrong. Please try again."
+			);
 		} finally {
 			setIsLoading(false);
 		}
@@ -62,7 +71,10 @@ export function LoginPage() {
 						maxLength={128}
 						required
 					/>
-					<Link to="/reset-password" className={styles.forgotPassword}>
+					<Link
+						to="/reset-password"
+						className={styles.forgotPassword}
+					>
 						Forgot password?
 					</Link>
 

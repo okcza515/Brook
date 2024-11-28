@@ -35,8 +35,8 @@ def queryAllCaseByMemberUserId(userId, isRelated=True):
     params = [userId]
     
     try:
-        caseMemberMapper: list[DiagnosingCaseMember] = dbSession.select(DiagnosingCaseMember, clause, parameter=params, isRelated=isRelated)
-        caseList: list[DiagnosingCase] = [i.caseId for i in caseMemberMapper]
+        caseMemberMapperList: list[DiagnosingCaseMember] = dbSession.select(DiagnosingCaseMember, clause, parameter=params, isRelated=isRelated)
+        caseList: list[DiagnosingCase] = [i.caseId for i in caseMemberMapperList]
         return caseList
     except:
         raise Exception
@@ -58,11 +58,11 @@ def queryCaseMemberMapper(caseId, userId):
     params = [caseId, userId]
     
     try:
-        caseMemberMapper: list[DiagnosingCaseMember] = dbSession.select(DiagnosingCaseMember, clause, parameter=params)
+        caseMemberMapperList: list[DiagnosingCaseMember] = dbSession.select(DiagnosingCaseMember, clause, parameter=params)
     except:
         raise Exception
                 
-    return caseMemberMapper
+    return caseMemberMapperList
 
 def queryAllCaseMemberMapperByCaseId(caseId, isRelated=True):
     dbSession = getDBSession()
@@ -70,9 +70,8 @@ def queryAllCaseMemberMapperByCaseId(caseId, isRelated=True):
     params = [caseId]
     
     try:
-        caseMemberMapper: list[DiagnosingCaseMember] = dbSession.select(DiagnosingCaseMember, clause, parameter=params, isRelated=isRelated)
-        userList: list[User] = [i.userId for i in caseMemberMapper]
-        return userList
+        caseMemberMapperList: list[DiagnosingCaseMember] = dbSession.select(DiagnosingCaseMember, clause, parameter=params, isRelated=isRelated)
+        return caseMemberMapperList
     except:
         raise Exception
 
@@ -82,9 +81,8 @@ def queryAllCaseMemberMapperByUserId(userId, isRelated=True):
     params = [userId]
     
     try:
-        caseMemberMapper: list[DiagnosingCaseMember] = dbSession.select(DiagnosingCaseMember, clause, parameter=params, isRelated=isRelated)
-        caseList: list[DiagnosingCase] = [i.caseId for i in caseMemberMapper]
-        return caseList
+        caseMemberMapperList: list[DiagnosingCaseMember] = dbSession.select(DiagnosingCaseMember, clause, parameter=params, isRelated=isRelated)
+        return caseMemberMapperList
     except:
         raise Exception
     
@@ -235,7 +233,9 @@ def getCaseByCaseId(role = [TECHNICIAN, DOCTOR, ADMIN]):
         data = request.get_json()
         caseId = validateInput(data, "caseId", int)
         case = getCase(caseId=caseId)
-        return case.toDict()
+        caseMemberMapperList: list[DiagnosingCaseMember] = getCaseMemberMapper(caseId=caseId, getAll=True)
+        members = [mapper.userId for mapper in caseMemberMapperList]
+        return {"case": case.toDict(), "members": [member.toDict() for member in members]}
     except Exception as e:
         return {"isSuccess": False, "message": str(e)}
 
@@ -259,7 +259,7 @@ def createCase(role = ADMIN):
         
         dbSession = getDBSession()
         dbSession.insert(case)
-        return{'isSuccess': True, 'message': 'Create case successfully!'}
+        return{'isSuccess': True, 'message': 'Create case successfully!', "case": case.toDict()}
     except Exception as e:
         return {"isSuccess": False, "message": str(e)}
             
@@ -338,7 +338,6 @@ def deleteCaseMember(role = ADMIN):
         dummyMapper = DiagnosingCaseMember().fromDict(data)
         dummyMapper.validate()
         caseMemberMapper: DiagnosingCaseMember = getCaseMemberMapper(caseId= dummyMapper.caseId, userId= dummyMapper.userId)
-        print(caseMemberMapper)
         
         taskList: list[Task] = caseMemberMapper.tasks
         if (taskList == []):
@@ -358,7 +357,8 @@ def getAllCaseMemberByCaseId():
         data = request.get_json()
         caseId = validateInput(data, "caseId", int)
         caseMemberMapper = getCaseMemberMapper(caseId=caseId, getAll=True)
-        return [i.toDict() for i in caseMemberMapper]
+        userList = [i.userId for i in caseMemberMapper]
+        return [i.toDict() for i in userList]
     except Exception as e:
         return {"isSuccess": False, "message": str(e)}
 

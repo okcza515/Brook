@@ -216,7 +216,7 @@ def login(role = [GUEST, None]):
         session['email'] = user.email
         session['role'] = user.role
         session.modified = True
-        return {'isSuccess': True, 'message': 'Login success!', 'user': user.toDict()} 
+        return {'isSuccess': True, 'message': 'Login success!', 'userId': user.id, 'role': user.role} 
 
     except VerifyMismatchError:
         return {'isSuccess': False, 'message': 'Invalid email or password.'}
@@ -262,7 +262,7 @@ def getAllUser(role = ADMIN):
 @route("/user/register", methods=["POST"])
 def register(role = ADMIN):    
     try:
-        checkPermission(expectedRole=role)
+        # checkPermission(expectedRole=role)
         data = request.get_json()
         user: User = User().fromDict(data)
         user.validate()
