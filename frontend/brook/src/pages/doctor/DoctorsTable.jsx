@@ -61,7 +61,7 @@ const DeleteDoctor = () => {
 };
 
 const DoctorsTable = () => {
-	const { doctorFormBuilder } = useApplication();
+	const { application } = useApplication();
 
 	const [doctorsTable, setDoctorsTable] = useState({
 		header: [],
@@ -69,7 +69,7 @@ const DoctorsTable = () => {
 	});
 
 	useEffect(() => {
-		doctorFormBuilder.fetchDoctorAll().then((data) => {
+		application.doctorFormBuilder.fetchDoctorAll().then((data) => {
 			const headers = data.length > 0 ? Object.keys(data[0]) : [];
 			setDoctorsTable({
 				header: headers,

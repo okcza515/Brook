@@ -49,14 +49,14 @@ const InputField = ({ control, name, label, placeholder = "", ...props }) => (
  * @returns {JSX.Element} The rendered AddDoctorForm component.
  */
 const AddDoctorForm = () => {
-	const { doctorFormBuilder } = useApplication();
+	const { application } = useApplication();
 
 	// Extract form methods from DoctorFormBuilder
-	const { handleSubmit, control } = doctorFormBuilder.form();
+	const { handleSubmit, control } = application.doctorFormBuilder.form();
 
 	return (
 		<form
-			onSubmit={handleSubmit(doctorFormBuilder.onSubmit)}
+			onSubmit={handleSubmit(application.doctorFormBuilder.onSubmit)}
 			className={styles.form}
 		>
 			<InputField
