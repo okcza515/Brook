@@ -43,16 +43,38 @@ export class DoctorFormBuilder {
 			ownedCase: "",
 			password: "",
 			role: "2", // Default value for role
-			userId:""
+			userId: "",
 		};
 	}
 
-	form = () => useForm({
-		defaultValues:this.defaultValue,
-		resolver:this.resolver
-	})
+	form = () =>
+		useForm({
+			defaultValues: this.defaultValue,
+			resolver: this.resolver,
+		});
 
 	onSubmit = async (data) => {
 		await POST(`${this.rootURL}/doctor/register`, data);
+	};
+
+	// NOTE - LOGIN
+
+	fetchDoctorAll = async () => {
+		try {
+			const res = await fetch(`${this.rootURL}/doctor`);
+			const { data } = await res.json();
+
+			return data.map((item) => ({
+				doctorId: item.id,
+				name: `${item.firstName} ${item.lastName}`,
+				email: item.email,
+				hospital: item.hospital,
+				medicalLicense: item.medicalLicense,
+				caseMember: item.isMemberOfCase.length,
+				ownedCase: item.ownedCase.length,
+			}));
+		} catch (err) {
+			throw new Error(err);
+		}
 	};
 }
