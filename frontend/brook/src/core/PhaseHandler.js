@@ -7,6 +7,7 @@ export class PhaseHandler {
 
 	// Success
 	async getAllPhase() {
+		console.log("begin call")
 		try {
 			const response = await fetch(
 				`${env.REACT_APP_API_PATH}/phase/getAllPhase`,
