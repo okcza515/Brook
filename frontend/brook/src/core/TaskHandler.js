@@ -7,7 +7,7 @@ export class TaskHandler {
 	async getAllTasks() {
 		try {
 			const response = await fetch(
-				`http://127.0.0.1:5000/task/getAllTasks`,
+				`http://127.0.0.1:5000/task/queryAllTasks`,
 				{
 					method: "GET",
 					headers: {
@@ -99,29 +99,6 @@ export class TaskHandler {
 			return await response.json();
 		} catch (error) {
 			console.error("Error deleting task:", error);
-			throw error;
-		}
-	}
-
-	// Add Subtask to Task
-	async addSubtask(taskId, subtaskData) {
-		try {
-			const response = await fetch(`${this.apiUrl}/task/addSubtask`, {
-				method: "POST",
-				headers: {
-					"Content-Type": "application/json",
-				},
-				body: JSON.stringify({
-					taskId,
-					...subtaskData,
-				}),
-			});
-			if (!response.ok) {
-				throw new Error("Error adding subtask");
-			}
-			return await response.json();
-		} catch (error) {
-			console.error("Error adding subtask:", error);
 			throw error;
 		}
 	}

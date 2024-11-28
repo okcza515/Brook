@@ -4,6 +4,7 @@ import EditTask from "../component/TaskManager/components/EditTaskForm";
 import DeleteTask from "../component/TaskManager/components/DeleteTaskForm";
 import AddSubTask from "../component/TaskManager/components/AddSubtaskFrom";
 import EditSubtask from "../component/TaskManager/components/EditSubtaskForm";
+import DeleteSubtask from "../component/TaskManager/components/DeleteSubtaskForm";
 import Button from "../component/reusable/Button";
 import { Input } from "../component/reusable/Input";
 import EditIcon from "../component/TaskManager/asset/Icon/EditIcon";
@@ -31,6 +32,7 @@ const TaskPage = () => {
 	const [taskToEdit, setTaskToEdit] = useState(null);
 	const [taskToDelete, setTaskToDelete] = useState(null);
 	const [subTaskToEdit, setSubTaskToEdit] = useState(null);
+	const [subTaskToDelete, setSubTaskToDelete] = useState(null); // state สำหรับการลบ subtask
 	const [error, setError] = useState(null);
 
 	// Fetch tasks and subtasks
@@ -77,6 +79,10 @@ const TaskPage = () => {
 
 	const handleEditSubtask = (subtask) => {
 		setSubTaskToEdit(subtask);
+	};
+
+	const handleDeleteSubtask = (subtaskId) => {
+		setSubTaskToDelete(subtaskId); // เปิด modal สำหรับลบ subtask
 	};
 
 	return (
@@ -194,7 +200,7 @@ const TaskPage = () => {
 															<DeleteIcon
 																className="task-icon-action"
 																onClick={() =>
-																	handleDeleteTask(
+																	handleDeleteSubtask(
 																		subtask.id
 																	)
 																}
@@ -253,6 +259,15 @@ const TaskPage = () => {
 					onClose={() => setSubTaskToEdit(null)}
 					onConfirm={fetchTasks}
 					task={subTaskToEdit}
+				/>
+			)}
+
+			{subTaskToDelete && (
+				<DeleteSubtask
+					isOpen={!!subTaskToDelete}
+					onClose={() => setSubTaskToDelete(null)}
+					onConfirm={fetchTasks}
+					subtaskId={subTaskToDelete} // ส่ง subtaskId ไปยัง DeleteSubtask
 				/>
 			)}
 		</div>

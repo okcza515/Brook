@@ -18,7 +18,10 @@ const AddTask = ({ onTaskAdded }) => {
 	const [isOpen, setIsOpen] = useState(false);
 	const [taskData, setTaskData] = useState({
 		taskName: "",
+		description: "",
 		priority: 1,
+		diagnosingCaseId: 0,
+		assignTo: 0,
 		status: 1,
 		isSubTask: 0,
 	});
@@ -37,7 +40,10 @@ const AddTask = ({ onTaskAdded }) => {
 			await application.taskHandler.createTask(taskData);
 			setTaskData({
 				taskName: "",
+				description: "",
 				priority: 1,
+				diagnosingCaseId: 0,
+				assignTo: 0,
 				status: 1,
 				isSubTask: 0,
 			});
