@@ -4,6 +4,7 @@ import {
 	DialogContent,
 	DialogTitle,
 	DialogFooter,
+	DialogHeader,
 } from "../../reusable/Dialog";
 import Button from "../../reusable/Button";
 import "../../../styles/DeleteTaskFrom.css";
@@ -23,7 +24,10 @@ const DeleteTask = ({ isOpen, onClose, onConfirm, taskId }) => {
 	return (
 		<Dialog open={isOpen} onOpenChange={onClose}>
 			<DialogContent>
-				<DialogTitle>Confirm Delete</DialogTitle>
+				<DialogHeader>
+					<DialogTitle>Confirm Delete</DialogTitle>
+				</DialogHeader>
+
 				<p>Are you sure you want to delete this task?</p>
 				<DialogFooter>
 					<Button onClick={onClose} className="cancel-btn">

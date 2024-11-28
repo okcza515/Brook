@@ -11,7 +11,7 @@ export class BrookApplication {
 		this.rootURL = rootURL;
 		this.main3DRenderer = new Main3DRenderer();
 		//this.patient = {};
-		this.patientHandler=new PatientHandler(rootURL);
+		this.patientHandler = new PatientHandler(rootURL);
 		//this.patient.addFormHandler = new PatientHandler(rootURL);
 		this.userHandler = new UserHandler(rootURL);
 		this.loginHandler = new LoginHandler(rootURL);
