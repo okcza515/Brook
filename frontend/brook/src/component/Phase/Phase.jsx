@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import "./styles/Phase.css";
-import "./styles/Dialog.css";
+import "../../styles/Phase.css";
+import "../../styles/DialogPhase.css";
 
 import Button from "../reusable/Button";
 import { useNavigate } from "react-router-dom";

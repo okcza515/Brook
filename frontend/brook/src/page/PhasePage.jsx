@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from "react";
-import Phase from "./Phase";
-import "./styles/PhasePage.css";
-import Button from "../reusable/Button";
+import Phase from "../component/Phase/Phase";
+import "../styles/PhasePage.css";
+import Button from "../component/reusable/Button";
+
+
+// \\wsl.localhost\Ubuntu\home\kalamapraw\Brook\frontend\brook\src\styles
 import {
 	Dialog,
 	DialogTrigger,
@@ -10,8 +13,10 @@ import {
 	DialogTitle,
 	DialogFooter,
 	DialogClose,
-} from "../reusable/Dialog";
-import { Input } from "../reusable/Input";
+} from "../component/reusable/Dialog";
+import { Input } from "../component/reusable/Input";
+import { env } from "../config/env";
+import { useApplication } from "../ApplicationContext";
 
 const PhasePage = () => {
 	const [phases, setPhases] = useState([]);
@@ -22,7 +27,8 @@ const PhasePage = () => {
 		// ฟังก์ชัน fetch ข้อมูลจาก API
 		const fetchPhases = async () => {
 		  try {
-			const response = await fetch('http://127.0.0.1:5000/phase/getAllPhase');
+			const response = await fetch(`${env.REACT_APP_API_PATH}/phase/getAllPhase`);
+			// const response = await fetch(`http://127.0.0.1:5000/phase/getAllPhase`);
 			if (!response.ok) {
 			  throw new Error('Failed to fetch phases');
 			}
@@ -51,7 +57,8 @@ const PhasePage = () => {
 			};
 	
 			try {
-				const response = await fetch("http://127.0.0.1:5000/phase/createPhase", {
+				const response = await fetch(`${env.REACT_APP_API_PATH}/phase/createPhase`, {
+				// const response = await fetch(`127.0.0.1/phase/createPhase`, {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
@@ -80,12 +87,20 @@ const PhasePage = () => {
 	// 	const updatedPhases = phases.filter((phase) => phase.id !== id);
 	// 	setPhases(updatedPhases);
 	// };
-
 	const deletePhase = async (id) => {
 		try {
+		  // แสดงการยืนยันก่อนลบ
+		  const isConfirmed = window.confirm('คุณแน่ใจหรือไม่ว่าต้องการลบ phase นี้?');
+	  
+		  if (!isConfirmed) {
+			// หากผู้ใช้ยกเลิก ไม่ต้องดำเนินการต่อ
+			return;
+		  }
+	  
 		  // ส่งคำขอ DELETE ไปยัง Flask API
-		  const response = await fetch(`http://127.0.0.1:5000/phase/delete/${id}`, {
-			method: 'DELETE',  // ใช้ HTTP method DELETE
+		  const response = await fetch(`${env.REACT_APP_API_PATH}/phase/delete/${id}`, {
+		//   const response = await fetch(`127.0.0.1/phase/delete/${id}`, {
+			method: 'DELETE', // ใช้ HTTP method DELETE
 		  });
 	  
 		  if (!response.ok) {
@@ -95,11 +110,31 @@ const PhasePage = () => {
 		  // หากการลบสำเร็จ อัปเดต state phases โดยการกรอง phase ที่มี id นี้ออก
 		  const updatedPhases = phases.filter((phase) => phase.id !== id);
 		  setPhases(updatedPhases);
-	  
 		} catch (error) {
 		  console.error('Error deleting phase:', error);
 		}
-	};
+	  };
+	  
+
+	// const deletePhase = async (id) => {
+	// 	try {
+	// 	  // ส่งคำขอ DELETE ไปยัง Flask API
+	// 	  const response = await fetch(`${env.REACT_APP_API_PATH}/phase/delete/${id}`, {
+	// 		method: 'DELETE',  // ใช้ HTTP method DELETE
+	// 	  });
+	  
+	// 	  if (!response.ok) {
+	// 		throw new Error('Failed to delete phase');
+	// 	  }
+	  
+	// 	  // หากการลบสำเร็จ อัปเดต state phases โดยการกรอง phase ที่มี id นี้ออก
+	// 	  const updatedPhases = phases.filter((phase) => phase.id !== id);
+	// 	  setPhases(updatedPhases);
+	  
+	// 	} catch (error) {
+	// 	  console.error('Error deleting phase:', error);
+	// 	}
+	// };
 
 	const editPhaseTitle = (id, newTitle) => {
 		const updatedPhases = phases.map((phase) =>

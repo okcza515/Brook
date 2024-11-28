@@ -11,15 +11,16 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: space-between;
-	border-radius: 4px;
-	padding: 0 15px;
-	font-size: 13px;
-	line-height: 1;
-	height: 35px;
-	gap: 5px;
+	padding: 8px;
+	border: 1px solid lightgray;
+	border-radius: 5px;
+	font-size: 16px;
+	margin-bottom: 10px;
 	background-color: white;
 	color: var(--primary-color);
-	box-shadow: var(--box-shadow);
+	gap: 5px;
+
+	/* Hover and focus effects */
 	&:hover {
 		background-color: var(--background-color);
 	}
@@ -42,6 +43,7 @@
 	background-color: white;
 	border-radius: 6px;
 	box-shadow: var(--box-shadow);
+	z-index: 100;
 }
 
 .Viewport {

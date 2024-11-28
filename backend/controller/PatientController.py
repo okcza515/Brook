@@ -11,6 +11,7 @@ import os
 from werkzeug.utils import secure_filename
 from flask import current_app as app
 from uuid import uuid4
+from brook.util.InputValidation import validateInput
 
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg'}
 def allowed_file(filename):
@@ -187,3 +188,27 @@ def deletePatientByHN():
     except Exception as e:
         print(f"Error deleting patient: {e}")
         return jsonify({"success": False, "message": "An error occurred while deleting the patient."}), 500
+###############################################################
+# region this region is coded by nutchapong pramualsap 64070501092 that is doing case which is needed to check the patient
+# this may need to be refactored later by the group that has duty to do Patient
+def queryPatientByPatientId(patientId):
+    dbSession = getDBSession()
+    try:
+        clause = "WHERE id=?"
+        params = [patientId]
+        patientList: list[Patient] = dbSession.select(Patient, clause, parameter=params)
+        return patientList
+    except:
+        raise Exception
+
+@route ('/patient/getPatientByPatientId', methods=['POST'])
+def getPatientByPatientId():
+    data = request.get_json()
+    try:
+        patientId = validateInput(data, "patientId", int)
+        patientList = queryPatientByPatientId(patientId)
+    except Exception as e:
+        return {'isSuccess': False, 'message': str(e)}
+    return patientList[0].toDict()
+# endregion
+###############################################################

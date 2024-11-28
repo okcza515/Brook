@@ -10,6 +10,7 @@ from argon2.exceptions import VerifyMismatchError
 from brook.util.Router import route
 from brook.util.InputValidation import validateInput
 from brook.model.UserRole import UserRole, GUEST, TECHNICIAN, DOCTOR, ADMIN
+import redis
 from datetime import datetime, timedelta
 import random
 import string
@@ -25,14 +26,20 @@ verifiedOtpDict = {}
 
 #############################################
 # region :functions that are not called by frontend but used at backend
+def queryAllUser():
+    dbSession = getDBSession()
+    try:
+        userList: list[User] = dbSession.select(User, "")
+        return userList
+    except:
+        raise Exception
+
 def queryUserByEmail(email, isRelated=False, hasChildren=False):
     dbSession = getDBSession()
     clause = "WHERE email=?"
     params = [email]
-    # print(f"Executing query to check for user: {email}")
     try:
         userList: list[User] = dbSession.select(User, clause, parameter=params, limit=1, isRelated=isRelated, hasChildren=hasChildren)
-        # print(f"Query result for {email}: {userList}")
         return userList
     except:
         return {"isSuccess": False, "message": "Select User failed(dbSession.select error)!"}
@@ -41,10 +48,8 @@ def queryUserByUserId(userId, isRelated=False, hasChildren=False):
     dbSession = getDBSession()
     clause = "WHERE id=?"
     params = [userId]
-    # print(f"Executing query to check for user: {userId}")
     try:
         userList: list[User] = dbSession.select(User, clause, parameter=params, limit=1, isRelated=isRelated, hasChildren=hasChildren)
-        # print(f"Query result for {userId}: {userList}")
         return userList
     except:
         return {"isSuccess": False, "message": "Select User failed(dbSession.select error)!"}
@@ -56,8 +61,6 @@ def queryUserByName(name, isRelated=False, hasChildren=False):
 
     try:
         userList: list[User] = dbSession.select(User, clause, parameter=params, isRelated=isRelated, hasChildren=hasChildren)
-        # print(params)
-        # print(f"Query result for {name}: {userList}")
         return userList
     except:
         return {"isSuccess": False, "message": "Select User failed(dbSession.select error)!"}
@@ -100,7 +103,7 @@ def checkIfOtpHasBeenVerified(emailOfOtp):
     token = verifiedOtpDict.get(emailOfOtp)
     if token:
         if session.get('verifiedOtpToken') != token.get('token'):
-            raise Exception('Invalid token.')
+            raise Exception('Invalid token., seems like you did not verify otp yet')
         if datetime.now() > token.get('expiresAt'):
             verifiedOtpDict.pop(emailOfOtp, None)
             session.pop('verifiedOtpToken', None)
@@ -117,65 +120,76 @@ def checkDuplicateEmail(email, userId):
     if userList:
         raise Exception('Email already exist.')
 
-def getUser(getIndex = 0, email =None, userId = None, name= None, shouldExist = True, ErrorMessage = None):
-    if(email):
+def getUser(getAll = False, getIndex = 0, email =None, userId = None, name= None, shouldExist = True, errorMessage = None):
+    if email:
         userList: list[User] = queryUserByEmail(email)
-    elif(userId):
+    elif userId:
         userList: list[User] = queryUserByUserId(userId)
-    elif(name):
+    elif name:
         userList: list[User] = queryUserByName(name)
+    elif getAll:
+        userList: list[User] = queryAllUser()
     else:
-        raise Exception("Please provide either email or userId or name")
+        raise Exception("Please provide either email or userId or name (or getAll=True)")
     userFound = bool(userList)
     
     if shouldExist and not userFound:
-        if ErrorMessage:
-            raise Exception(ErrorMessage)
-        raise Exception('User not found')
+        raise Exception(errorMessage if errorMessage else 'User not found')
     elif not shouldExist and userFound:
-        if ErrorMessage:
-            raise Exception(ErrorMessage)
-        raise Exception('User already exist')
+        if errorMessage:
+            raise Exception(errorMessage if errorMessage else 'User already exist')
     
-    return userList[getIndex] if userFound else None
+    return userList if getAll else userList[getIndex] if userFound else None
 
-def checkPermission(allMustMatch = False, expectedUserId=None, expectedEmail=None, expectedRole=None, ErrorMessage=None):
-    Error = None
+def checkPermission(allMustMatch=False, expectedUserId=None, expectedEmail=None, expectedRole=None, errorMessage=None):
+    def validateSessionValue(sessionKey, expectedValue, message):
+        sessionValue = session.get(sessionKey)
+        if isinstance(expectedValue, list):
+            if sessionValue not in expectedValue:
+                return message
+        elif sessionValue != expectedValue:
+            return message
+        return None
+
+    defaultErrorMessages = {
+        "userId": "You are not one of the expected users to perform this action.",
+        "email": "You are not one of the owners of the email to perform this action.",
+        "role": lambda roles: (
+        f"You do not have the required role(s): "
+        f"{', '.join(UserRole(role).name.lower() for role in (roles if isinstance(roles, list) else [roles]) if role is not None)}."
+        )
+    }
+    
+    errors = []
+
     if expectedUserId:
-        userId = session.get('userId')
-        if isinstance(expectedUserId, list):
-            if userId not in expectedUserId:
-                Error = ErrorMessage if ErrorMessage else 'You are not one of the expected users to perform this action.'
-        else:
-            if userId != expectedUserId:
-                Error = ErrorMessage if ErrorMessage else 'You are not the user to perform this action.'
+        error = validateSessionValue("userId", expectedUserId, errorMessage or defaultErrorMessages["userId"])
+        if error:
+            errors.append(error)
+    if expectedEmail:
+        error = validateSessionValue("email", expectedEmail, errorMessage or defaultErrorMessages["email"])
+        if error:
+            errors.append(error)
+    if expectedRole:
+        error = validateSessionValue("role", expectedRole, errorMessage or defaultErrorMessages["role"](expectedRole))
+        if error:
+            errors.append(error)
 
-    elif expectedEmail:
-        email = session.get('email')
-        if isinstance(expectedEmail, list):
-            if email not in expectedEmail:
-                Error = ErrorMessage if ErrorMessage else 'You are not the owner of the email to perform this action.'
-        else:
-            if email != expectedEmail:
-                Error = ErrorMessage if ErrorMessage else 'You are not the owner of the email to perform this action.'
-            elif not allMustMatch:
-                Error = None
-
-    elif expectedRole:
-        role = session.get('role')
-        if isinstance(expectedRole, list):
-            if role not in expectedRole:
-                Error = ErrorMessage if ErrorMessage else f'You are not {UserRole(expectedRole).name.lower()} to perform this action.'
-        else:
-            if role != expectedRole:
-                Error = ErrorMessage if ErrorMessage else f'You are not {UserRole(expectedRole).name.lower()} to perform this action.'
-            elif not allMustMatch:
-                Error = None
-
-    if Error:
-        raise Exception(Error)
-
-
+    if allMustMatch:
+        if errors != []:
+            raise Exception(errors)
+    else:
+        if len(errors) == (1 if expectedUserId else 0) + (1 if expectedEmail else 0) + (1 if expectedRole else 0):
+            raise Exception(errors[0])
+        
+def cleanSession():
+    session.clear()
+    session.modified = True
+        
+    redisConnection = redis.StrictRedis()
+    sessionKeys = redisConnection.keys("session:*")
+    if sessionKeys: 
+        redisConnection.delete(*sessionKeys)
 ##############################################
 ##############################################
 # endregion
@@ -188,63 +202,57 @@ def checkPermission(allMustMatch = False, expectedUserId=None, expectedEmail=Non
 
 @route("/user/login", methods=["POST"])
 def login(role = [GUEST, None]):
-    data = request.get_json()
-    #print(f"get form: {data}")
-       
     try:
-        checkPermission(expectedRole=role, ErrorMessage="You are already logged in.")
+        checkPermission(expectedRole=role, errorMessage="You are already logged in.")
+        data = request.get_json()  
         email = validateInput(data, "email", str)
-        user: User = getUser(email=email, ErrorMessage="Invalid email or password") #for security, error message shouldn't be "User not found"
+        user: User = getUser(email=email, errorMessage="Invalid email or password") #for security, error message shouldn't be "User not found"
         
         password = validateInput(data, "password", str)
         ph = PasswordHasher()
         ph.verify(user.password, password)
+        
+        session['userId'] = user.id
+        session['email'] = user.email
+        session['role'] = user.role
+        session.modified = True
+        return {'isSuccess': True, 'message': 'Login success!'} 
+
     except VerifyMismatchError:
         return {'isSuccess': False, 'message': 'Invalid email or password.'}
     except Exception as e:
         return {'isSuccess': False, 'message': str(e)}
                     
-    session['userId'] = user.id
-    session['email'] = user.email
-    session['role'] = user.role
-    session.modified = True
-    print(session.get('role'), "this is role after login")
-    return {'isSuccess': True, 'message': 'Login success!'} 
-        
 #############################################
 
 @route("/user/logout", methods=["POST"])
 def logout(role = [TECHNICIAN, DOCTOR, ADMIN]):    
     try:
-        checkPermission(expectedRole=role, ErrorMessage="You are not logged in.")
-        session.clear()
+        checkPermission(expectedRole=role, errorMessage="You are not logged in.")
+        cleanSession()
         return {'isSuccess': True, 'message': 'Logout successful!'}
     except Exception as e:
         return {'isSuccess': False, 'message': str(e)}
 #############################################
 
-@route("/user/getUserByEmail")
-def getUserByEmail():        
-    data = request.get_json() 
-    #print("get form: ", data)
-        
+@route("/user/getUserByEmail", methods=["POST"])
+def getUserByEmail():
     try:
+        data = request.get_json() 
         email = validateInput(data, "email", str)
+        checkPermission(expectedEmail=email, expectedRole=ADMIN, allMustMatch=False)
         user: User = getUser(email=email)
+        return user.toDict()
     except Exception as e:
         return {'isSuccess': False, "message": str(e)}
 
-    return user.toDict()
-
 #############################################
 
-@route("/user/getAllUser")
+@route("/user/getAllUser", methods = ["POST"])
 def getAllUser(role = ADMIN):
-    checkPermission(expectedRole=role)
-    
-    dbSession = getDBSession()
     try:
-        userList: list[User] = dbSession.select(User, "")
+        checkPermission(expectedRole=role)
+        userList: list[User] = getUser(getAll=True)
         return [i.toDict() for i in userList]
     except Exception as e:
         return {'isSuccess': False, 'message': str(e)}
@@ -253,32 +261,26 @@ def getAllUser(role = ADMIN):
 
 @route("/user/register", methods=["POST"])
 def register(role = ADMIN):    
-    dbSession = getDBSession()
-
-    data = request.get_json()
-    #print("get form: ", data)
-
     try:
         checkPermission(expectedRole=role)
+        data = request.get_json()
         user: User = User().fromDict(data)
         user.validate()
-        getUser(email=user.email, shouldExist=False, ErrorMessage="Email already taken")
-        
+        getUser(email=user.email, shouldExist=False, errorMessage="Email already taken")
         user.hashPassword()
+        
+        dbSession = getDBSession()
+        dbSession.insert(user)
+        return{'isSuccess': True, 'message': 'Registration successful!'}
     except Exception as e:
         return {'isSuccess': False, 'message': str(e)}
-        
-    dbSession.insert(user)
-    return{'isSuccess': True, 'message': 'Registration successful!'}
 
 #############################################
 
 @route("/user/sendOtp", methods=["POST"])
 def sendOtp():
-    data = request.get_json()
-    #print(f"Received form data for sending OTP: {data}")
-        
     try:
+        data = request.get_json() 
         email = validateInput(data, "email", str)
         getUser(email=email)
         
@@ -287,108 +289,102 @@ def sendOtp():
         otpDict[email] = {'otp': otp, 'expiresAt': otpExpiration}
         
         sendOtpToEmail(email, otp)
+        return {'isSuccess': True, 'message': 'A new OTP has been sent to your email.'}
     except Exception as e:
         return {'isSuccess': False, 'message': str(e)}
-
-    return {'isSuccess': True, 'message': 'A new OTP has been sent to your email.'}
 
 #############################################
 
 @route("/user/verifyOtp", methods=["POST"])
 def verifyOtp():
-    data = request.get_json()
-    #print("Received form data for OTP verification: ", data)
-
     try:
+        data = request.get_json()
         email = validateInput(data, "email", str)
         otp = validateInput(data, "otp", str)
-        getUser(email=email, ErrorMessage="Email not found")
+        getUser(email=email, errorMessage="Email not found")
         processOtpVerification(email, otp)
+        return {'isSuccess': True, 'message': 'OTP verified successfully!'}
     except Exception as e:
         return {'isSuccess': False, 'message': str(e)}    
-    return {'isSuccess': True, 'message': 'OTP verified successfully!'}
-
 
 #############################################
 
 @route("/user/resetPassword", methods=["POST"])
 def resetPassword():
-    data = request.get_json()
-    #print("get form:", data)
-    
     try:
+        data = request.get_json()
         email = validateInput(data, "email", str)
-        password = validateInput(data, "password", str)
-        
         user: User = getUser(email=email)
         
         checkIfOtpHasBeenVerified(email)
+        
+        password = validateInput(data, "password", str)
         user.password = password
         user.hashPassword()
+        
+        dbSession = getDBSession()
+        dbSession.update(user)
+        
+        otpDict.pop(email, None)
+        verifiedOtpDict.pop(email, None)
+        session.pop('verifiedOtpToken', None)
+        return {'isSuccess': True, 'message': 'Password reset successful!'}
     except Exception as e:
         return {'isSuccess': False, 'message': str(e)}
-        
-    otpDict.pop(email, None)
-    verifiedOtpDict.pop(email, None)
-    session.pop('verifiedOtpToken', None)
-    return {'isSuccess': True, 'message': 'Password reset successful!'}
-
 #############################################
 
-@route("/user/deleteUserByUserId", methods=["DELETE"])
+@route("/user/deleteUserByUserId", methods=["POST"])
 def deleteUserByUserID(role = ADMIN):    
-    dbSession = getDBSession()
-    data = request.get_json() 
-    #print("get form:", data)
-
     try:
         checkPermission(expectedRole=role)
+        data = request.get_json() 
         userId = validateInput(data, "userId", int)
         user: User = getUser(userId=userId)
         
-        if (user.assignedTask != None) or (user.isMemberOfCase != None):
+        dbSession = getDBSession()
+        if (user.assignedTask != []) or (user.isMemberOfCase != []):
             user.isDeleted = 1
             dbSession.update(user)
         else:
-            dbSession.delete(user)
+            dbSession.drop(user)
+        return {'isSuccess': True, 'message': 'Delete user successfully!'}
     except Exception as e:
         return {'isSuccess': False, 'message': str(e)}
     
-    return {'isSuccess': True, 'message': 'Delete user successfully!'}
+    
 
 #############################################
 
 @route("/user/editOwnProfile", methods=["POST"])
 def editOwnProfile():
-    dbSession = getDBSession()
     allowedKeys = ['userId', 'email', 'firstName', 'lastName', 'password']
-    data = request.get_json()
-    data = {key: value for key, value in data.items() if key in allowedKeys}
-    #print("get form:", data)
 
     try:
+        data = {key: value for key, value in request.get_json().items() if key in allowedKeys}
         userId = validateInput(data, "userId", int)
+        checkPermission(expectedUserId=userId, expectedRole=ADMIN, allMustMatch=False)
+        
         user: User = getUser(userId=userId)
-        checkPermission(expectedUserId=userId)
         user.fromDict(data)
         user.validate()
+        
         checkDuplicateEmail(user.email, userId)
+        
         user.hashPassword()
+        
+        dbSession = getDBSession()
         dbSession.update(user)
+        return{'isSuccess': True, 'message': 'Edit successful!'}
     except Exception as e:
         return {'isSuccess': False, 'message': str(e)}
-                
-    return{'isSuccess': True, 'message': 'Edit successful!'}
+    
 #############################################
 
 @route("/user/editUser", methods=["POST"])
 def editUser(role= ADMIN):    
-    dbSession = getDBSession()
-    data = request.get_json() 
-    #print("get form:", data)
-
     try:
         checkPermission(expectedRole=role)
+        data = request.get_json() 
         userId = validateInput(data, "userId", int)
         user: User = getUser(userId=userId)
         user.fromDict(data)
@@ -396,44 +392,39 @@ def editUser(role= ADMIN):
         checkDuplicateEmail(user.email, userId)
         user.hashPassword()
         
+        dbSession = getDBSession()
         dbSession.update(user)
+        return{'isSuccess': True, 'message': 'Edit successful!'}
     except Exception as e:
         return {'isSuccess': False, 'message': str(e)}
-    return{'isSuccess': True, 'message': 'Edit successful!'}
     
 #############################################
 
-@route("/user/getUserByUserId")
+@route("/user/getUserByUserId", methods=["POST"])
 def getUserByUserId():
-    data = request.get_json() 
-    #print("get form:", data)
-    
     try:
+        data = request.get_json()
         userId = validateInput(data, "userId", int)
         user: User = getUser(userId=userId)
+        return user.toDict()
     except Exception as e:
         return {'isSuccess': False, 'message': str(e)}
-    return user.toDict()
 
 #############################################
 
-# anyone that logged in can get user info by name
-@route("/user/getUserByName")
+@route("/user/getUserByName", methods=["POST"])
 def getUserByName():    
-    data = request.get_json()
-    #print("get form:", data)
-    
     try:
+        data = request.get_json()
         name = validateInput(data, "name", str)
         user = getUser(name=name)
-        
+        return user.toDict()
     except Exception as e:
         return {'isSuccess': False, 'message': str(e)}
-    return user.toDict()
-
+    
 ###############################################
 
-@route("/user/getAllRole")
+@route("/user/getAllRole", methods = ["POST"])
 def getAllRole():
     return {role.name: role.value for role in UserRole}
 #############################################
