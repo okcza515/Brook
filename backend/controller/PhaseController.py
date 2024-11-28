@@ -33,9 +33,8 @@ def createPhase():
     priorityInput = int(data.get('priority', 1))  
     statusInput = 1  
     startDateTimeInput = DateTimeColumn().getNowString()
-
     print(f"Received input: caseID={caseIdInput}, phaseName={phaseNameInput}, description={descriptionInput}, priority={priorityInput}, startDateTime={startDateTimeInput}")
-
+    
     # Create the new Phase object
     new_phase = Phase().fromDict({
         "caseID": caseIdInput,
