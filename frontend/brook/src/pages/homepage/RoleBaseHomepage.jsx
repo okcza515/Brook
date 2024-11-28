@@ -7,13 +7,7 @@ const DoctorHomepage = lazy(() => import("./DoctorHomepage"));
 const TechnicianHomepage = lazy(() => import("./TechnicianHomepage"));
 
 const RoleBaseHomepage = () => {
-	const location = useLocation();
-	const { role, setRole } = useApplication();
-
-	useEffect(() => {
-		const newRole = localStorage.getItem("role");
-		setRole(newRole);
-	}, [location]);
+	const { role } = useApplication();
 
 	if (role === "admin") return <AdminHomepage />;
 	if (role === "doctor") return <DoctorHomepage />;
