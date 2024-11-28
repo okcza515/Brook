@@ -29,11 +29,13 @@ const PhasePage = () => {
 		// ฟังก์ชัน fetch ข้อมูลจาก API
 		const fetchPhases = async () => {
 		  try {
-			const response = await fetch(`${env.REACT_APP_API_PATH}/phase/getAllPhase`);
-			const data = await response.json();
-			
+			// const response = await fetch(`${env.REACT_APP_API_PATH}/phase/getAllPhase`);
+			// const data = await response.json();
+
 			// const response = await fetch(`http://127.0.0.1:5000/phase/getAllPhase`);
-			// const data = await application.phaseHandler.getAllPhase();
+			console.log("before fetch")
+			const data = await application.phaseHandler.getAllPhase();
+			console.log("data from PhaesPage", data)
 
 			// แปลงข้อมูลจาก API ให้ตรงกับข้อมูลที่ต้องการ
 			const formattedPhases = data.map(phase => ({
