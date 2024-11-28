@@ -88,6 +88,26 @@ export class UserHandler {
 		}
 	}
 
+	async getUserByUserId(userId) {
+		try {
+			const response = await fetch(`${this.apiUrl}/user/getUserByUserId`, {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({ userId }),
+				credentials: "include",
+			});
+			if (!response.ok) {
+				throw new Error("Error fetching user by userId");
+			}
+			return await response.json();
+		} catch (error) {
+			console.error("Error fetching user by userId:", error);
+			throw error;
+		}
+	}
+
 	async getAllRole() {
 		try {
 			const response = await fetch(`${this.apiUrl}/user/getAllRole`, {
