@@ -35,8 +35,8 @@ def queryAllCaseByMemberUserId(userId, isRelated=True):
     params = [userId]
     
     try:
-        caseMemberMapper: list[DiagnosingCaseMember] = dbSession.select(DiagnosingCaseMember, clause, parameter=params, isRelated=isRelated)
-        caseList: list[DiagnosingCase] = [i.caseId for i in caseMemberMapper]
+        caseMemberMapperList: list[DiagnosingCaseMember] = dbSession.select(DiagnosingCaseMember, clause, parameter=params, isRelated=isRelated)
+        caseList: list[DiagnosingCase] = [i.caseId for i in caseMemberMapperList]
         return caseList
     except:
         raise Exception
@@ -58,11 +58,11 @@ def queryCaseMemberMapper(caseId, userId):
     params = [caseId, userId]
     
     try:
-        caseMemberMapper: list[DiagnosingCaseMember] = dbSession.select(DiagnosingCaseMember, clause, parameter=params)
+        caseMemberMapperList: list[DiagnosingCaseMember] = dbSession.select(DiagnosingCaseMember, clause, parameter=params)
     except:
         raise Exception
                 
-    return caseMemberMapper
+    return caseMemberMapperList
 
 def queryAllCaseMemberMapperByCaseId(caseId, isRelated=True):
     dbSession = getDBSession()
@@ -70,8 +70,8 @@ def queryAllCaseMemberMapperByCaseId(caseId, isRelated=True):
     params = [caseId]
     
     try:
-        caseMemberMapper: list[DiagnosingCaseMember] = dbSession.select(DiagnosingCaseMember, clause, parameter=params, isRelated=isRelated)
-        return caseMemberMapper
+        caseMemberMapperList: list[DiagnosingCaseMember] = dbSession.select(DiagnosingCaseMember, clause, parameter=params, isRelated=isRelated)
+        return caseMemberMapperList
     except:
         raise Exception
 
@@ -81,8 +81,8 @@ def queryAllCaseMemberMapperByUserId(userId, isRelated=True):
     params = [userId]
     
     try:
-        caseMemberMapper: list[DiagnosingCaseMember] = dbSession.select(DiagnosingCaseMember, clause, parameter=params, isRelated=isRelated)
-        return caseMemberMapper
+        caseMemberMapperList: list[DiagnosingCaseMember] = dbSession.select(DiagnosingCaseMember, clause, parameter=params, isRelated=isRelated)
+        return caseMemberMapperList
     except:
         raise Exception
     
@@ -338,7 +338,6 @@ def deleteCaseMember(role = ADMIN):
         dummyMapper = DiagnosingCaseMember().fromDict(data)
         dummyMapper.validate()
         caseMemberMapper: DiagnosingCaseMember = getCaseMemberMapper(caseId= dummyMapper.caseId, userId= dummyMapper.userId)
-        print(caseMemberMapper)
         
         taskList: list[Task] = caseMemberMapper.tasks
         if (taskList == []):
