@@ -19,6 +19,7 @@ import { useApplication } from "../../ApplicationContext";
 import AddPatientsForm from "../../component/Patient/AddForm";
 import styles from "../../styles/page.module.css";
 import { useNavigate } from "react-router-dom";
+import { PatientsTable } from "./PatientsTable";
 
 const PatientPage = () => {
 	const { application } = useApplication();
@@ -84,39 +85,7 @@ const PatientPage = () => {
 				</Dialog>
 			</div>
 
-			<Table>
-				<TableHeader>
-				<TableRow>
-					{headers.map((header, index) => (
-					<TableHead key={index}>{header}</TableHead>
-					))}
-					<TableHead>Action</TableHead>
-				</TableRow>
-				</TableHeader>
-				<TableBody>
-				{Array.isArray(patients) && patients.map((patient) => (
-					<TableRow key={patient.hn} onClick={() => handlePatientCase(patient.id)}>
-					<TableCell>{patient.hn}</TableCell>
-					<TableCell>{patient.firstname}</TableCell>
-					<TableCell>{patient.lastname}</TableCell>
-					<TableCell>{patient.dateOfBirth}</TableCell>
-					<TableCell>{patient.gender}</TableCell>
-					<TableCell>{patient.email}</TableCell>
-					<TableCell>{patient.telephone}</TableCell>
-					<TableCell>
-						<img
-						className="PatientPicture"
-						src={patient.image || "https://via.placeholder.com/50"}
-						alt={`${patient.firstname} ${patient.lastname}`}
-						/>
-					</TableCell>
-					<TableCell>			
-						<Button type="button" className={styles.deleteButton} onClick={() => handleDelete(patient.hn)} >Delete</Button>
-					</TableCell>
-					</TableRow>
-				))}
-				</TableBody>
-			</Table>
+			<PatientsTable patients={patients} handleDelete={handleDelete}/>
 		</div>
   	);
 };
