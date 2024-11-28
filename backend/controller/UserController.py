@@ -216,7 +216,7 @@ def login(role = [GUEST, None]):
         session['email'] = user.email
         session['role'] = user.role
         session.modified = True
-        return {'isSuccess': True, 'message': 'Login success!'} 
+        return {'isSuccess': True, 'message': 'Login success!', 'user': user.toDict()} 
 
     except VerifyMismatchError:
         return {'isSuccess': False, 'message': 'Invalid email or password.'}
