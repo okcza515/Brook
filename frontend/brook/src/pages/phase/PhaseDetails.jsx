@@ -47,6 +47,9 @@ const PhaseDetails = () => {
 			{/* Access id from phaseDetails */}
 			<li>ID: {phaseDetails?.id}</li> 
 			<li>name: {phaseDetails?.phaseName}</li> 
+			PhaseDetails
+			{/* <PhaseTable /> */}
+			{/* <TaskPage PhaseTable={PhaseTable}/> */}
 		</div>
 	);
 };

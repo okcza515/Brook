@@ -14,7 +14,7 @@ import "../../../styles/AddTaskForm.css";
 import { useApplication } from "../../../ApplicationContext";
 
 const AddTask = ({ onTaskAdded }) => {
-	const application = useApplication();
+	const { application } = useApplication();
 	const [isOpen, setIsOpen] = useState(false);
 	const [taskData, setTaskData] = useState({
 		taskName: "",
@@ -81,6 +81,7 @@ const AddTask = ({ onTaskAdded }) => {
 							name="priority"
 							value={taskData.priority}
 							onChange={handleChange}
+							className="select-input"
 							required
 						>
 							<option value={1}>URGENT</option>
@@ -89,6 +90,7 @@ const AddTask = ({ onTaskAdded }) => {
 							<option value={4}>LOW</option>
 						</select>
 					</div>
+
 					<Button type="submit" className="add-task-button">
 						Add Task
 					</Button>

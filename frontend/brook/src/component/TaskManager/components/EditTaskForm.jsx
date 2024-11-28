@@ -13,7 +13,7 @@ import Form from "../../reusable/Form";
 import "../../../styles/EditTaskForm.css";
 import { useApplication } from "../../../ApplicationContext";
 const EditTask = ({ isOpen, onClose, onConfirm, task }) => {
-	const application = useApplication();
+	const { application } = useApplication();
 	const [taskData, setTaskData] = useState({
 		id: "",
 		taskName: "",
@@ -85,6 +85,7 @@ const EditTask = ({ isOpen, onClose, onConfirm, task }) => {
 							name="priority"
 							value={taskData.priority}
 							onChange={handleChange}
+							className="select-input"
 							required
 						>
 							<option value={1}>URGENT</option>
@@ -93,6 +94,7 @@ const EditTask = ({ isOpen, onClose, onConfirm, task }) => {
 							<option value={4}>LOW</option>
 						</select>
 					</div>
+
 					<div className="form-group">
 						<Label htmlFor="status">Status</Label>
 						<select
@@ -100,6 +102,7 @@ const EditTask = ({ isOpen, onClose, onConfirm, task }) => {
 							name="status"
 							value={taskData.status}
 							onChange={handleChange}
+							className="select-input"
 							required
 						>
 							<option value={1}>PENDING</option>
