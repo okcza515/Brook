@@ -10,6 +10,10 @@ from xerial.DateTimeColumn import DateTimeColumn
 from datetime import datetime #Datetime mockup
 from brook.util.Router import route
 
+from brook.util.InputValidation import validateInput
+from brook.model.UserRole import UserRole, GUEST, TECHNICIAN, DOCTOR, ADMIN
+from brook.controller.UserController import checkPermission
+
 @route("/phase/getAllPhase")
 def getAllPhase():
     session = getDBSession()
@@ -30,6 +34,38 @@ def getPhasebyCaseID():
     except Exception as e:
         print(f"Error fetching phases: {e}")
         return jsonify({"error": "Internal server error"}), 500
+    
+# Get Phase By Case Id
+@route("/phase/getPhaseByPhaseId", methods=["POST"])
+def getPhasebyPhaseID():
+    try:
+        session = getDBSession()
+        request_data = request.get_json()  # Parse incoming JSON data
+        phase_id = request_data.get("phaseId")  # Get case ID from the body
+        print("before")
+        phase: list[Phase] = session.select(Phase, "WHERE id = ? ",parameter= [phase_id])
+        print("after")
+        print("##########",[i.toDict() for i in phase])
+        print("after2")
+        return [i.toDict() for i in phase]
+
+    except Exception as e:
+        print(f"Error fetching phases: {e}")
+        return jsonify({"error": "Internal server error"}), 500
+
+# @route("/phase/getPhaseByPhaseId", methods = ["POST"])
+# def getPhaseByPhaseId(role = [TECHNICIAN, DOCTOR, ADMIN]):
+#     try:
+#         checkPermission(expectedRole=role)
+#         data = request.get_json()
+#         caseId = validateInput(data, "caseId", int)
+#         case = getCase(caseId=caseId).toDict()
+#         caseMemberMapperList: list[DiagnosingCaseMember] = getCaseMemberMapper(caseId=caseId, getAll=True)
+#         members = [mapper.userId for mapper in caseMemberMapperList]
+#         case["members"] = [{"id": i.id,"firstName": i.firstName,"lastName": i.lastName} for i in members]
+#         return {"case": case}
+#     except Exception as e:
+#         return {"isSuccess": False, "message": str(e)}
 
 # Create phase
 @route("/phase/createPhase", methods=["POST"]) 

@@ -266,6 +266,9 @@ def createCase(role = ADMIN):
         case.validate()
         
         doctorList = getDoctorByUserId(case.doctorId)
+        case.toDict()
+
+        doctorList = getDoctorByUserId([case.doctorId])
         if doctorList == []:
             raise Exception("No doctor found!")
         
