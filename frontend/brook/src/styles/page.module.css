@@ -39,7 +39,7 @@
     cursor: pointer;
     font-size: 0.875rem;
     transition: background-color 0.3s, transform 0.2s;
-    display: flex; 
+    display: flex;  
     align-items: center; 
     justify-content: center; 
     text-align: center; 
@@ -49,7 +49,7 @@
     transform: scale(1.05);
   }
 
-  .editButton {
+.editButton {
     background-color: #38a169; /* สีเขียว */
     color: white;
     padding: 8px 12px;
