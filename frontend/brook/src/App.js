@@ -1,10 +1,5 @@
-import React, { Suspense, useState, useEffect } from "react";
-import {
-	BrowserRouter as Router,
-	Routes,
-	Route,
-	useLocation,
-} from "react-router-dom";
+import React, { Suspense } from "react";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { Layout } from "./component/Layout";
 import { env } from "./config/env";
 import routeConfig from "./routes/route.config";
@@ -12,8 +7,8 @@ import ProtectedRoute from "./routes/ProtectedRoute";
 import { ApplicationProvider } from "./ApplicationContext";
 import { BrookApplication } from "./core/BrookApplication";
 import RoleBaseHomepage from "./pages/homepage/RoleBaseHomepage";
-import { LoginPage } from "./page/LoginPage";
-import { RegisterPage } from "./page/RegisterPage";
+import LoginPage from "./page/LoginPage";
+import RegisterPage from "./page/RegisterPage";
 import PasswordResetPage from "./page/PasswordResetPage";
 
 const App = () => {
