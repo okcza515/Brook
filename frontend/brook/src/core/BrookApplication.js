@@ -2,7 +2,7 @@ import { Main3DRenderer } from "./Main3DRenderer";
 import { PatientHandler } from "./PatientHandler";
 import { UserHandler } from "./UserHandler";
 import { LoginHandler } from "./LoginHandler";
-import { DoctorFormBuilder } from "./DoctorHandler";
+import { DoctorFormBuilder, DoctorHandler } from "./DoctorHandler";
 import { CaseHandler } from "./CaseHandler";
 import { TaskHandler } from "./TaskHandler";
 export class BrookApplication {
@@ -17,5 +17,6 @@ export class BrookApplication {
 		this.caseHandler = new CaseHandler(rootURL);
 		this.doctorFormBuilder = new DoctorFormBuilder(rootURL);
 		this.taskHandler = new TaskHandler(rootURL);
+		this.doctorHandler = new DoctorHandler(rootURL);
 	}
 }

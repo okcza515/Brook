@@ -362,6 +362,24 @@ export class PatientHandler {
     }
 }
 
+async getPatientByPatientId(patientId) {
+  try {
+    const response = await fetch(`${this.rootURL}/patient/getPatientByPatientId`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ patientId }),
+    });
+    if (!response.ok) {
+      console.log(response.error)
+    }
+    return await response.json();
+  } catch (error) {
+    console.error('Error fetching patient data:', error);
+  }
+}
+
   resetForm() {
     this.formValue = { ...this.defaultField };
     this.errors = {};

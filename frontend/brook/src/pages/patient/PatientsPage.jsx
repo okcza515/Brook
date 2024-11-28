@@ -20,13 +20,13 @@ import {
 import { useApplication } from "../../ApplicationContext";
 import AddPatientsForm from "../../component/Patient/AddForm";
 import styles from "../../styles/page.module.css";
-
+import { useNavigate } from "react-router-dom";
 
 const PatientPage = () => {
 	const application = useApplication();
   const [patients, setPatients] = useState([]); 
 	const headers = ["HN", "First Name", "Last Name", "Birth Date", "Gender", "Email", "Tel", "Picture"];
-
+  const navigate = useNavigate();
 
   useEffect(() => {
     async function fetchPatients() {
@@ -40,6 +40,9 @@ const PatientPage = () => {
     fetchPatients();
   }, [application.patientHandler]);
   
+  const handlePatientCase = (id) => {
+    navigate(`/patients/${id}`);
+  };
 
   return (
     <div className={styles.page}>
@@ -74,7 +77,7 @@ const PatientPage = () => {
         </TableHeader>
         <TableBody>
         {Array.isArray(patients) && patients.map((patient) => (
-            <TableRow key={patient.hn}>
+            <TableRow key={patient.hn} onClick={() => handlePatientCase(patient.id)}>
               <TableCell>{patient.hn}</TableCell>
               <TableCell>{patient.firstname}</TableCell>
               <TableCell>{patient.lastname}</TableCell>
