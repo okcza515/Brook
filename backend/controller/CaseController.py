@@ -71,8 +71,7 @@ def queryAllCaseMemberMapperByCaseId(caseId, isRelated=True):
     
     try:
         caseMemberMapper: list[DiagnosingCaseMember] = dbSession.select(DiagnosingCaseMember, clause, parameter=params, isRelated=isRelated)
-        userList: list[User] = [i.userId for i in caseMemberMapper]
-        return userList
+        return caseMemberMapper
     except:
         raise Exception
 
@@ -83,8 +82,7 @@ def queryAllCaseMemberMapperByUserId(userId, isRelated=True):
     
     try:
         caseMemberMapper: list[DiagnosingCaseMember] = dbSession.select(DiagnosingCaseMember, clause, parameter=params, isRelated=isRelated)
-        caseList: list[DiagnosingCase] = [i.caseId for i in caseMemberMapper]
-        return caseList
+        return caseMemberMapper
     except:
         raise Exception
     
@@ -235,7 +233,9 @@ def getCaseByCaseId(role = [TECHNICIAN, DOCTOR, ADMIN]):
         data = request.get_json()
         caseId = validateInput(data, "caseId", int)
         case = getCase(caseId=caseId)
-        return case.toDict()
+        caseMemberMapperList: list[DiagnosingCaseMember] = getCaseMemberMapper(caseId=caseId, getAll=True)
+        members = [mapper.userId for mapper in caseMemberMapperList]
+        return {"case": case.toDict(), "members": [member.toDict() for member in members]}
     except Exception as e:
         return {"isSuccess": False, "message": str(e)}
 
@@ -358,7 +358,8 @@ def getAllCaseMemberByCaseId():
         data = request.get_json()
         caseId = validateInput(data, "caseId", int)
         caseMemberMapper = getCaseMemberMapper(caseId=caseId, getAll=True)
-        return [i.toDict() for i in caseMemberMapper]
+        userList = [i.userId for i in caseMemberMapper]
+        return [i.toDict() for i in userList]
     except Exception as e:
         return {"isSuccess": False, "message": str(e)}
 
