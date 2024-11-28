@@ -125,7 +125,6 @@ const AddPatientsForm = ({ application }) => {
 
   return (
     <div className="form-container">
-      <h2>Add New Patient</h2>
       <Form onSubmit={handleSubmit} encType="multipart/form-data" >
         {renderFormField('hn', 'Hospital Number', 'text', null, false, "1234567")}
         {renderFormField('firstname', 'First Name')}
@@ -160,10 +159,3 @@ const AddPatientsForm = ({ application }) => {
   );
 };
 export default AddPatientsForm;
-
-
-// if (!selectedFile) {
-//   setErrors({ image: 'Please upload an image.' });
-//   setIsSubmitting(false);
-//   return;
-// }

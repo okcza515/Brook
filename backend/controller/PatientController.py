@@ -19,13 +19,9 @@ def allowed_file(filename):
 
 @route("/getPatient", methods=["GET"])
 def getAllPatients():
-    """
-    Handles fetching of all patients, optionally filtered by name, email, or other attributes.
-    """
     hn = request.args.get("hn", "")
     name = request.args.get("name", "")
     try:
-        # เรียกฟังก์ชันการดึงข้อมูลผู้ป่วย
         patients = getAllPatientsInfo(hn =hn, name=name)
         
         return jsonify({"isSuccess": True, "data": patients}), 200
@@ -34,9 +30,6 @@ def getAllPatients():
         return jsonify({"isSuccess": False, "message": "Error occurred while fetching patients."}), 500
 
 def getAllPatientsInfo(name="", hn=""):
-    """
-    Fetches all patients, optionally filters based on hn or name.
-    """
     db_session = getDBSession()
     clause = ""
     parameters = []
@@ -53,9 +46,8 @@ def getAllPatientsInfo(name="", hn=""):
         parameters.extend([f"%{name}%", f"%{name}%"])
 
     try:
-        # ใช้ select เพื่อดึงข้อมูลจาก table `patients`
+       
         patient_list = db_session.select(Patient, clause=clause, parameter=parameters)
-        # แปลงข้อมูลเป็น dictionary ตามที่ต้องการ
         return [patient.toDict() for patient in patient_list]
     except Exception as e:
         app.logger.error(f"Error in getAllPatientsInfo: {str(e)}")
@@ -76,12 +68,10 @@ def addPatient():
         if not data:
             return {'error': 'No data provided in the form.'}, 400
         
-        #print(f"Files in request: {request.files}")
         file = request.files.get('image')  
         if file and file.filename:
             if allowed_file(file.filename):
                 try:
-                    # ใช้ UUID เพื่อทำให้ชื่อไฟล์ไม่ซ้ำกัน
                     filename = f"{uuid4().hex}_{secure_filename(file.filename)}"
                     file_path = os.path.join(upload_folder, filename)
                     file.save(file_path)  
@@ -93,27 +83,14 @@ def addPatient():
                 return {'error': 'Invalid file type. Only PNG, JPG, and JPEG are allowed.'}, 400
         else:
             data['image'] = None
-
-        # print(f"Processed Data: {data}")
         
-        # gender_str = data.get('gender').lower() 
-        # if gender_str == 'male':
-        #     gender = Gender.MALE
-        # elif gender_str == 'female':
-        #     gender = Gender.FEMALE
-        # else:
-        #     return {'error': 'Invalid gender value. Please use "male" or "female".'}, 400
-        gender_str = data.get('gender')
-        if gender_str:
-            gender_str = gender_str.lower()
-            if gender_str == 'male':
-                gender = Gender.MALE
-            elif gender_str == 'female':
-                gender = Gender.FEMALE
-            else:
-                gender = None
+        gender_str = data.get('gender').lower() 
+        if gender_str == 'male':
+            gender = Gender.MALE
+        elif gender_str == 'female':
+            gender = Gender.FEMALE
         else:
-            gender = None
+            return {'error': 'Invalid gender value. Please use "male" or "female".'}, 400
 
         dateTimeInput = datetime.strptime(data.get('dateOfBirth'), '%Y-%m-%d')
         new_patient = Patient(
@@ -125,69 +102,45 @@ def addPatient():
             gender=gender,
             email=data.get('email'),
             image=data['image']
-            #image=data.get('image')
         )
 
-        # บันทึกข้อมูลลงฐานข้อมูล
         if session.insert(new_patient):
             return {'message': 'Patient added successfully'}, 200
         else:
             session.rollback()  
             return {'error': 'Failed to add patient.'}, 500
 
-
     except Exception as e:
-        # print(f"Error: {str(e)}")
         return {'error': str(e)}, 400
 
 @route("/deletePatientByHN", methods=["DELETE"])
 def deletePatientByHN():
+    dbSession = getDBSession()
     try:
         data = request.get_json()
         hn = data.get("hn")
 
-        # Debugging log
-        print(f"Received hn: {hn} (type: {type(hn)})")
+        if isinstance(hn, dict):
+            hn = hn.get("hn")
 
-        # Validate hn
         if not hn:
-            print("HN validation failed.")
             return jsonify({"success": False, "message": "Invalid or missing hospital number (hn)."}), 400
-        
-        # ตรวจสอบว่า hn เป็นตัวเลขหรือไม่ และแปลงเป็น int
         try:
-            hn = int(hn)  # แปลง hn เป็นตัวเลข
+            hn = int(hn)  
         except ValueError:
-            print("HN is not a valid number.")
             return jsonify({"success": False, "message": "Invalid hospital number (hn)."}), 400
 
-        # Fetch the database session
-        dbSession = getDBSession()
-        if not dbSession:
-            print("Database session could not be created.")
-            return jsonify({"success": False, "message": "Database session error."}), 500
-
-        # Query the patient record
-        patient = dbSession.query(Patient).filter_by(hn=hn).first()
-        if not patient:
-            print(f"Patient with HN {hn} not found.")
+        patientList  = dbSession.select(Patient, "WHERE hn=?",  parameter= [hn])
+        if not patientList:
             return jsonify({"success": False, "message": "Patient not found."}), 404
 
-        # Delete the patient record
-        try:
-            dbSession.delete(patient)
-            dbSession.commit()
-        except Exception as db_error:
-            print(f"Database commit error: {db_error}")
-            dbSession.rollback()
-            return jsonify({"success": False, "message": "Database transaction failed."}), 500
-
-        print(f"Patient with HN {hn} deleted successfully.")
+        dbSession.drop(patientList[0])
         return jsonify({"success": True, "message": "Patient deleted successfully."}), 200
 
     except Exception as e:
         print(f"Error deleting patient: {e}")
         return jsonify({"success": False, "message": "An error occurred while deleting the patient."}), 500
+
 ###############################################################
 # region this region is coded by nutchapong pramualsap 64070501092 that is doing case which is needed to check the patient
 # this may need to be refactored later by the group that has duty to do Patient

@@ -93,7 +93,7 @@ export class PatientHandler {
   validateForm() {
     this.errors = {};
 
-    const fieldsToValidate = ["hn", "firstname", "lastname", "telephone", "dateOfBirth"];
+    const fieldsToValidate = ["hn", "firstname", "lastname", "telephone", "dateOfBirth","gender"];
 
     fieldsToValidate.forEach((field) => {
       if (!this.formValue[field]) {
@@ -160,7 +160,6 @@ export class PatientHandler {
       return { success: false, errors: { general: "Network error. Please try again later." } };
     }
   }
-
   async getAllPatient() {
     try {
       const response = await fetch(`${this.rootURL}/getPatient`);
@@ -177,15 +176,12 @@ export class PatientHandler {
   }
   async deletePatientByHN(hn) {
     try {
-        // Debugging log
-        console.log("HN payload before sending to backend:", typeof hn, hn);
-
         const response = await fetch(`${this.rootURL}/deletePatientByHN`, {
             method: "DELETE",
             headers: {
                 "Content-Type": "application/json",
             },
-            body: JSON.stringify({ hn }), // Ensure hn is sent as JSON
+            body: JSON.stringify({ hn }), 
         });
 
         const result = await response.json();

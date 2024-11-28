@@ -45,19 +45,19 @@ const PatientPage = () => {
     if (!confirmDelete) return;
   
     try {
-      const result = await application.patientHandler.deletePatientByHN(hn);  // ส่ง hn ไปที่ backend
-      if (result.success) {
-        alert(result.message);
-        setPatients((prev) => prev.filter((patient) => patient.hn !== hn)); // Update UI
-      } else {
-        alert(`Failed to delete patient: ${result.message}`);
-      }
+        const result = await application.patientHandler.deletePatientByHN({ hn: hn });
+        if (result.success) {
+            alert(result.message);
+            setPatients((prev) => prev.filter((patient) => patient.hn !== hn));
+        } else {
+            alert(`Failed to delete patient: ${result.message}`);
+        }
     } catch (error) {
-      console.error("Error deleting patient:", error);
-      alert("An unexpected error occurred.");
+        console.error("Error deleting patient:", error);
+        alert("An unexpected error occurred.");
     }
-  };  
-
+};
+ 
   return (
     <div className={styles.page}>
       <div className={styles.headerContainer}>
@@ -70,12 +70,7 @@ const PatientPage = () => {
             <DialogHeader>
               <DialogTitle>Add New Patient</DialogTitle>
             </DialogHeader>
-            <AddPatientsForm application={application} className="dialog-form-container" />
-            <DialogFooter>
-              {/* <DialogClose asChild>
-                <Button>Close</Button>
-              </DialogClose> */}
-            </DialogFooter>
+              <AddPatientsForm application={application}/>
           </DialogContent>
         </Dialog>
       </div>
