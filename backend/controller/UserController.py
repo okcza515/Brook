@@ -250,11 +250,9 @@ def getUserByEmail():
 
 @route("/user/getAllUser", methods=["POST"])
 def getAllUser(role = ADMIN):
-    # if (not session.get('role') == role):
-    #     return {'isSuccess': False, 'message': 'You are not admin to perform this action.'}
-
-    dbSession = getDBSession()
     try:
+        checkPermission(expectedRole=role)
+        dbSession = getDBSession()
         userList: list[User] = dbSession.select(User, "")
         data = [i.toDict() for i in userList]
         for item in data:
@@ -269,7 +267,7 @@ def getAllUser(role = ADMIN):
 @route("/user/register", methods=["POST"])
 def register(role = ADMIN):    
     try:
-        # checkPermission(expectedRole=role)
+        checkPermission(expectedRole=role)
         data = request.get_json()
         user: User = User().fromDict(data)
         user.validate()
@@ -436,20 +434,7 @@ def getUserByName():
 @route("/user/getAllRole", methods = ["POST"])
 def getAllRole():
     return {role.name: role.value for role in UserRole}
-#############################################
 
-@route("/")
-def test():
-    ph = PasswordHasher()
-    doctorpwd1 = "doctor"
-    techpwd1 = "tech"
-    doctorpwd2 = "doctor"
-    techpwd2 = "tech"
-    hasheddoctorpwd1 = ph.hash(doctorpwd1)
-    hashedtechpwd1 = ph.hash(techpwd1)
-    hasheddoctorpwd2 = ph.hash(doctorpwd2)
-    hashedtechpwd2 = ph.hash(techpwd2)
-    return 'doctorpwd1'+hasheddoctorpwd1+'techpwd1'+hashedtechpwd1+'doctorpwd2'+hasheddoctorpwd2+'techpwd2'+hashedtechpwd2    
 #############################################
 # endregion
 #############################################

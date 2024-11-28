@@ -7,17 +7,19 @@ import Button from "../component/reusable/Button";
 import { useApplication } from "../ApplicationContext";
 import { UserRoleName } from "../config/userRole";
 
-export function LoginPage() {
-	const { application, userId, setRole, setUserId } = useApplication();
-	const [error, setError] = useState(null);
-	const [isLoading, setIsLoading] = useState(false);
+const LoginPage = () => {
 	const navigate = useNavigate();
 
+	const [error, setError] = useState(null);
+	const [isLoading, setIsLoading] = useState(false);
+
+	const { application, setRole, setUserId } = useApplication();
+
 	useEffect(() => {
-		if (userId) {
-			return navigate("/");
+		if (application.loginHandler.getStatus()) {
+			navigate("/");
 		}
-	});
+	}, []);
 
 	async function handleSubmitLogin(event) {
 		event.preventDefault();
@@ -51,7 +53,7 @@ export function LoginPage() {
 			setIsLoading(false);
 		}
 	}
-	if (!userId) {
+	if (!application.loginHandler.getStatus()) {
 		return (
 			<>
 				<form className={styles.loginForm} onSubmit={handleSubmitLogin}>
@@ -108,6 +110,6 @@ export function LoginPage() {
 			</>
 		);
 	}
-}
+};
 
 export default LoginPage;
