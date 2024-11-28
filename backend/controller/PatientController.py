@@ -11,6 +11,7 @@ import os
 from werkzeug.utils import secure_filename
 from flask import current_app as app
 from uuid import uuid4
+from brook.util.InputValidation import validateInput
 
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg'}
 def allowed_file(filename):
@@ -18,13 +19,9 @@ def allowed_file(filename):
 
 @route("/getPatient", methods=["GET"])
 def getAllPatients():
-    """
-    Handles fetching of all patients, optionally filtered by name, email, or other attributes.
-    """
     hn = request.args.get("hn", "")
     name = request.args.get("name", "")
     try:
-        # เรียกฟังก์ชันการดึงข้อมูลผู้ป่วย
         patients = getAllPatientsInfo(hn =hn, name=name)
         
         return jsonify({"isSuccess": True, "data": patients}), 200
@@ -33,9 +30,6 @@ def getAllPatients():
         return jsonify({"isSuccess": False, "message": "Error occurred while fetching patients."}), 500
 
 def getAllPatientsInfo(name="", hn=""):
-    """
-    Fetches all patients, optionally filters based on hn or name.
-    """
     db_session = getDBSession()
     clause = ""
     parameters = []
@@ -52,9 +46,8 @@ def getAllPatientsInfo(name="", hn=""):
         parameters.extend([f"%{name}%", f"%{name}%"])
 
     try:
-        # ใช้ select เพื่อดึงข้อมูลจาก table `patients`
+       
         patient_list = db_session.select(Patient, clause=clause, parameter=parameters)
-        # แปลงข้อมูลเป็น dictionary ตามที่ต้องการ
         return [patient.toDict() for patient in patient_list]
     except Exception as e:
         app.logger.error(f"Error in getAllPatientsInfo: {str(e)}")
@@ -75,12 +68,10 @@ def addPatient():
         if not data:
             return {'error': 'No data provided in the form.'}, 400
         
-        #print(f"Files in request: {request.files}")
         file = request.files.get('image')  
         if file and file.filename:
             if allowed_file(file.filename):
                 try:
-                    # ใช้ UUID เพื่อทำให้ชื่อไฟล์ไม่ซ้ำกัน
                     filename = f"{uuid4().hex}_{secure_filename(file.filename)}"
                     file_path = os.path.join(upload_folder, filename)
                     file.save(file_path)  
@@ -92,8 +83,6 @@ def addPatient():
                 return {'error': 'Invalid file type. Only PNG, JPG, and JPEG are allowed.'}, 400
         else:
             data['image'] = None
-
-        # print(f"Processed Data: {data}")
         
         gender_str = data.get('gender').lower() 
         if gender_str == 'male':
@@ -113,21 +102,66 @@ def addPatient():
             gender=gender,
             email=data.get('email'),
             image=data['image']
-            #image=data.get('image')
         )
 
-        # บันทึกข้อมูลลงฐานข้อมูล
         if session.insert(new_patient):
             return {'message': 'Patient added successfully'}, 200
         else:
             session.rollback()  
             return {'error': 'Failed to add patient.'}, 500
 
-
     except Exception as e:
-        # print(f"Error: {str(e)}")
         return {'error': str(e)}, 400
 
+@route("/deletePatientByHN", methods=["DELETE"])
+def deletePatientByHN():
+    dbSession = getDBSession()
+    try:
+        data = request.get_json()
+        hn = data.get("hn")
 
+        if isinstance(hn, dict):
+            hn = hn.get("hn")
 
+        if not hn:
+            return jsonify({"success": False, "message": "Invalid or missing hospital number (hn)."}), 400
+        try:
+            hn = int(hn)  
+        except ValueError:
+            return jsonify({"success": False, "message": "Invalid hospital number (hn)."}), 400
 
+        patientList  = dbSession.select(Patient, "WHERE hn=?",  parameter= [hn])
+        if not patientList:
+            return jsonify({"success": False, "message": "Patient not found."}), 404
+
+        dbSession.drop(patientList[0])
+        return jsonify({"success": True, "message": "Patient deleted successfully."}), 200
+
+    except Exception as e:
+        print(f"Error deleting patient: {e}")
+        return jsonify({"success": False, "message": "An error occurred while deleting the patient."}), 500
+
+###############################################################
+# region this region is coded by nutchapong pramualsap 64070501092 that is doing case which is needed to check the patient
+# this may need to be refactored later by the group that has duty to do Patient
+def queryPatientByPatientId(patientId):
+    dbSession = getDBSession()
+    try:
+        clause = "WHERE id=?"
+        params = [patientId]
+        patientList: list[Patient] = dbSession.select(Patient, clause, parameter=params)
+        return patientList
+    except:
+        raise Exception
+
+@route ('/patient/getPatientByPatientId', methods=['POST'])
+def getPatientByPatientId():
+    data = request.get_json()
+    try:
+        patientId = validateInput(data, "patientId", int)
+        patientList = queryPatientByPatientId(patientId)
+    except Exception as e:
+        return {'isSuccess': False, 'message': str(e)}
+    return patientList[0].toDict()
+# endregion
+###############################################################
