@@ -58,7 +58,6 @@ def getAllPatientsInfo(name="", hn=""):
             elif patient_data.get("gender") == Gender.FEMALE:
                 patient_data["gender"] = "female"
 
-            # อ่านและแปลง path ของภาพเป็น Base64
             if patient_data.get("image") and os.path.isfile(patient_data["image"]):
                 try:
                     with open(patient_data["image"], "rb") as image_file:
@@ -66,7 +65,7 @@ def getAllPatientsInfo(name="", hn=""):
                         patient_data["image"] = f"data:image/jpeg;base64,{encoded_image}"  # แปลงเป็น Base64
                 except Exception as e:
                     app.logger.error(f"Error reading image file: {str(e)}")
-                    patient_data["image"] = None  # ถ้าอ่านไม่ได้ ให้ตั้งเป็น None
+                    patient_data["image"] = None  
 
             patients.append(patient_data)
 
