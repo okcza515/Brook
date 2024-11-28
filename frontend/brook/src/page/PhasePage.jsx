@@ -17,13 +17,13 @@ import { Input } from "../component/reusable/Input";
 import { env } from "../config/env";
 import { useApplication } from "../ApplicationContext";
 
-const PhasePage = () => {
+const PhasePage = ({ caseDetails }) => {
+	console.log({caseDetails})
+	const { application } = useApplication();
 	const [phases, setPhases] = useState([]);
 	const [dialogOpen, setDialogOpen] = useState(false);
 	const [dialogInput, setDialogInput] = useState("");
 	const [error, setError] = useState(""); // State for validation error message
-
-	const application = useApplication();
 
 	useEffect(() => {
 		// ฟังก์ชัน fetch ข้อมูลจาก API
