@@ -6,7 +6,8 @@ const CaseDetails = () => {
 	const { application } = useApplication();
 	const [caseDetails, setCaseDetails] = useState();
 	const { caseId } = useParams();
-
+	const [isLoading, setisLoading] = useState(true)
+	
 	useEffect(() => {
 		async function fetchData() {
 			try {
@@ -15,13 +16,18 @@ const CaseDetails = () => {
 			} catch (error) {
 				console.log("Error fetching patient:", error);
 			}
+			setisLoading(false)
 		}
 
 		fetchData();
 	}, [caseId]);
 
-	if (!caseDetails) {
+	if (isLoading) {
 		return <div>Loading case details...</div>;
+	}
+
+	if (!caseDetails) {
+		return <div>no case details</div>;
 	}
 
 	return (
