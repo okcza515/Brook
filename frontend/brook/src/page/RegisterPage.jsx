@@ -6,7 +6,7 @@ import { Input } from "../component/reusable/Input";
 import Button from "../component/reusable/Button";
 import { useApplication } from "../ApplicationContext";
 
-export function RegisterPage() {
+const RegisterPage = () => {
 	const { application, userId } = useApplication();
 	const [error, setError] = useState(null);
 	const [isLoading, setIsLoading] = useState(false);
@@ -139,4 +139,6 @@ export function RegisterPage() {
 			</>
 		);
 	}
-}
+};
+
+export default RegisterPage;
