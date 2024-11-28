@@ -5,6 +5,7 @@ export class PhaseHandler {
 		this.apiUrl = apiUrl;
 	}
 
+	// Success
 	async getAllPhase() {
 		try {
 			const response = await fetch(
@@ -16,7 +17,7 @@ export class PhaseHandler {
 					},
 				}
 			);
-			// console.log(response);
+			console.log("from Phase Handler",response);
 			if (!response.ok) {
 				throw new Error("Error fetching tasks");
 			}
@@ -29,6 +30,7 @@ export class PhaseHandler {
 		}
 	}
 
+	// Not Success
 	async addPhase(dialogInput) {
 		if (dialogInput.trim()) {
 			const newPhase = {
@@ -63,6 +65,7 @@ export class PhaseHandler {
 		}
 	}
 
+	// Not Success
 	async deletePhase(id) {
 		try {
 			// แสดงการยืนยันก่อนลบ
