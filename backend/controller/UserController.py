@@ -42,7 +42,7 @@ def queryUserByEmail(email, isRelated=False, hasChildren=False):
         userList: list[User] = dbSession.select(User, clause, parameter=params, limit=1, isRelated=isRelated, hasChildren=hasChildren)
         return userList
     except:
-        return {"isSuccess": False, "message": "Select User failed(dbSession.select error)!"}
+        raise Exception
     
 def queryUserByUserId(userId, isRelated=False, hasChildren=False):
     dbSession = getDBSession()
@@ -52,7 +52,7 @@ def queryUserByUserId(userId, isRelated=False, hasChildren=False):
         userList: list[User] = dbSession.select(User, clause, parameter=params, limit=1, isRelated=isRelated, hasChildren=hasChildren)
         return userList
     except:
-        return {"isSuccess": False, "message": "Select User failed(dbSession.select error)!"}
+        raise Exception
 
 def queryUserByName(name, isRelated=False, hasChildren=False):
     dbSession = getDBSession()
@@ -63,7 +63,7 @@ def queryUserByName(name, isRelated=False, hasChildren=False):
         userList: list[User] = dbSession.select(User, clause, parameter=params, isRelated=isRelated, hasChildren=hasChildren)
         return userList
     except:
-        return {"isSuccess": False, "message": "Select User failed(dbSession.select error)!"}
+        raise Exception
     
 def generateOtp():
     return ''.join(random.choices(string.digits, k=6))
