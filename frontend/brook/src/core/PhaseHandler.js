@@ -32,6 +32,7 @@ export class PhaseHandler {
 
 	// Not Success
 	async addPhase(dialogInput) {
+		console.log("call addPhase success")
 		if (dialogInput.trim()) {
 			const newPhase = {
 				phaseName: dialogInput, // Only include phaseName
@@ -57,6 +58,7 @@ export class PhaseHandler {
 					);
 					throw new Error("Error creating task");
 				}
+				window.location.reload();
 				return await response.json();
 			} catch (error) {
 				console.error("Error creating task:", error);
