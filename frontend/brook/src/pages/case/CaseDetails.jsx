@@ -6,23 +6,28 @@ const CaseDetails = () => {
 	const { application } = useApplication();
 	const [caseDetails, setCaseDetails] = useState();
 	const { caseId } = useParams();
-
+	const [isLoading, setisLoading] = useState(true)
+	
 	useEffect(() => {
 		async function fetchData() {
 			try {
 				const caseData = await application.caseHandler.getCaseByCaseId(caseId);
-				console.log({ caseData });
-				setCaseDetails(caseData);
+				setCaseDetails(caseData.case);
 			} catch (error) {
 				console.log("Error fetching patient:", error);
 			}
+			setisLoading(false)
 		}
 
 		fetchData();
 	}, [caseId]);
 
-	if (!caseDetails) {
+	if (isLoading) {
 		return <div>Loading case details...</div>;
+	}
+
+	if (!caseDetails) {
+		return <div>no case details</div>;
 	}
 
 	return (
@@ -37,8 +42,10 @@ const CaseDetails = () => {
 				<li>
 					members :
 					<ul>
-						{caseDetails.members?.map((m) => (
-							<li>{m}</li>
+						{caseDetails.members?.map((member, index) => (
+							<li key={member.id}>
+								<li>member {index+1} : firstname: {member.firstName}, lastname: {member.lastName}, technician id: {member.id}</li>
+							</li>
 						))}
 					</ul>
 				</li>

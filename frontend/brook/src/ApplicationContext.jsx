@@ -5,8 +5,21 @@ import { BrookApplication } from "./core/BrookApplication";
 const ApplicationContext = createContext();
 
 export const ApplicationProvider = ({ application, children }) => {
-	const [role, setRole] = useState(localStorage.getItem("role") || "");
-	const [userId, setUserId] = useState(localStorage.getItem("userId") || "");
+	const [role, setRoleState] = useState(localStorage.getItem("role") || "");
+	const [userId, setUserIdState] = useState(
+		localStorage.getItem("userId") || ""
+	);
+
+	const setRole = (value) => {
+		setRoleState(value);
+		localStorage.setItem("role", value);
+	};
+
+	const setUserId = (value) => {
+		setUserIdState(value);
+		localStorage.setItem("userId", value);
+	};
+	
 	return (
 		<ApplicationContext.Provider
 			value={{ application, role, setRole, userId, setUserId }}

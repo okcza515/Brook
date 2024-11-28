@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import styles from "../styles/auth.module.css";
 import { Input } from "../component/reusable/Input";
@@ -8,10 +8,16 @@ import { useApplication } from "../ApplicationContext";
 import { UserRoleName } from "../config/userRole";
 
 export function LoginPage() {
-	const { application, setRole, setUserId } = useApplication();
+	const { application, userId, setRole, setUserId } = useApplication();
 	const [error, setError] = useState(null);
 	const [isLoading, setIsLoading] = useState(false);
 	const navigate = useNavigate();
+
+	useEffect(() => {
+		if (userId) {
+			return navigate("/");
+		}
+	});
 
 	async function handleSubmitLogin(event) {
 		event.preventDefault();
@@ -28,10 +34,8 @@ export function LoginPage() {
 
 			if (response && response.isSuccess) {
 				console.log("Login successful", response);
-
-				const role = UserRoleName[response.user.role] || "missing role";
-
-				setUserId(response.user.id);
+				const role = UserRoleName[response.role] || "missing role";
+				setUserId(response.userId.toString());
 				setRole(role);
 				navigate("/");
 				console.log("navigated to homepage");
@@ -47,59 +51,63 @@ export function LoginPage() {
 			setIsLoading(false);
 		}
 	}
+	if (!userId) {
+		return (
+			<>
+				<form className={styles.loginForm} onSubmit={handleSubmitLogin}>
+					<div className={styles.container}>
+						<h1>Login</h1>
+						<Label htmlFor="email">Email</Label>
+						<Input
+							id="email"
+							name="email"
+							type="email"
+							placeholder="Email"
+							maxLength={64}
+							required
+						/>
+						<Label htmlFor="password">Password</Label>
+						<Input
+							id="password"
+							name="password"
+							type="password"
+							placeholder="Password"
+							maxLength={128}
+							required
+						/>
+						<Link
+							to="/reset-password"
+							className={styles.forgotPassword}
+						>
+							Forgot password?
+						</Link>
 
-	return (
-		<>
-			<form className={styles.loginForm} onSubmit={handleSubmitLogin}>
-				<div className={styles.container}>
-					<h1>Login</h1>
-					<Label htmlFor="email">Email</Label>
-					<Input
-						id="email"
-						name="email"
-						type="email"
-						placeholder="Email"
-						maxLength={64}
-						required
-					/>
-					<Label htmlFor="password">Password</Label>
-					<Input
-						id="password"
-						name="password"
-						type="password"
-						placeholder="Password"
-						maxLength={128}
-						required
-					/>
-					<Link
-						to="/reset-password"
-						className={styles.forgotPassword}
-					>
-						Forgot password?
-					</Link>
+						<Button
+							className={styles.loginButton}
+							type="submit"
+							disabled={isLoading}
+						>
+							{isLoading ? "Logging in..." : "Log in"}
+						</Button>
 
-					<Button
-						className={styles.loginButton}
-						type="submit"
-						disabled={isLoading}
-					>
-						{isLoading ? "Logging in..." : "Log in"}
-					</Button>
+						{error && <div className={styles.error}>{error}</div>}
 
-					{error && <div className={styles.error}>{error}</div>}
-
-					<div className={styles.footer}>
-						<p>
-							Don't have an account?{" "}
-							<Link to="/register" className={styles.register}>
-								Register
-							</Link>
-						</p>
+						<div className={styles.footer}>
+							<p>
+								Don't have an account?{" "}
+								<Link
+									to="/register"
+									className={styles.register}
+								>
+									Register
+								</Link>
+							</p>
+						</div>
 					</div>
-				</div>
-			</form>
-		</>
-	);
+				</form>
+			</>
+		);
+	}
 }
 
 export default LoginPage;
