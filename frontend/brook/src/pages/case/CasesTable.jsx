@@ -78,7 +78,6 @@ export function CasesTable({ patient }) {
 
 	const handleAddCaseFormSubmit = async (event) => {
 		event.preventDefault();
-
 		try {
 			const newCaseData = {
 				patientId: patient.id,
@@ -91,30 +90,35 @@ export function CasesTable({ patient }) {
 				newCaseData
 			);
 
-			await Promise.all([
-				application.caseHandler.addCaseMember({
-					caseId: addedCase.id,
-					userId: selectedTechnicians,
-					isMember: 1,
-				}),
-				...selectedTechnicians.map((technicianId) =>
-					application.caseHandler.addCaseMember({
-						caseId: addedCase.id,
-						userId: Number(technicianId),
-						isMember: 1,
-					})
-				),
-			]);
+			if (!addedCase) {
+				throw new Error("Added new case failed. No case Added.");
+			}
+			if ("isSuccess" in addedCase && addedCase.isSuccess === false) {
+				throw new Error(addedCase.message);
+			}
 
+			const membersAdded = [];
+
+			if (selectedTechnicians.length > 0) {
+				for (const techId of selectedTechnicians) {
+					const addedResponse =
+						await application.caseHandler.addCaseMember({
+							caseId: addedCase.case.id,
+							userId: Number(techId),
+							isMember: 1,
+						});
+					membersAdded.push({
+						caseId: addedCase.case.id,
+						userId: Number(techId),
+						response: addedResponse,
+					});
+				}
+			}
+			console.log({ membersAdded });
 			setCases([...cases, addedCase]);
 
 			setMembers((prevMembers) => [
 				...prevMembers,
-				{
-					caseId: addedCase.id,
-					userId: selectedTechnicians,
-					isMember: 1,
-				},
 				...selectedTechnicians.map((technicianId) => ({
 					caseId: addedCase.id,
 					userId: technicianId,
@@ -128,6 +132,8 @@ export function CasesTable({ patient }) {
 			setSelectedTechnicians([]);
 		} catch (error) {
 			setError("Failed to add case. Please try again.");
+			alert(error.message);
+			console.log({ error });
 		}
 	};
 
@@ -140,16 +146,11 @@ export function CasesTable({ patient }) {
 					);
 				setCases(caseData);
 
-				const role = await application.userHandler.getAllRole();
-				const userData = await application.userHandler.getAllUser();
+				const options =
+					await application.caseHandler.getAddCaseOptions();
 
-				const doctors = await application.doctorHandler.getAllDoctor();
-				setDoctors(doctors);
-
-				const technicians = userData.filter(
-					(user) => user.role === role["TECHNICIAN"]
-				);
-				setTechnicians(technicians);
+				setDoctors(options.doctors);
+				setTechnicians(options.technicians);
 
 				// const memberData = await application.memberHandler.getAllMembers();
 				// setMembers(memberData);
@@ -218,7 +219,8 @@ export function CasesTable({ patient }) {
 												key={doctor.id}
 												value={doctor.id}
 											>
-												{doctor.id}
+												{doctor.id}: {doctor.firstName}{" "}
+												{doctor.lastName}
 											</SelectItem>
 										))}
 									</SelectContent>
@@ -233,7 +235,9 @@ export function CasesTable({ patient }) {
 												t.id.toString() === technicianId
 										);
 										return (
-											<div key={technicianId}>
+											<div
+												key={`Technician${technicianId}`}
+											>
 												{technician
 													? technician.id
 													: "Technician not found"}
@@ -249,10 +253,12 @@ export function CasesTable({ patient }) {
 									<option value="">--Select--</option>
 									{technicians.map((technician) => (
 										<option
-											key={technician.id}
+											key={`TechnicianOption${technician.id}`}
 											value={technician.id}
 										>
-											{technician.id}
+											{technician.id}:{" "}
+											{technician.firstName}{" "}
+											{technician.lastName}
 										</option>
 									))}
 								</select>
@@ -285,8 +291,8 @@ export function CasesTable({ patient }) {
 						<Table>
 							<TableHeader>
 								<TableRow>
-									{headers.map((header, index) => (
-										<TableHead key={index}>
+									{headers.map((header) => (
+										<TableHead key={`header${header}`}>
 											{header}
 										</TableHead>
 									))}
