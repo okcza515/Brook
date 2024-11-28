@@ -7,7 +7,15 @@ import {
 	TableHead,
 	TableCell,
 } from "../../component/reusable/Table";
+import {
+	Dialog,
+	DialogTrigger,
+	DialogContent,
+	DialogHeader,
+	DialogTitle,
+} from "../../component/reusable/Dialog";
 import styles from "../../styles/page.module.css";
+import EditPatientsForm from "../../component/Patient/EditForm";
 
 export const PatientsTable = ({ patients, handleDelete, handleEdit, onRowClick }) => {
 	const headers = [
@@ -24,6 +32,22 @@ export const PatientsTable = ({ patients, handleDelete, handleEdit, onRowClick }
 	if (patients.length === 0 || !patients) {
 		return <>No Patients Found for now</>;
 	}
+	
+	const EditPatientsInfo = () => {
+		return (
+			<Dialog>
+				<DialogTrigger asChild>
+					<Button>Edit</Button>
+				</DialogTrigger>
+				<DialogContent>
+					<DialogHeader>
+						<DialogTitle>Edit Patient</DialogTitle>
+					</DialogHeader>
+					<EditPatientsForm />
+				</DialogContent>
+			</Dialog>
+		);
+	};
 
 	return (
 		<Table>
@@ -62,13 +86,7 @@ export const PatientsTable = ({ patients, handleDelete, handleEdit, onRowClick }
 						</TableCell>
 						<TableCell>
 						<div className={styles.actionButtons}>
-        					<Button
-           						type="button"
-            					className={styles.editButton}
-            					onClick={() => handleEdit(patient)}
-        					>
-            					Edit
-        					</Button>
+        					<EditPatientsInfo />
         					<Button
             					type="button"
             					className={styles.deleteButton}

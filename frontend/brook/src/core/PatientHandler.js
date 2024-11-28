@@ -253,12 +253,6 @@ export class PatientHandler {
 			return { success: false, message: error.message };
 		}
 }
-			return { success: true, message: result.message };
-		} catch (error) {
-			console.error("Error deleting patient:", error);
-			return { success: false, message: error.message };
-		}
-	}
 
 async getPatientByPatientId(patientId) {
   try {
