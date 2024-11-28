@@ -1,6 +1,7 @@
 import { useApplication } from "../../ApplicationContext";
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
+import PhasePage from "../../page/PhasePage";
 
 const CaseDetails = () => {
 	const { application } = useApplication();
@@ -55,8 +56,7 @@ const CaseDetails = () => {
 				<li>status :{caseDetails.status}</li>
 				<li>title :{caseDetails.title}</li>
 			</ul>
-			{/* <PhasesTable /> */} 
-			{/* change to your phasePage*/}
+			<PhasePage caseDetails={caseDetails}/>
 		</>
 	);
 };

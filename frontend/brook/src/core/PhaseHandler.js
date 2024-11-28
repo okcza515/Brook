@@ -10,7 +10,7 @@ export class PhaseHandler {
 		console.log("begin call")
 		try {
 			const response = await fetch(
-				`${env.REACT_APP_API_PATH}/phase/getAllPhase`,
+				`${this.apiUrl}/phase/getAllPhase`,
 				{
 					method: "GET",
 					headers: {
@@ -41,7 +41,7 @@ export class PhaseHandler {
 
 			try {
 				const response = await fetch(
-					`${env.REACT_APP_API_PATH}/phase/createPhase`,
+					`${this.apiUrl}/phase/createPhase`,
 					{
 						method: "POST",
 						headers: {
@@ -82,7 +82,7 @@ export class PhaseHandler {
 			}
 			// ส่งคำขอ DELETE ไปยัง Flask API
 			const response = await fetch(
-				`${env.REACT_APP_API_PATH}/phase/delete/${id}`,
+				`${this.apiUrl}/phase/delete/${id}`,
 				{
 					method: "DELETE", // ใช้ HTTP method DELETE
 				}
