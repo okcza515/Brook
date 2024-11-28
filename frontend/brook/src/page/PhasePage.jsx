@@ -23,17 +23,13 @@ const PhasePage = () => {
 	const [dialogOpen, setDialogOpen] = useState(false);
 	const [dialogInput, setDialogInput] = useState("");
 
+	const application = useApplication();
+
 	useEffect(() => {
 		// ฟังก์ชัน fetch ข้อมูลจาก API
 		const fetchPhases = async () => {
 		  try {
-			const response = await fetch(`${env.REACT_APP_API_PATH}/phase/getAllPhase`);
-			// const response = await fetch(`http://127.0.0.1:5000/phase/getAllPhase`);
-			if (!response.ok) {
-			  throw new Error('Failed to fetch phases');
-			}
-			const data = await response.json();
-			// แปลงข้อมูลจาก API ให้ตรงกับข้อมูลที่ต้องการ
+			const data = await application.phaseHandler.getAllPhase();
 			const formattedPhases = data.map(phase => ({
 			  id: phase.id,
 			  title: phase.phaseName,
