@@ -13,7 +13,7 @@ import "../../src/styles/TaskPage.css";
 import { useApplication } from "../ApplicationContext";
 
 const TaskPage = () => {
-	const application = useApplication();
+	const { application } = useApplication();
 
 	const TaskPriority = {
 		1: { label: "URGENT", color: "#dc3545" },

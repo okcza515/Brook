@@ -7,6 +7,7 @@ export class LoginHandler {
 	// User Login
 	async login(email, password) {
 		try {
+			console.log(this.apiUrl);
 			const response = await fetch(`${this.apiUrl}/user/login`, {
 				method: "POST",
 				headers: {

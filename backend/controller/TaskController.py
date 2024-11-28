@@ -4,221 +4,229 @@ from brook.model.User import User
 from brook.model.Phase import Phase
 from brook.model.DiagnosingCase import DiagnosingCase
 from brook.model.Task import Task
-from flask import send_file, jsonify
+from flask import request, jsonify
+import json
+import logging
 from datetime import datetime
+from brook.model.UserRole import UserRole, GUEST, TECHNICIAN, DOCTOR, ADMIN
 from brook.util.DatabaseUtil import getDBSession
 from xerial.DateTimeColumn import DateTimeColumn
 from brook.util.Router import route
-from brook.model.UserRole import UserRole, GUEST, TECHNICIAN, DOCTOR, ADMIN
 from brook.util.InputValidation import validateInput
 from brook.controller.UserController import checkPermission
 
-
-@route("/task/queryAllTasks")                        
-def queryTask():
-    session = getDBSession()
-    taskList: list[Task] = session.select(Task, "")
-    return [i.toDict() for i in taskList]
-
-
-
-@route("/task/createTask", methods=["POST"]) 
-def createTask(): 
-    # try:
-    #     checkPermission(expectedRole=role[0])  # ตรวจสอบ role แรก
-    # except:
-    #     checkPermission(expectedRole=role[1])  # หากไม่ผ่าน ตรวจสอบ role ที่สอง
-    session = getDBSession()
-    data = request.get_json()
-
-    task: Task = Task().fromDict(data)
-    task.validate()
-
-    print(f"Received input: taskId={task.id}, taskName={task.taskName}, priority={task.priority}, parentTaskId={task.parentTaskId}, assignTo={task.assignTo}")
-    if task.parentTaskId:
-        newTask = Task().fromDict({
-            "taskID": task.id,
-            "taskName": task.taskName,
-            "description": task.description,
-            "priority": task.priority,
-            "status": task.status,
-            "isSubTask": task.isSubTask, 
-            "parentTaskId": task.parentTaskId,
-            "assignTo": task.assignTo,
-            "phaseId": task.phaseId,
-            "diagnosingCaseId": task.diagnosingCaseId,
-        })
-    else :
-        newTask = Task().fromDict({
-            "taskID": task.id,
-            "taskName": task.taskName,
-            "description": task.description,
-            "priority": task.priority,
-            "status": task.status,
-            "isSubTask": task.isSubTask, 
-            "assignTo": task.assignTo,
-            "phaseId": task.phaseId,
-            "diagnosingCaseId": task.diagnosingCaseId,
-        })
-        # Insert the new Phase into the database
-    if session.insert(newTask):  # Checks if the insertion is successful
-        return {'isSuccess': True, 'message': 'Task created successfully!'}
-    else:
-        return {'isSuccess': False, 'message': 'Failed to create Task!'}
-    
-@route('/task/editTask', methods=['POST'])
-def editTask(): 
-    # try:
-    #     checkPermission(expectedRole=role[0])  # ตรวจสอบ role แรก
-    # except:
-    #     checkPermission(expectedRole=role[1])  # หากไม่ผ่าน ตรวจสอบ role ที่สอง
-    session = getDBSession()  
+#################################################
+# region :function that are not called by  but used in backend
+def queryAllTask():
+    dbSession = getDBSession()
     try:
+        taskList: list[Task] = dbSession.select(Task, "")
+        return taskList
+    except:
+        raise Exception("Error querying all tasks")
+
+def queryAllTaskByUserId(userId, isRelated=True):
+    dbSession = getDBSession()
+    clause = "WHERE assignTo=?"
+    params = [userId]
+    
+    try:
+        taskList: list[Task] = dbSession.select(Task, clause, parameter=params, isRelated=isRelated)
+        return taskList
+    except:
+        raise Exception(f"Error querying tasks for userId: {userId}")
+
+def queryAllTaskByPhaseId(phaseId):
+    dbSession = getDBSession()
+    clause = "WHERE phaseId=?"
+    params = [phaseId]
+    
+    try:
+        taskList: list[Task] = dbSession.select(Task, clause, parameter=params)
+        return taskList
+    except:
+        raise Exception(f"Error querying tasks for phaseId: {phaseId}")
+
+def queryTaskMemberMapper(taskId, userId):
+    dbSession = getDBSession()
+    clause = "WHERE diagnosingCaseId=? AND assignTo=?"
+    params = [taskId, userId]
+    
+    try:
+        taskMemberMapper: list[Task] = dbSession.select(Task, clause, parameter=params)
+        return taskMemberMapper
+    except:
+        raise Exception("Error querying task member mapper")
+
+def queryAllTaskMemberMapperByTaskId(taskId, isRelated=True):
+    dbSession = getDBSession()
+    clause = "WHERE diagnosingCaseId=?"
+    params = [taskId]
+    
+    try:
+        taskMemberMapper: list[Task] = dbSession.select(Task, clause, parameter=params, isRelated=isRelated)
+        userList: list[User] = [i.assignTo for i in taskMemberMapper]  # รายการผู้ใช้ที่มอบหมายงานนี้
+        return userList
+    except:
+        raise Exception(f"Error querying task members for taskId: {taskId}")
+
+def queryAllTaskMemberMapperByUserId(userId, isRelated=True):
+    dbSession = getDBSession()
+    clause = "WHERE assignTo=?"
+    params = [userId]
+    
+    try:
+        taskMemberMapper: list[Task] = dbSession.select(Task, clause, parameter=params, isRelated=isRelated)
+        taskList: list[Task] = [i.id for i in taskMemberMapper]
+        return taskList
+    except:
+        raise Exception(f"Error querying task members for userId: {userId}")
+
+
+def queryAllTaskByAssignTo(assignTo):
+    dbSession = getDBSession()
+    clause = "WHERE assignTo=?"
+    params = [assignTo]
+    
+    try:
+        taskList: list[Task] = dbSession.select(Task, clause, parameter=params)
+        return taskList
+    except:
+        raise Exception(f"Error querying tasks for assignTo: {assignTo}")
+
+def queryTaskByTaskId(taskId, isRelated=False, hasChildren=False):
+    dbSession = getDBSession()
+    try:
+        taskList: list[Task] = dbSession.select(Task, "WHERE id=?", parameter=[taskId], isRelated=isRelated, hasChildren=hasChildren)
+        return taskList
+    except:
+        raise Exception(f"Error querying task by taskId: {taskId}")
+
+def getTask(getAll=False, getIndex=0, taskId=None, userId=None, phaseId=None,
+            shouldExist=True, errorMessage=None):
+    if taskId:
+        taskList: list[Task] = queryTaskByTaskId(taskId)
+    elif userId:
+        taskList: list[Task] = queryAllTaskByUserId(userId)
+    elif phaseId:
+        taskList: list[Task] = queryAllTaskByPhaseId(phaseId)
+    elif getAll:
+        taskList: list[Task] = queryAllTask()
+    else:
+        raise Exception("Please provide either taskId or userId or phaseId (or getAll=True)")
+    
+    taskFound = bool(taskList)
+    
+    if shouldExist and not taskFound:
+        raise Exception(errorMessage if errorMessage else 'Task not found')
+    elif not shouldExist and taskFound:
+        raise Exception(errorMessage if errorMessage else 'Task already exists')
+    
+    return taskList if getAll else taskList[getIndex] if taskFound else None
+
+def getTaskMemberMapper(getAll=False, getIndex=0, taskId=None, userId=None,
+                         shouldExist=True, errorMessage=None):
+    if taskId and userId:
+        taskMemberMapperList: list[Task] = queryTaskMemberMapper(taskId, userId)
+    elif taskId:
+        taskMemberMapperList: list[Task] = queryAllTaskMemberMapperByTaskId(taskId)
+    elif userId:
+        taskMemberMapperList: list[Task] = queryAllTaskMemberMapperByUserId(userId)
+    else:
+        raise Exception("Please provide taskId or userId")
+    
+    taskMemberMapperFound = bool(taskMemberMapperList)
+    
+    if shouldExist and not taskMemberMapperFound:
+        raise Exception(errorMessage if errorMessage else 'TaskMemberMapper not found')
+    elif not shouldExist and taskMemberMapperFound:
+        raise Exception(errorMessage if errorMessage else 'TaskMemberMapper already exists')
+    
+    return taskMemberMapperList if getAll else taskMemberMapperList[getIndex] if taskMemberMapperFound else None
+
+# endregion
+#################################################
+
+@route("/task/getAllTask", methods=["POST"])
+def getAllTask(role=[TECHNICIAN, DOCTOR, ADMIN]):
+    try:
+        checkPermission(expectedRole=role)
+        taskList = getTask(getAll=True)  # ดึงข้อมูล Task ทั้งหมด
+        return [task.toDict() for task in taskList]
+    except Exception as e:
+        return {"isSuccess": False, "message": str(e)}
+
+@route("/task/getAllTaskByPhaseId", methods=["POST"])
+def getAllTaskByPhaseId(role=[TECHNICIAN, ADMIN]):
+    try:
+        checkPermission(expectedRole=role)
         data = request.get_json()
-        task: Task = Task().fromDict(data)
+        phaseId = validateInput(data, "phaseId", int)
+        taskList = getTask(phaseId=phaseId, getAll=True)  # ดึง Task ที่เกี่ยวข้องกับ phaseId
+        return [task.toDict() for task in taskList]
+    except Exception as e:
+        return {"isSuccess": False, "message": str(e)}
+
+@route("/task/getAllTaskByUserId", methods=["POST"])
+def getAllTaskByUserId(role=[TECHNICIAN, ADMIN]):
+    try:
+        checkPermission(expectedRole=role)
+        data = request.get_json()
+        userId = validateInput(data, "userId", int)
+        taskList = getTask(userId=userId, getAll=True)  # ดึง Task โดยใช้ userId
+        return [task.toDict() for task in taskList]
+    except Exception as e:
+        return {"isSuccess": False, "message": str(e)}
+
+@route("/task/getAllTaskByAssignTo", methods=["POST"])
+def getAllTaskByAssignTo(role=[TECHNICIAN, ADMIN]):
+    try:
+        checkPermission(expectedRole=role)
+        data = request.get_json()
+        assignTo = validateInput(data, "assignTo", int)
+        taskList = getTask(assignTo=assignTo, getAll=True)  # ดึง Task ที่มอบหมายให้กับ assignTo
+        return [task.toDict() for task in taskList]
+    except Exception as e:
+        return {"isSuccess": False, "message": str(e)}
+
+@route("/task/createTask", methods=["POST"])
+def createTask(role=[TECHNICIAN, ADMIN, DOCTOR]):
+    try:
+        checkPermission(expectedRole=role)
+        data = request.get_json()
+        task = Task().fromDict(data)  # สร้าง Task จากข้อมูลที่ส่งมา
         task.validate()
 
-        if not task.id:
-            return ({'isSuccess': False, 'message': 'Task ID is required!'})
-        try:
-            taskId = int(task.id)
-        except ValueError:
-            return {'isSuccess': False, 'message': 'Invalid Task ID! Must be an integer.'}
-        taskToUpdate = session.selectByID(Task, ID=taskId)
-        if not taskToUpdate:
-            return {'isSuccess': False, 'message': f'Task with ID {taskId} not found!'}
-        if task.taskName is not None:
-            taskToUpdate.taskName = task.taskName
-        if task.description is not None:
-            taskToUpdate.description = task.description
-        if task.phaseId is not None:
-            taskToUpdate.phaseId = int(task.phaseId)
-        if task.diagnosingCaseId is not None:
-            taskToUpdate.diagnosingCaseId = int(task.diagnosingCaseId)
-        if task.assignTo is not None:
-            taskToUpdate.assignTo = task.assignTo    
-        if task.status is not None:
-            try:
-                status = int(task.status)
-                if status < 1 or status > 3:
-                    return {'isSuccess': False, 'message': 'Status must be between 1 and 3!'}
-                taskToUpdate.status = status
-            except ValueError:
-                return {'isSuccess': False, 'message': 'Status must be an integer!'}
-        if task.priority is not None:
-            try:
-                priority = int(task.priority)
-                if priority < 1 or priority > 4:
-                    return{'isSuccess': False, 'message': 'Priority must be between 1 and 3!'}
-                taskToUpdate.priority = priority
-            except ValueError:
-                return {'isSuccess': False, 'message': 'Priority must be an integer!'}
-        session.update(taskToUpdate)
-        return{'isSuccess': True, 'message': 'Task updated successfully!'}
+        dbSession = getDBSession()
+        dbSession.insert(task)  # บันทึก Task ลงในฐานข้อมูล
+        return {'isSuccess': True, 'message': 'Task created successfully!', 'task': task.toDict()}
     except Exception as e:
-        return {'isSuccess': False, 'message': f'Internal Server Error: {str(e)}'}
+        return {"isSuccess": False, "message": str(e)}
 
-@route('/task/delete/<int:id>', methods=['DELETE'])
-def deleteTask(id):  # , role = [TECHNICIAN, ADMIN]
-    session = getDBSession()
+@route("/task/editTask", methods=["POST"])
+def editTask(role=[TECHNICIAN, ADMIN]):
     try:
-        # Validate the input ID
-        taskId = validateInput({"id": id}, "id", int)
+        checkPermission(expectedRole=role)
+        data = request.get_json()
+        taskId = validateInput(data, "id", int)
+        task = getTask(taskId=taskId)  # ดึง Task ที่ต้องการแก้ไข
+        task.fromDict(data)  # อัปเดตข้อมูล Task
+        task.validate()
 
-        # Check if the task exists
-        taskToDelete = session.select(Task, "WHERE id = ?", parameter=[taskId])
-        if not taskToDelete:
-            return {'isSuccess': False, 'message': 'The task doesnt exist for deleting!'}  # Task does not exist
-
-        # Attempt to delete the task
-        session.drop(taskToDelete[0])
-
-        # Verify that the task is actually deleted
-        taskStillExists = session.select(Task, "WHERE id = ?", parameter=[taskId])
-        if not taskStillExists:
-            return {'isSuccess': True, 'message': 'Success'}
-        else:
-            return {'isSuccess': False, 'message': 'Failed'}
+        dbSession = getDBSession()
+        dbSession.update(task)  # อัปเดต Task ลงในฐานข้อมูล
+        return {'isSuccess': True, 'message': 'Task updated successfully!'}
     except Exception as e:
-        print(f"Error during deletion: {e}") 
-        return {"isSuccess": False, "message": "Failed"}
+        return {"isSuccess": False, "message": str(e)}
 
-# def getTaskByID_backend(taskID):
-#     session = getDBSession()
-#     print(f"Executing query to check for task: {taskID}")
-#     existing_task: list[Task] = session.select(Task, "WHERE id =?", parameter=[taskID])
-#     print(f"Query result for {taskID}: {existing_task}")
-#     return existing_task
+@route("/task/delete/<int:id>", methods=["POST"])
+def deleteTask(id, role=[TECHNICIAN, ADMIN]):
+    try:
+        checkPermission(expectedRole=role)
+        task = getTask(taskId=id)  # ดึง Task ที่ต้องการลบ
+        dbSession = getDBSession()
 
-# @route("/task/createTask", methods=["POST"])
-# def createTask():
-#     session = getDBSession()
-#     data = request.get_json()
-
-#     parentTaskIdInput = data.get('parentTaskId', None) 
-#     isSubTask = (1 if parentTaskIdInput != 0 else 0) 
-#     taskNameInput, descriptionInput, priorityInput, statusInput  = extractTaskData(data)
-#     createdAt = datetime.now().strftime('%Y-%m-%d %H:%M:%S')   
-    
-#     print(f"get form: {taskNameInput} {descriptionInput} {priorityInput} ParentTaskId: {parentTaskIdInput}")
-
-#     if parentTaskIdInput:
-#         newTask = Task().fromDict({
-#             "taskname": taskNameInput,
-#             "priority": priorityInput,
-#             "description": descriptionInput,
-#             "createdAt": createdAt,
-#             "isSubTask": isSubTask, 
-#             "parentTaskId": parentTaskIdInput,  
-#         })
-#     else:
-#         newTask = Task().fromDict({
-#             "taskname": taskNameInput,
-#             "priority": priorityInput,
-#             "description": descriptionInput,
-#             "createdAt": createdAt,
-#             "isSubTask": isSubTask, 
-#         })
-#     if session.insert(newTask):
-#         return {'isSuccess': True, 'message': 'Create task successfully!'}
-#     else:
-#         return {'isSuccess': False, 'message': 'Create task failed!'}
-
-# @route("/task/editTask", methods=["POST"])
-# def editTask():
-#     session = getDBSession()
-#     data = request.get_json()
-
-#     taskIdInput = data.get('id', None)
-#     taskToEdit = getTaskByID_backend(taskIdInput) 
-#     taskNameInput, descriptionInput, priorityInput, statusInput = extractTaskData(data)
-
-#     print(f"get form: {taskIdInput} {taskNameInput} {priorityInput} {statusInput} {descriptionInput}")
-#     if  (taskIdInput == []):
-#         return {'isSuccess': False, 'message': 'Task ID is required for editing!'}
-#     if (taskToEdit == []):
-#         return {'isSuccess': False, 'message': 'The task does not exist for editing!'}
-#     else :
-#         taskToEdit[0].taskName = taskNameInput
-#         taskToEdit[0].description = descriptionInput
-#         taskToEdit[0].priority = priorityInput
-#         taskToEdit[0].status = statusInput
-
-#     if session.update(taskToEdit[0]) is None: 
-#         return {'isSuccess': True, 'message': 'Edit task successful!'}
-#     else:
-#         return {'isSuccess': False, 'message': 'Edit task failed!'}
-
-# @route("/task/deleteTaskByID", methods=["DELETE"])
-# def deleteTaskByID():
-#     session = getDBSession()
-#     data = request.get_json() 
-#     taskIdInput = int(data.get('taskID', None))
-#     taskToDelete = getTaskByID_backend(taskIdInput)
-#     if (taskToDelete == []):
-#         return {'isSuccess': False, 'message': 'The task doesnt exist for deleting!'}
-#     if session.drop(taskToDelete[0]):
-#         print(taskToDelete)
-#         return {'isSuccess': True, 'message': 'Delete Task successful!'}
-#     else:                       
-#         return {'isSuccess': False, 'message': 'Delete Task failed!'}
+        dbSession.drop(task)  # ลบ Task จากฐานข้อมูล
+        return {'isSuccess': True, 'message': 'Task deleted successfully!'}
+    except Exception as e:
+        return {"isSuccess": False, "message": str(e)}

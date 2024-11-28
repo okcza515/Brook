@@ -15,7 +15,7 @@ import { useApplication } from "../../../ApplicationContext";
 import "../../../styles/AddSubTaskFrom.css";
 
 const AddSubTaskForm = ({ parentTaskId, onSubTaskAdded }) => {
-	const application = useApplication();
+	const { application } = useApplication();
 	const [isOpen, setIsOpen] = useState(false);
 	const [subTaskData, setSubTaskData] = useState({
 		taskName: "",
@@ -117,6 +117,7 @@ const AddSubTaskForm = ({ parentTaskId, onSubTaskAdded }) => {
 							name="priority"
 							value={subTaskData.priority}
 							onChange={handleChange}
+							className="select-input"
 							required
 						>
 							<option value={1}>URGENT</option>
