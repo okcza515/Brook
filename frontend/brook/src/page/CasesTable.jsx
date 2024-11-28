@@ -29,7 +29,7 @@ import {
 import { useApplication } from "../ApplicationContext";
 
 export function CasesTable({ patient }) {
-	const application = useApplication();
+	const { application } = useApplication();
 	const headers = ["Case", "Doctor ID", "Title", "Description", "Status", "Create At"];
 	const navigate = useNavigate();
 	const [selectedDoctorId, setSelectedDoctorId] = useState("");
@@ -122,7 +122,6 @@ export function CasesTable({ patient }) {
 		async function fetchData() {
 			try {
 				const caseData = await application.caseHandler.getAllCaseByPatientId(patient.id);
-				console.log("Fetched case data:", caseData);
 				setCases(caseData);
 
 				const role = await application.userHandler.getAllRole();
