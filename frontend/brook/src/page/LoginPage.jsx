@@ -5,9 +5,10 @@ import { Input } from "../component/reusable/Input";
 import { Label } from "../component/reusable/Label";
 import Button from "../component/reusable/Button";
 import { useApplication } from "../ApplicationContext";
+import { UserRoleName } from "../config/userRole";
 
 export function LoginPage() {
-	const { application, setRole } = useApplication();
+	const { application, setRole, setUserId } = useApplication();
 	const [error, setError] = useState(null);
 	const [isLoading, setIsLoading] = useState(false);
 	const navigate = useNavigate();
@@ -27,8 +28,13 @@ export function LoginPage() {
 
 			if (response && response.isSuccess) {
 				console.log("Login successful", response);
-				setRole(response.role || "missing role"); // todo : change to dynamic role
+
+				const role = UserRoleName[response.user.role] || "missing role";
+
+				setUserId(response.user.id);
+				setRole(role);
 				navigate("/");
+				console.log("navigated to homepage");
 			} else {
 				setError(response.message || "Login failed");
 			}

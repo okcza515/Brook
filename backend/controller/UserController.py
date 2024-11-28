@@ -262,7 +262,7 @@ def getAllUser(role = ADMIN):
 @route("/user/register", methods=["POST"])
 def register(role = ADMIN):    
     try:
-        checkPermission(expectedRole=role)
+        # checkPermission(expectedRole=role)
         data = request.get_json()
         user: User = User().fromDict(data)
         user.validate()

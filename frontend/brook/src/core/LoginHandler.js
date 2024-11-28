@@ -37,6 +37,8 @@ export class LoginHandler {
 			if (!response.ok) {
 				throw new Error("Error during logout");
 			}
+			localStorage.removeItem("userId");
+			localStorage.removeItem("role");
 			return await response.json();
 		} catch (error) {
 			console.error("Error during logout:", error);

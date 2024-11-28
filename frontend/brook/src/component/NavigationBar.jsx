@@ -4,8 +4,8 @@ import styles from "../styles/nav.module.css";
 import Button from "./reusable/Button";
 import { useApplication } from "../ApplicationContext";
 
-export function NavigationBar() {
-	const application = useApplication();
+export const NavigationBar = () => {
+	const { application } = useApplication();
 	const [error, setError] = useState(null);
 	const navigate = useNavigate();
 
@@ -66,4 +66,4 @@ export function NavigationBar() {
 			{error && <div className={styles.error}>{error}</div>}
 		</nav>
 	);
-}
+};
