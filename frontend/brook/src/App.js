@@ -12,7 +12,7 @@ import RegisterPage from "./page/RegisterPage";
 import PasswordResetPage from "./page/PasswordResetPage";
 
 const App = () => {
-	let application = new BrookApplication("http://localhost/api");
+	let application = new BrookApplication(env.REACT_APP_API_PATH);
 
 	return (
 		<ApplicationProvider application={application}>

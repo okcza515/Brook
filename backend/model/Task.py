@@ -12,12 +12,9 @@ from brook.model.Status import TaskStatus
 class Task (Record):
     taskName = StringColumn(length=128, isNotNull=True)
     description = StringColumn(length=-1)
-    # phaseId = IntegerColumn(foreignKey="phase.id", isIndex=True, isNotNull=True)
-    # assignTo = IntegerColumn(foreignKey="User.id", isIndex=True, isNotNull=True)
-    # diagnosingCaseId = IntegerColumn(foreignKey="DiagnosingCase.id", isIndex=True, isNotNull=True)
-    phaseId = IntegerColumn(foreignKey="phase.id", isIndex=True)
-    assignTo = IntegerColumn(foreignKey="User.id", isIndex=True)
-    diagnosingCaseId = IntegerColumn(foreignKey="DiagnosingCase.id", isIndex=True)
+    phaseId = IntegerColumn(foreignKey="phase.id", isIndex=True, isNotNull=True)
+    assignTo = IntegerColumn(foreignKey="User.id", isIndex=True, isNotNull=True)
+    diagnosingCaseId = IntegerColumn(foreignKey="DiagnosingCase.id", isIndex=True, isNotNull=True)
     isSubTask = IntegerColumn(isNotNull=True, default=0)
     parentTaskId= IntegerColumn(foreignKey="Task.id")
     priority = IntegerColumn(enum=TaskPriority, isNotNull=True, default=1) 
@@ -32,7 +29,7 @@ class Task (Record):
                 "taskName": validateInput(data, "taskName", str, minLength=3, maxLength=100),
                 "description": validateInput(data, "description", str, maxLength=500),
                 "priority": validateInput(data, "priority", int, valueRange=[1, 5]),  
-                # "phaseId": validateInput(data, "phaseId", int),  
+                "phaseId": validateInput(data, "phaseId", int),  
                 "diagnosingCaseId": validateInput(data, "diagnosingCaseId", int), 
                 "assignTo": validateInput(data, "assignTo", int), 
                 "status": validateInput(data, "status", int),

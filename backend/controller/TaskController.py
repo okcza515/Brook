@@ -25,16 +25,16 @@ def queryAllTask():
     except:
         raise Exception("Error querying all tasks")
 
-def queryAllTaskByUserId(userId, isRelated=True):
+def queryAllTaskByDiagnosingCaseId(diagnosingCaseId):
     dbSession = getDBSession()
-    clause = "WHERE assignTo=?"
-    params = [userId]
+    clause = "WHERE diagnosingCaseId=?"
+    params = [diagnosingCaseId]
     
     try:
-        taskList: list[Task] = dbSession.select(Task, clause, parameter=params, isRelated=isRelated)
+        taskList: list[Task] = dbSession.select(Task, clause, parameter=params)
         return taskList
     except:
-        raise Exception(f"Error querying tasks for userId: {userId}")
+        raise Exception(f"Error querying tasks for diagnosingCaseId: {diagnosingCaseId}")
 
 def queryAllTaskByPhaseId(phaseId):
     dbSession = getDBSession()
@@ -46,6 +46,17 @@ def queryAllTaskByPhaseId(phaseId):
         return taskList
     except:
         raise Exception(f"Error querying tasks for phaseId: {phaseId}")
+    
+def queryAllTaskByAssignTo(assignTo):
+    dbSession = getDBSession()
+    clause = "WHERE assignTo=?"
+    params = [assignTo]
+    
+    try:
+        taskList: list[Task] = dbSession.select(Task, clause, parameter=params)
+        return taskList
+    except:
+        raise Exception(f"Error querying tasks for assignTo: {assignTo}")
 
 def queryTaskMemberMapper(taskId, userId):
     dbSession = getDBSession()
@@ -82,18 +93,6 @@ def queryAllTaskMemberMapperByUserId(userId, isRelated=True):
     except:
         raise Exception(f"Error querying task members for userId: {userId}")
 
-
-def queryAllTaskByAssignTo(assignTo):
-    dbSession = getDBSession()
-    clause = "WHERE assignTo=?"
-    params = [assignTo]
-    
-    try:
-        taskList: list[Task] = dbSession.select(Task, clause, parameter=params)
-        return taskList
-    except:
-        raise Exception(f"Error querying tasks for assignTo: {assignTo}")
-
 def queryTaskByTaskId(taskId, isRelated=False, hasChildren=False):
     dbSession = getDBSession()
     try:
@@ -102,18 +101,21 @@ def queryTaskByTaskId(taskId, isRelated=False, hasChildren=False):
     except:
         raise Exception(f"Error querying task by taskId: {taskId}")
 
-def getTask(getAll=False, getIndex=0, taskId=None, userId=None, phaseId=None,
+def getTask(getAll=False, getIndex=0, taskId=None, diagnosingCaseId=None, phaseId=None, assignTo=None ,
             shouldExist=True, errorMessage=None):
     if taskId:
         taskList: list[Task] = queryTaskByTaskId(taskId)
-    elif userId:
-        taskList: list[Task] = queryAllTaskByUserId(userId)
+    elif diagnosingCaseId:
+        taskList: list[Task] = queryAllTaskByDiagnosingCaseId(diagnosingCaseId)
     elif phaseId:
         taskList: list[Task] = queryAllTaskByPhaseId(phaseId)
+    elif assignTo:
+        taskList: list[Task] = queryAllTaskByAssignTo(assignTo)
+    
     elif getAll:
         taskList: list[Task] = queryAllTask()
     else:
-        raise Exception("Please provide either taskId or userId or phaseId (or getAll=True)")
+        raise Exception("Please provide either taskId or diagnosingCaseId or phaseId or assignTo(or getAll=True)")
     
     taskFound = bool(taskList)
     
@@ -167,13 +169,13 @@ def getAllTaskByPhaseId(role=[TECHNICIAN, ADMIN]):
     except Exception as e:
         return {"isSuccess": False, "message": str(e)}
 
-@route("/task/getAllTaskByUserId", methods=["POST"])
-def getAllTaskByUserId(role=[TECHNICIAN, ADMIN]):
+@route("/task/getAllTaskByDiagnosingCaseId", methods=["POST"])
+def getAllTaskByDiagnosingCaseId(role=[TECHNICIAN, ADMIN]):
     try:
         checkPermission(expectedRole=role)
         data = request.get_json()
-        userId = validateInput(data, "userId", int)
-        taskList = getTask(userId=userId, getAll=True)  # ดึง Task โดยใช้ userId
+        diagnosingCaseId = validateInput(data, "diagnosingCaseId", int)
+        taskList = getTask(diagnosingCaseId=diagnosingCaseId, getAll=True)  # ดึง Task โดยใช้ diagnosingCaseId
         return [task.toDict() for task in taskList]
     except Exception as e:
         return {"isSuccess": False, "message": str(e)}
@@ -184,13 +186,15 @@ def getAllTaskByAssignTo(role=[TECHNICIAN, ADMIN]):
         checkPermission(expectedRole=role)
         data = request.get_json()
         assignTo = validateInput(data, "assignTo", int)
-        taskList = getTask(assignTo=assignTo, getAll=True)  # ดึง Task ที่มอบหมายให้กับ assignTo
+        taskList = getTask(assignTo=assignTo, getAll=True)  # ดึง Task โดยใช้ diagnosingCaseId
         return [task.toDict() for task in taskList]
     except Exception as e:
         return {"isSuccess": False, "message": str(e)}
 
+
+
 @route("/task/createTask", methods=["POST"])
-def createTask(role=[TECHNICIAN, ADMIN, DOCTOR]):
+def createTask(role=[TECHNICIAN, ADMIN]):
     try:
         checkPermission(expectedRole=role)
         data = request.get_json()
