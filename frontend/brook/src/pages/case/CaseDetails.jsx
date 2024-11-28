@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 
 const CaseDetails = () => {
-	const application = useApplication();
+	const { application } = useApplication();
 	const [caseDetails, setCaseDetails] = useState();
 	const { caseId } = useParams();
 
@@ -11,8 +11,7 @@ const CaseDetails = () => {
 		async function fetchData() {
 			try {
 				const caseData = await application.caseHandler.getCaseByCaseId(caseId);
-				console.log({ caseData });
-				setCaseDetails(caseData);
+				setCaseDetails(caseData.case);
 			} catch (error) {
 				console.log("Error fetching patient:", error);
 			}
@@ -37,8 +36,10 @@ const CaseDetails = () => {
 				<li>
 					members :
 					<ul>
-						{caseDetails.members.map((m) => (
-							<li>{m}</li>
+						{caseDetails.members?.map((member, index) => (
+							<li key={member.id}>
+								<li>member {index+1} : firstname: {member.firstName}, lastname: {member.lastName}, technician id: {member.id}</li>
+							</li>
 						))}
 					</ul>
 				</li>
