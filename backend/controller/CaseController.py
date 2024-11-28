@@ -259,7 +259,7 @@ def createCase(role = ADMIN):
         
         dbSession = getDBSession()
         dbSession.insert(case)
-        return{'isSuccess': True, 'message': 'Create case successfully!'}
+        return{'isSuccess': True, 'message': 'Create case successfully!', "case": case.toDict()}
     except Exception as e:
         return {"isSuccess": False, "message": str(e)}
             

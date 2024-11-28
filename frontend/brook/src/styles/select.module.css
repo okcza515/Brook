@@ -12,6 +12,7 @@
 	align-items: center;
 	justify-content: space-between;
 	padding: 8px;
+	/* width: 100%; */
 	border: 1px solid lightgray;
 	border-radius: 5px;
 	font-size: 16px;
@@ -33,7 +34,7 @@
 }
 
 .Icon {
-	color: Var(--primary-color);
+	color: var(--primary-color);
 	height: 1rem;
 	width: 1rem;
 }
@@ -41,54 +42,60 @@
 .Content {
 	overflow: hidden;
 	background-color: white;
-	border-radius: 6px;
+	border: 1px solid lightgray; /* Match Trigger border */
+	border-radius: 5px; /* Match Trigger border-radius */
 	box-shadow: var(--box-shadow);
+	width: 100%;
 	z-index: 100;
+	margin-top: 5px; /* Space between trigger and dropdown */
 }
 
 .Viewport {
-	padding: 5px;
+	padding: 8px; /* Match Trigger padding for consistency */
 }
 
 .Item {
-	font-size: 13px;
-	line-height: 1;
+	font-size: 16px; /* Match Trigger font size */
+	line-height: 1.5;
 	color: var(--primary-color);
-	border-radius: 3px;
+	border-radius: 5px; /* Match Trigger border-radius */
 	display: flex;
 	align-items: center;
-	height: 25px;
-	padding: 0 35px 0 25px;
+	height: 35px; /* Consistent height with Trigger */
+	padding: 0 8px; /* Match Trigger padding */
 	position: relative;
 	user-select: none;
+	border: 1px solid transparent; /* Add border for hover/focus effects */
+
 	&[data-disabled] {
-		color: var(--primary-color);
+		color: lightgray;
 		pointer-events: none;
 	}
 	&[data-highlighted] {
 		outline: none;
 		background-color: var(--background-color);
-		color: var(--primary-color);
+		border-color: lightgray; /* Subtle border to indicate selection */
 	}
 }
 
 .Label {
-	padding: 0 25px;
-	font-size: 12px;
-	line-height: 25px;
+	padding: 8px; /* Match padding with Trigger and dropdown items */
+	font-size: 14px; /* Slightly smaller than items */
+	line-height: 1.5;
 	color: var(--primary-color);
+	font-weight: bold;
 }
 
 .Separator {
 	height: 1px;
-	background-color: var(--primary-color);
-	margin: 5px;
+	background-color: lightgray;
+	margin: 8px 0;
 }
 
 .ItemIndicator {
 	position: absolute;
-	left: 0;
-	width: 25px;
+	left: 5px;
+	width: 20px;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -98,8 +105,10 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	height: 25px;
+	height: 35px; /* Consistent height with Trigger and items */
 	background-color: white;
 	color: var(--primary-color);
-	cursor: default;
+	cursor: pointer;
+	border: 1px solid lightgray; /* Match overall style */
+	border-radius: 5px;
 }
