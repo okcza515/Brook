@@ -8,6 +8,7 @@ export class PhaseHandler {
 	// Success
 	async getAllPhase() {
 		console.log("begin call")
+		console.log(`${this.apiUrl}/phase/getAllPhase`)
 		try {
 			const response = await fetch(
 				`${this.apiUrl}/phase/getAllPhase`,
@@ -31,12 +32,43 @@ export class PhaseHandler {
 		}
 	}
 
+	async getPhaseByCaseId(caseId) {
+		console.log("begin call to getPhaseByCaseId");
+		try {
+			const response = await fetch(
+				`${this.apiUrl}/phase/getPhaseByCaseId`,
+				{
+					method: "POST", // Change method to POST
+					headers: {
+						"Content-Type": "application/json",
+					},
+					body: JSON.stringify({ caseId }), // Send case ID in the body
+				}
+			);
+	
+			console.log("from Phase Handler", response);
+	
+			if (!response.ok) {
+				throw new Error("Error fetching phase by case ID");
+			}
+	
+			const data = await response.json();
+			return data;
+		} catch (error) {
+			console.error("Error fetching phase by case ID:", error);
+			return []; // Return an empty array in case of error
+		}
+	}
+	
+
 	// Not Success
-	async addPhase(dialogInput) {
+	async addPhase(dialogInput, caseId) {
 		console.log("call addPhase success")
+		console.log("case id = ", caseId)
 		if (dialogInput.trim()) {
 			const newPhase = {
 				phaseName: dialogInput, // Only include phaseName
+				caseId: caseId
 			};
 
 			try {
@@ -73,7 +105,7 @@ export class PhaseHandler {
 		try {
 			// แสดงการยืนยันก่อนลบ
 			const isConfirmed = window.confirm(
-				"คุณแน่ใจหรือไม่ว่าต้องการลบ phase นี้?"
+				'Are you sure to delete this phase?'
 			);
 
 			if (!isConfirmed) {
@@ -90,6 +122,7 @@ export class PhaseHandler {
 			if (!response.ok) {
 				throw new Error("Failed to delete phase");
 			}
+			window.location.reload();
 			return await response.json();
 			// const updatedPhases = phases.filter((phase) => phase.id !== id);
 			// setPhases(updatedPhases);
@@ -99,5 +132,45 @@ export class PhaseHandler {
 		}
 	}
 
-	async deletePhase(id) {}
+	async handleSaveEdit(editInput, id){
+		// Create the payload for the API request
+		const payload = {
+			id: id,
+			phaseName: editInput, // The updated phase name
+		};
+	
+		try {
+			// Send the POST request to the Flask API
+			
+			const response = await fetch(`${this.apiUrl}/phase/editPhase`, {
+				method: "POST", // Change method to POST
+				headers: {
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify(payload), // Convert the payload to JSON format
+			});
+			if (!response.ok) {
+				throw new Error("Failed to delete phase");
+			}
+			window.location.reload();
+			return await response.json();
+		} catch (error) {
+			console.error("Error while updating phase:", error);
+		}
+	};
+	
+	// async updatePhaseStatusAutomatically(id, taskStatus){
+	// 	const updatedPhases = phases.map((phase) =>
+	// 		phase.id === id
+	// 			? {
+	// 					...phase,
+	// 					status: taskStatus.every((task) => task.completed)
+	// 						? "Done"
+	// 						: "In Progress",
+	// 			  }
+	// 			: phase
+	// 	);
+	// 	setPhases(updatedPhases);
+	// }
+
 }

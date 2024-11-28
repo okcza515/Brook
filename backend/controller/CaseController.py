@@ -216,7 +216,7 @@ def getAllCaseByDoctorId(role = DOCTOR):
         data = request.get_json() 
         doctorId = validateInput(data, "doctorId", int)
         
-        doctorList: list[Doctor] = getDoctorByUserId([doctorId]) 
+        doctorList: list[Doctor] = getDoctorByUserId(doctorId)
         if doctorList == []:
             raise Exception("No doctor found!")
         doctor = doctorList[0]
@@ -264,6 +264,8 @@ def createCase(role = ADMIN):
         data = request.get_json()  
         case: DiagnosingCase = DiagnosingCase().fromDict(data)
         case.validate()
+        
+        doctorList = getDoctorByUserId(case.doctorId)
         case.toDict()
 
         doctorList = getDoctorByUserId([case.doctorId])
@@ -293,7 +295,7 @@ def editCase(role = ADMIN):
         case.fromDict(data)
         case.validate()
         
-        doctorList = getDoctorByUserId([case.doctorId])
+        doctorList = getDoctorByUserId(case.doctorId)
         if doctorList == []:
             raise Exception("No doctor found!")
         

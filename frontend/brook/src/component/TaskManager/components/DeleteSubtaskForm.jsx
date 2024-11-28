@@ -11,7 +11,7 @@ import "../../../styles/DeleteTaskFrom.css";
 import { useApplication } from "../../../ApplicationContext";
 
 const DeleteSubtask = ({ isOpen, onClose, onConfirm, subtaskId }) => {
-	const application = useApplication();
+	const { application } = useApplication();
 
 	const handleConfirmDelete = async () => {
 		try {
