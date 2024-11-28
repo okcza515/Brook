@@ -227,3 +227,36 @@ def doctorEdit():
         db_session.rollback()
         app.logger.error(f"Error in doctorEdit: {str(e)}")
         return jsonify({"isSuccess": False, "message": "Doctor update failed."}), 500
+
+@route("/doctor/delete", methods=["DELETE"])
+def doctorDelete():
+    """
+    Delete the doctor and associated user information.
+    """
+    data = request.get_json()
+    db_session = getDBSession()
+
+    try:
+        db_session.begin()  # Start transaction
+        
+        doctor_id = validateInput(data, "doctorId", int)
+        doctor = db_session.select(Doctor, clause="WHERE id = ?", parameter=[doctor_id], limit=1)
+
+        if not doctor:
+            return jsonify({"isSuccess": False, "message": "Doctor not found."}), 404
+
+        # Get user ID before deleting doctor
+        user_id = doctor[0].userId
+
+        # Delete doctor record first (due to foreign key constraint)
+        db_session.delete(Doctor, clause="WHERE id = ?", parameter=[doctor_id])
+
+        # Delete associated user record
+        db_session.delete(User, clause="WHERE id = ?", parameter=[user_id])
+
+        db_session.commit()
+        return jsonify({"isSuccess": True, "message": "Doctor deleted successfully!"}), 200
+    except Exception as e:
+        db_session.rollback()
+        app.logger.error(f"Error in doctorDelete: {str(e)}")
+        return jsonify({"isSuccess": False, "message": "Failed to delete doctor."}), 500

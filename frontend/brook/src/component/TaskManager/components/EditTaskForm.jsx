@@ -4,6 +4,7 @@ import {
 	DialogContent,
 	DialogTitle,
 	DialogFooter,
+	DialogHeader,
 } from "../../reusable/Dialog";
 import Button from "../../reusable/Button";
 import { Label } from "../../reusable/Label";
@@ -17,8 +18,11 @@ const EditTask = ({ isOpen, onClose, onConfirm, task }) => {
 		id: "",
 		taskName: "",
 		description: "",
-		priority: 1,
 		status: 1,
+		phaseId: 0,
+		diagnosingCaseId: 0,
+		priority: 1,
+		assignTo: 0,
 	});
 
 	useEffect(() => {
@@ -29,6 +33,9 @@ const EditTask = ({ isOpen, onClose, onConfirm, task }) => {
 				description: task.description,
 				priority: task.priority,
 				status: task.status,
+				phaseId: task.phaseId,
+				diagnosingCaseId: task.diagnosingCaseId,
+				assignTo: task.assignTo,
 			});
 		}
 	}, [task]);
@@ -43,6 +50,7 @@ const EditTask = ({ isOpen, onClose, onConfirm, task }) => {
 
 	const handleSubmit = async (e) => {
 		e.preventDefault();
+		console.log("Payload to backend:", taskData);
 		try {
 			await application.taskHandler.editTask(taskData);
 			onConfirm();
@@ -55,7 +63,10 @@ const EditTask = ({ isOpen, onClose, onConfirm, task }) => {
 	return (
 		<Dialog open={isOpen} onOpenChange={onClose}>
 			<DialogContent>
-				<DialogTitle>Edit Task</DialogTitle>
+				<DialogHeader>
+					<DialogTitle>Edit Task</DialogTitle>
+				</DialogHeader>
+
 				<Form onSubmit={handleSubmit} className="edit-task-form">
 					<div className="form-group">
 						<Label htmlFor="taskName">Task Name</Label>
