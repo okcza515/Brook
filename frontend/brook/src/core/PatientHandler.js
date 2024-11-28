@@ -197,6 +197,28 @@ export class PatientHandler {
     }
 }
 
+  async editPatientByHN(hn) {
+    try {
+			const response = await fetch(`${this.rootURL}/editPatientByHN`, {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify(hn),
+				credentials: "include",
+			});
+
+      const result = await response.json();
+
+			if (!response.ok) {
+				throw new Error(result.message || "Error editing patient");
+			}
+			return { success: true, message: result.message };
+		} catch (error) {
+			console.error("Error editing patient:", error);
+			return { success: false, message: error.message };
+		}
+}
 
 async getPatientByPatientId(patientId) {
   try {

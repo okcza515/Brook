@@ -9,7 +9,7 @@ import {
 } from "../../component/reusable/Table";
 import styles from "../../styles/page.module.css";
 
-export const PatientsTable = ({ patients, handleDelete, onRowClick }) => {
+export const PatientsTable = ({ patients, handleDelete, handleEdit, onRowClick }) => {
 	const headers = [
 		"HN",
 		"First Name",
@@ -50,22 +50,33 @@ export const PatientsTable = ({ patients, handleDelete, onRowClick }) => {
 						<TableCell>{patient.telephone}</TableCell>
 						<TableCell>
 							<img
-								className="PatientPicture"
+								className={styles.PatientPicture}
 								src={
-									patient.image ||
-									"https://via.placeholder.com/50"
+									patient.image
+										? patient.image // base64 string จาก backend
+										: "https://via.placeholder.com/50" // ใช้ placeholder ถ้าไม่มีภาพ
 								}
 								alt={`${patient.firstname} ${patient.lastname}`}
+								
 							/>
 						</TableCell>
 						<TableCell>
-							<Button
-								type="button"
-								className={styles.deleteButton}
-								onClick={() => handleDelete(patient.hn)}
-							>
-								Delete
-							</Button>
+						<div className={styles.actionButtons}>
+        					<Button
+           						type="button"
+            					className={styles.editButton}
+            					onClick={() => handleEdit(patient)}
+        					>
+            					Edit
+        					</Button>
+        					<Button
+            					type="button"
+            					className={styles.deleteButton}
+            					onClick={() => handleDelete(patient.hn)}
+        					>
+            					Delete
+        					</Button>
+   						</div>
 						</TableCell>
 					</TableRow>
 				))}

@@ -20,11 +20,13 @@ import AddPatientsForm from "../../component/Patient/AddForm";
 import styles from "../../styles/page.module.css";
 import { useNavigate } from "react-router-dom";
 import { PatientsTable } from "./PatientsTable";
+import EditPatientsForm from "../../component/Patient/EditForm";
 
 const PatientPage = () => {
 	const { application } = useApplication();
 	const navigate = useNavigate();
 	const [patients, setPatients] = useState([]);
+	const [selectedPatient, setSelectedPatient] = useState(null);
 
 	const fetchPatients = async () => {
 		try {
@@ -33,6 +35,10 @@ const PatientPage = () => {
 		} catch (error) {
 			console.error("Error fetching patients:", error);
 		}
+	};
+
+	const handleEditClick = (patient) => {
+		setSelectedPatient(patient); // Set the selected patient data
 	};
 
 	const handleDelete = async (hn) => {
@@ -87,8 +93,24 @@ const PatientPage = () => {
 			<PatientsTable
 				patients={patients}
 				handleDelete={handleDelete}
+				handleEdit={handleEditClick}
 				onRowClick={seePatientCases}
 			/>
+			{selectedPatient && (
+    			<Dialog open={true} onOpenChange={() => setSelectedPatient(null)}>
+        			<DialogContent>
+            			<DialogHeader>
+                			<DialogTitle>Edit Patient</DialogTitle>
+            			</DialogHeader>
+            			<EditPatientsForm
+                			application={application}
+                			patientData={selectedPatient}
+                			onSubmit={fetchPatients}
+                			onClose={() => setSelectedPatient(null)}
+            			/>
+        			</DialogContent>
+    			</Dialog>
+			)}
 		</div>
 	);
 };
