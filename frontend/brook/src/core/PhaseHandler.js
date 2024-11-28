@@ -5,7 +5,6 @@ export class PhaseHandler {
 		this.apiUrl = apiUrl;
 	}
 
-	// Success
 	async getAllPhase() {
 		console.log("begin call")
 		console.log(`${this.apiUrl}/phase/getAllPhase`)
@@ -29,6 +28,27 @@ export class PhaseHandler {
 		} catch (error) {
 			console.error("Error fetching tasks:", error);
 			return []; // Return an empty array in case of error
+		}
+	}
+
+	async getPhaseByPhaseId(phaseId) {
+		console.log("from getPhaseByPhaseId", phaseId)
+		try {
+			const response = await fetch(`${this.apiUrl}/phase/getPhaseByPhaseId`, {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({ phaseId }),
+				credentials: "include",
+			});
+			if (!response.ok) {
+				throw new Error("Error fetching phase by ID");
+			}
+			return await response.json();
+		} catch (error) {
+			console.error("Error fetching phase by ID:", error);
+			throw error;
 		}
 	}
 
@@ -60,8 +80,6 @@ export class PhaseHandler {
 		}
 	}
 	
-
-	// Not Success
 	async addPhase(dialogInput, caseId) {
 		console.log("call addPhase success")
 		console.log("case id = ", caseId)
@@ -158,19 +176,5 @@ export class PhaseHandler {
 			console.error("Error while updating phase:", error);
 		}
 	};
-	
-	// async updatePhaseStatusAutomatically(id, taskStatus){
-	// 	const updatedPhases = phases.map((phase) =>
-	// 		phase.id === id
-	// 			? {
-	// 					...phase,
-	// 					status: taskStatus.every((task) => task.completed)
-	// 						? "Done"
-	// 						: "In Progress",
-	// 			  }
-	// 			: phase
-	// 	);
-	// 	setPhases(updatedPhases);
-	// }
 
 }
