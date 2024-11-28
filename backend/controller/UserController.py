@@ -42,7 +42,7 @@ def queryUserByEmail(email, isRelated=False, hasChildren=False):
         userList: list[User] = dbSession.select(User, clause, parameter=params, limit=1, isRelated=isRelated, hasChildren=hasChildren)
         return userList
     except:
-        return {"isSuccess": False, "message": "Select User failed(dbSession.select error)!"}
+        raise Exception
     
 def queryUserByUserId(userId, isRelated=False, hasChildren=False):
     dbSession = getDBSession()
@@ -52,7 +52,7 @@ def queryUserByUserId(userId, isRelated=False, hasChildren=False):
         userList: list[User] = dbSession.select(User, clause, parameter=params, limit=1, isRelated=isRelated, hasChildren=hasChildren)
         return userList
     except:
-        return {"isSuccess": False, "message": "Select User failed(dbSession.select error)!"}
+        raise Exception
 
 def queryUserByName(name, isRelated=False, hasChildren=False):
     dbSession = getDBSession()
@@ -63,7 +63,7 @@ def queryUserByName(name, isRelated=False, hasChildren=False):
         userList: list[User] = dbSession.select(User, clause, parameter=params, isRelated=isRelated, hasChildren=hasChildren)
         return userList
     except:
-        return {"isSuccess": False, "message": "Select User failed(dbSession.select error)!"}
+        raise Exception
     
 def generateOtp():
     return ''.join(random.choices(string.digits, k=6))
@@ -248,12 +248,17 @@ def getUserByEmail():
 
 #############################################
 
-@route("/user/getAllUser", methods = ["POST"])
+@route("/user/getAllUser", methods=["POST"])
 def getAllUser(role = ADMIN):
     try:
         checkPermission(expectedRole=role)
-        userList: list[User] = getUser(getAll=True)
-        return [i.toDict() for i in userList]
+        dbSession = getDBSession()
+        userList: list[User] = dbSession.select(User, "")
+        data = [i.toDict() for i in userList]
+        for item in data:
+            if "password" in item:
+                del item["password"]
+        return  data
     except Exception as e:
         return {'isSuccess': False, 'message': str(e)}
 
@@ -405,8 +410,10 @@ def getUserByUserId():
     try:
         data = request.get_json()
         userId = validateInput(data, "userId", int)
-        user: User = getUser(userId=userId)
-        return user.toDict()
+        user: User = getUser(userId=userId).toDict()
+        if "password" in user:
+           del user["password"]
+        return user
     except Exception as e:
         return {'isSuccess': False, 'message': str(e)}
 
@@ -427,6 +434,7 @@ def getUserByName():
 @route("/user/getAllRole", methods = ["POST"])
 def getAllRole():
     return {role.name: role.value for role in UserRole}
+
 #############################################
 # endregion
 #############################################

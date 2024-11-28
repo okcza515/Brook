@@ -16,6 +16,7 @@ class Doctor (Record):
 	def validate(self):
 		data = self.toDict()
 		validated = {
+			"userId": validateInput(data, "userId", int),
 			"medicalLicense": validateInput(data, "medicalLicense", str,allowEmpty=False),
 			"hospital":  validateInput(data, "hospital", str),
 		}

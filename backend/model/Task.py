@@ -29,7 +29,7 @@ class Task (Record):
                 "taskName": validateInput(data, "taskName", str, minLength=3, maxLength=100),
                 "description": validateInput(data, "description", str, maxLength=500),
                 "priority": validateInput(data, "priority", int, valueRange=[1, 5]),  
-                # "phaseId": validateInput(data, "phaseId", int),  
+                "phaseId": validateInput(data, "phaseId", int),  
                 "diagnosingCaseId": validateInput(data, "diagnosingCaseId", int), 
                 "assignTo": validateInput(data, "assignTo", int), 
                 "status": validateInput(data, "status", int),

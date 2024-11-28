@@ -16,29 +16,49 @@ def getAllPhase():
     phaseList: list[Phase] = session.select(Phase, "")
     return [i.toDict() for i in phaseList]
 
+# Get Phase By Case Id
+@route("/phase/getPhaseByCaseId", methods=["POST"])
+def getPhasebyCaseID():
+    try:
+        session = getDBSession()
+        request_data = request.get_json()  # Parse incoming JSON data
+        case_id = request_data.get("caseId")  # Get case ID from the body
+        phase: list[Phase] = session.select(Phase, "WHERE caseId = ? ",parameter= [case_id])
+        # print(f"Query result for {case_id}: {phase}")
+        return [i.toDict() for i in phase]
+
+    except Exception as e:
+        print(f"Error fetching phases: {e}")
+        return jsonify({"error": "Internal server error"}), 500
+
 # Create phase
 @route("/phase/createPhase", methods=["POST"]) 
 def createPhase():
     session = getDBSession()
     data = request.get_json()
 
+    print("e1")
+
     # Extract the phaseName and set defaults for other fields
     phaseNameInput = data.get('phaseName', None)
     if not phaseNameInput:
         return {'isSuccess': False, 'message': 'Phase name is required!'}
 
+    print(data.get('caseId'))
+    print("e2")
     # Set default values for missing fields
-    caseIdInput = int(data.get('caseID', 0)) 
+    caseIdInput = int(data.get('caseId', 0)) 
     descriptionInput = data.get('description', '')  
     priorityInput = int(data.get('priority', 1))  
     statusInput = 1  
     startDateTimeInput = DateTimeColumn().getNowString()
 
+    print("caseIdInput", caseIdInput)
     print(f"Received input: caseID={caseIdInput}, phaseName={phaseNameInput}, description={descriptionInput}, priority={priorityInput}, startDateTime={startDateTimeInput}")
-
+    
     # Create the new Phase object
     new_phase = Phase().fromDict({
-        "caseID": caseIdInput,
+        "caseId": caseIdInput,
         "phaseName": phaseNameInput,
         "description": descriptionInput,
         "priority": priorityInput,

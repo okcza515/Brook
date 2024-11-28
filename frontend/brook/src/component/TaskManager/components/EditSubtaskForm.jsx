@@ -14,7 +14,7 @@ import "../../../styles/EditTaskForm.css";
 import { useApplication } from "../../../ApplicationContext";
 
 const EditSubtask = ({ isOpen, onClose, onConfirm, task }) => {
-	const application = useApplication();
+	const { application } = useApplication();
 	const [subtaskData, setSubtaskData] = useState({
 		id: "",
 		taskName: "",
@@ -96,6 +96,7 @@ const EditSubtask = ({ isOpen, onClose, onConfirm, task }) => {
 							name="priority"
 							value={subtaskData.priority}
 							onChange={handleChange}
+							className="select-input"
 							required
 						>
 							<option value={1}>URGENT</option>
@@ -104,6 +105,7 @@ const EditSubtask = ({ isOpen, onClose, onConfirm, task }) => {
 							<option value={4}>LOW</option>
 						</select>
 					</div>
+
 					{/* <div className="form-group">
 						<Label htmlFor="status">Status</Label>
 						<select
