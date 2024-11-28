@@ -97,13 +97,13 @@ let routeConfig = [
 		allowedRoles: ["admin"],
 		element: <DoctorsTable />,
 	},
-	{
-		path: "/doctors/create",
-		isProtected: true,
-		name: "DoctorCreation",
-		allowedRoles: ["admin"],
-		element: <DoctorCreation />,
-	},
+	// {
+	// 	path: "/doctors/create",
+	// 	isProtected: true,
+	// 	name: "DoctorCreation",
+	// 	allowedRoles: ["admin"],
+	// 	element: <DoctorCreation />,
+	// },
 	{
 		path: "/doctors/:doctorId",
 		isProtected: true,
