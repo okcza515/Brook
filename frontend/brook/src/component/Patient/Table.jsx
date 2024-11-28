@@ -44,7 +44,6 @@ const PatientTable = ({ application }) => {
         console.error("Error fetching patients:", error);
       }
     };
-
     fetchPatients(); // เรียกใช้ฟังก์ชันดึงข้อมูล
   }, []);  // ใช้ [] เพื่อให้ทำงานแค่ครั้งเดียวตอน component mount
 

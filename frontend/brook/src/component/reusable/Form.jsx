@@ -2,7 +2,6 @@ import React from 'react';
 import '../../styles/patientForm.css';
 
 const Form = ({ children, onSubmit, className }) => {
-  // สร้างกลุ่ม formgroup สำหรับทุกสอง children ต่อเนื่อง (label + input)
   const formGroups = [];
   for (let i = 0; i < React.Children.count(children); i += 2) {
     formGroups.push(

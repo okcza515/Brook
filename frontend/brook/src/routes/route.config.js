@@ -18,13 +18,13 @@ const PatientDetails = lazy(() =>
 );
 const PatientCreation = lazy(() => import("../pages/patient/PatientCreation"));
 const PatientEdition = lazy(() => import("../pages/patient/PatientEdition"));
-const PatientCasesTable = lazy(() => import("../pages/case/CasesTable"));
 const CaseDetails = lazy(() => import("../pages/case/CaseDetails"));
 const CaseCreation = lazy(() => import("../pages/case/CaseCreation"));
 const CaseEdition = lazy(() => import("../pages/case/CaseEdition"));
-const ProjectDetails = lazy(() => import("../pages/project/ProjectDetails"));
-const ProjectCreation = lazy(() => import("../pages/project/ProjectCreation"));
-const ProjectEdition = lazy(() => import("../pages/project/ProjectEdition"));
+const PhasesTable = lazy(() => import("../pages/phase/PhasesTable"));
+const PhaseDetails = lazy(() => import("../pages/phase/PhaseDetails"));
+const PhaseCreation = lazy(() => import("../pages/phase/PhaseCreation"));
+const PhaseEdition = lazy(() => import("../pages/phase/PhaseEdition"));
 const TaskDetails = lazy(() => import("../pages/task/TaskDetails"));
 const TaskCreation = lazy(() => import("../pages/task/TaskCreation"));
 const TaskEdition = lazy(() => import("../pages/task/TaskEdition"));
@@ -42,7 +42,7 @@ const ReportSummary = lazy(() =>
 	import("../pages/ReportSummaryComponents/ReportSummary")
 );
 
-const routeConfig = [
+let routeConfig = [
 	{
 		path: "*",
 		isProtected: false,
@@ -97,13 +97,13 @@ const routeConfig = [
 		allowedRoles: ["admin"],
 		element: <DoctorsTable />,
 	},
-	{
-		path: "/doctors/create",
-		isProtected: true,
-		name: "DoctorCreation",
-		allowedRoles: ["admin"],
-		element: <DoctorCreation />,
-	},
+	// {
+	// 	path: "/doctors/create",
+	// 	isProtected: true,
+	// 	name: "DoctorCreation",
+	// 	allowedRoles: ["admin"],
+	// 	element: <DoctorCreation />,
+	// },
 	{
 		path: "/doctors/:doctorId",
 		isProtected: true,
@@ -147,13 +147,6 @@ const routeConfig = [
 		element: <PatientDetails />,
 	},
 	{
-		path: "/patients/:patientId/cases",
-		isProtected: true,
-		name: "PatientCasesTable",
-		allowedRoles: ["admin", "doctor", "technician"],
-		element: <PatientCasesTable />,
-	},
-	{
 		path: "/patients/:patientId/cases/:caseId",
 		isProtected: true,
 		name: "CaseDetails",
@@ -161,14 +154,14 @@ const routeConfig = [
 		element: <CaseDetails />,
 	},
 	{
-		path: "/patients/:patientId/cases/:caseId/project/:projectId",
+		path: "/patients/:patientId/cases/:caseId/phases/:phaseId",
 		isProtected: true,
-		name: "ProjectDetails",
+		name: "PhaseDetails",
 		allowedRoles: ["admin", "doctor", "technician"],
-		element: <ProjectDetails />,
+		element: <PhaseDetails />,
 	},
 	{
-		path: "/patients/:patientId/cases/:caseId/project/:projectId/task/:taskId",
+		path: "/patients/:patientId/cases/:caseId/phases/:phaseId/tasks/:taskId",
 		isProtected: true,
 		name: "TaskDetails",
 		allowedRoles: ["admin", "doctor", "technician"],
@@ -198,18 +191,25 @@ const routeConfig = [
 		element: <CaseEdition />,
 	},
 	{
-		path: "/project/create",
+		path: "/phase/create",
 		isProtected: true,
-		name: "ProjectCreation",
+		name: "PhaseCreation",
 		allowedRoles: ["admin", "technician"],
-		element: <ProjectCreation />,
+		element: <PhaseCreation />,
 	},
 	{
-		path: "/patients/:patientId/cases/:caseId/project/:projectId/edit",
+		path: "/patients/:patientId/cases/:caseId/phases",
 		isProtected: true,
-		name: "ProjectEdition",
+		name: "PhasesTable",
 		allowedRoles: ["admin", "technician"],
-		element: <ProjectEdition />,
+		element: <PhasesTable />,
+	},
+	{
+		path: "/patients/:patientId/cases/:caseId/phases/:phaseId/edit",
+		isProtected: true,
+		name: "PhaseEdition",
+		allowedRoles: ["admin", "technician"],
+		element: <PhaseEdition />,
 	},
 	{
 		path: "/task/create",
@@ -219,7 +219,7 @@ const routeConfig = [
 		element: <TaskCreation />,
 	},
 	{
-		path: "/patients/:patientId/cases/:caseId/project/:projectId/task/:taskId/edit",
+		path: "/patients/:patientId/cases/:caseId/phases/:phaseId/tasks/:taskId/edit",
 		isProtected: true,
 		name: "TaskEdition",
 		allowedRoles: ["admin", "technician"],
@@ -239,5 +239,15 @@ const routeConfig = [
 	//   , element: <NotFound />,
 	// }
 ];
+routeConfig = routeConfig.sort((a, b) => {
+	if (!a.isProtected && b.isProtected) {
+		return -1;
+	}
+	if (a.isProtected && !b.isProtected) {
+		return 1;
+	}
+
+	return a.name.localeCompare(b.name);
+});
 
 export default routeConfig;

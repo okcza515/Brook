@@ -1,6 +1,6 @@
 export class LoginHandler {
 	constructor(rootURL) {
-        this.apiUrl = rootURL;
+		this.apiUrl = rootURL;
 	}
 
 	// User Login
@@ -15,7 +15,7 @@ export class LoginHandler {
 					email,
 					password,
 				}),
-                credentials: 'include',
+				credentials: "include",
 			});
 			if (!response.ok) {
 				throw new Error("Error during login");
@@ -32,7 +32,7 @@ export class LoginHandler {
 		try {
 			const response = await fetch(`${this.apiUrl}/user/logout`, {
 				method: "POST",
-                credentials: 'include',
+				credentials: "include",
 			});
 			if (!response.ok) {
 				throw new Error("Error during logout");

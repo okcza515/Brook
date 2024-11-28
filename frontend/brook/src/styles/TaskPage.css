@@ -1,3 +1,4 @@
+/* Task Page */
 .task-page {
 	margin: 20px auto;
 	padding: 20px;
@@ -43,8 +44,9 @@
 
 .task-item {
 	display: flex;
-	justify-content: space-between;
-	align-items: center;
+	flex-direction: column; /* Ensure the task and subtasks stack vertically */
+	justify-content: flex-start;
+	align-items: flex-start;
 	padding: 15px;
 	margin-bottom: 15px;
 	border: 2px solid #ddd;
@@ -53,7 +55,7 @@
 }
 
 .task-info {
-	width: 70%;
+	width: 100%; /* Make the task information take full width */
 }
 
 .task-status-priority {
@@ -75,26 +77,25 @@
 .task-name {
 	display: flex;
 	gap: 10px;
-	justify-content: start;
+	justify-content: space-between; /* Make sure task info is spread out */
 	align-items: center;
+	width: 100%;
 }
 
 .task-name h2 {
 	margin: 0;
 	font-size: 18px;
 }
-.display-name-icon{
-  display: flex;
-  text-align: start;
-  gap: 10px;
-}
+
 .task-icons {
 	display: flex;
-	gap: 5px;
+	gap: 10px;
 }
 
 .task-actions {
 	display: flex;
+	justify-content: flex-end; /* Push the button to the right */
+	width: 100%;
 	align-items: center;
 }
 
@@ -105,6 +106,12 @@
 
 .task-icon-action:hover {
 	transform: scale(1.2);
+}
+
+.display-task {
+	display: flex;
+	justify-content: space-between;
+	width: 100%;
 }
 
 .task-actions button {
@@ -120,7 +127,60 @@
 	overflow: hidden; /* Hide overflow if necessary */
 }
 
-.task-actions button:hover {
-	background-color: #08280f;
+
+/* Subtasks Section */
+.subtasks {
+	width: 100%;
+	padding-top: 15px;
 }
 
+.subtask-name {
+	display: flex;
+	gap: 10px;
+	justify-content: space-between; /* Make sure task info is spread out */
+	align-items: center;
+	width: 100%;
+}
+.subtask-item {
+	display: flex;
+	flex-direction: column; 
+	border-left: 2px solid #6c757d; 
+	padding-left: 10px;
+	margin-top: 5px;
+	gap: 20px;
+}
+
+.subtask-info {
+	display: flex;
+	flex-direction: column;
+	align-items: start; 
+	justify-content: space-between; 
+	gap: 10px; 
+  }
+  
+  .subtask-status-priority {
+	display: flex;
+	gap: 10px;
+	margin-bottom: 0;
+  }
+  
+  .subtask-item h4 {
+	margin: 0 10px 0 0; 
+	font-size: 16px;
+	
+  }
+  
+  .subtask-description {
+	display: flex;
+	align-items: center; /* Vertically align the checkbox and description */
+	gap: 10px; /* Space between the checkbox and the description */
+  }
+  .checkbox{
+	margin-top: 5px;
+  }
+
+  .subtask-description span {
+	white-space: nowrap; /* Prevent text wrapping if necessary */
+  }
+  
+  

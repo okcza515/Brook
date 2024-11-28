@@ -4,6 +4,7 @@ import {
 	DialogTrigger,
 	DialogContent,
 	DialogTitle,
+	DialogHeader,
 } from "../../reusable/Dialog";
 import { Label } from "../../reusable/Label";
 import { Input } from "../../reusable/Input";
@@ -17,7 +18,10 @@ const AddTask = ({ onTaskAdded }) => {
 	const [isOpen, setIsOpen] = useState(false);
 	const [taskData, setTaskData] = useState({
 		taskName: "",
+		description: "",
 		priority: 1,
+		diagnosingCaseId: 0,
+		assignTo: 0,
 		status: 1,
 		isSubTask: 0,
 	});
@@ -36,7 +40,10 @@ const AddTask = ({ onTaskAdded }) => {
 			await application.taskHandler.createTask(taskData);
 			setTaskData({
 				taskName: "",
+				description: "",
 				priority: 1,
+				diagnosingCaseId: 0,
+				assignTo: 0,
 				status: 1,
 				isSubTask: 0,
 			});
@@ -53,7 +60,9 @@ const AddTask = ({ onTaskAdded }) => {
 				<Button onClick={() => setIsOpen(true)}>Add Task</Button>
 			</DialogTrigger>
 			<DialogContent>
-				<DialogTitle>Add a New Task</DialogTitle>
+				<DialogHeader>
+					<DialogTitle>Add a New Task</DialogTitle>
+				</DialogHeader>
 				<Form onSubmit={handleSubmit}>
 					<div className="form-group">
 						<Label htmlFor="taskName">Task Name</Label>
