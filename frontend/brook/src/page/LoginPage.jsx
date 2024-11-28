@@ -28,10 +28,8 @@ export function LoginPage() {
 
 			if (response && response.isSuccess) {
 				console.log("Login successful", response);
-
-				const role = UserRoleName[response.user.role] || "missing role";
-
-				setUserId(response.user.id);
+				const role = UserRoleName[response.role] || "missing role";
+				setUserId(response.userId.toString());
 				setRole(role);
 				navigate("/");
 				console.log("navigated to homepage");

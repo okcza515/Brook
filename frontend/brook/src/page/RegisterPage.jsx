@@ -7,7 +7,7 @@ import Button from "../component/reusable/Button";
 import { useApplication } from "../ApplicationContext";
 
 export function RegisterPage() {
-	const application = useApplication()
+	const { application } = useApplication();
 	const [error, setError] = useState(null);
 	const [isLoading, setIsLoading] = useState(false);
 	const navigate = useNavigate();
@@ -45,12 +45,17 @@ export function RegisterPage() {
 
 	return (
 		<>
-			<form className={styles.registerForm} onSubmit={handleSubmitRegister}>
+			<form
+				className={styles.registerForm}
+				onSubmit={handleSubmitRegister}
+			>
 				<div className={styles.container}>
 					<h1>Register</h1>
 					<div className={styles.nameFields}>
 						<div className={styles.firstNameField}>
-							<Label className={styles.label} htmlFor="firstName">First Name</Label>
+							<Label className={styles.label} htmlFor="firstName">
+								First Name
+							</Label>
 							<Input
 								id="firstName"
 								name="firstName"
@@ -61,7 +66,9 @@ export function RegisterPage() {
 							/>
 						</div>
 						<div className={styles.lastNameField}>
-							<Label className={styles.label} htmlFor="lastName">Last Name</Label>
+							<Label className={styles.label} htmlFor="lastName">
+								Last Name
+							</Label>
 							<Input
 								id="lastName"
 								name="lastName"
@@ -73,7 +80,9 @@ export function RegisterPage() {
 						</div>
 					</div>
 
-					<Label className={styles.label} htmlFor="email">Email</Label>
+					<Label className={styles.label} htmlFor="email">
+						Email
+					</Label>
 					<Input
 						id="email"
 						name="email"
@@ -83,7 +92,9 @@ export function RegisterPage() {
 						required
 					/>
 
-					<Label className={styles.label} htmlFor="password">Password</Label>
+					<Label className={styles.label} htmlFor="password">
+						Password
+					</Label>
 					<Input
 						id="password"
 						name="password"
