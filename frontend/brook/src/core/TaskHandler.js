@@ -6,71 +6,79 @@ export class TaskHandler {
 	// Get All Tasks
 	async getAllTasks() {
 		try {
-			const response = await fetch(
-				`http://127.0.0.1:5000/task/queryAllTasks`,
-				{
-					method: "GET",
-					headers: {
-						"Content-Type": "application/json",
-					},
-				}
-			);
-			// console.log(response);
+			const response = await fetch(`${this.apiUrl}/task/getAllTask`, {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+				},
+				credentials: "include",
+			});
 			if (!response.ok) {
-				throw new Error("Error fetching tasks");
+				const errorData = await response.json();
+				throw new Error(errorData.message || "Error fetching tasks");
 			}
-
-			const data = await response.json();
-			return data;
+			return await response.json();
 		} catch (error) {
 			console.error("Error fetching tasks:", error);
-			return []; // Return an empty array in case of error
+			throw error;
+		}
+	}
+
+	// Get Task By ID
+	async getTaskById(taskId) {
+		try {
+			const response = await fetch(`${this.apiUrl}/task/getTaskById`, {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({ taskId }),
+				credentials: "include",
+			});
+			if (!response.ok) {
+				throw new Error("Error fetching task by ID");
+			}
+			return await response.json();
+		} catch (error) {
+			console.error("Error fetching task by ID:", error);
+			throw error;
 		}
 	}
 
 	// Create Task
 	async createTask(taskData) {
 		try {
-			const response = await fetch(
-				`http://127.0.0.1:5000/task/createTask`,
-				{
-					method: "POST",
-					headers: {
-						"Content-Type": "application/json",
-					},
-					body: JSON.stringify(taskData),
-				}
-			);
-
-			// Check for successful response
+			const response = await fetch(`${this.apiUrl}/task/createTask`, {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify(taskData),
+				credentials: "include",
+			});
 			if (!response.ok) {
-				const errorMessage = await response.text(); // Get detailed error message
-				console.error(
-					`Error creating task: ${response.status} - ${errorMessage}`
-				);
+				const errorMessage = await response.text();
+				console.error("Error response:", errorMessage);
 				throw new Error("Error creating task");
 			}
-
 			return await response.json();
 		} catch (error) {
 			console.error("Error creating task:", error);
-			throw error; // Re-throw error to propagate
+			throw error;
 		}
 	}
 
-	// Edit Task By ID
+	// Edit Task
 	async editTask(taskData) {
 		try {
-			const response = await fetch(
-				`http://127.0.0.1:5000/task/editTask`,
-				{
-					method: "POST",
-					headers: {
-						"Content-Type": "application/json",
-					},
-					body: JSON.stringify(taskData),
-				}
-			);
+			const response = await fetch(`${this.apiUrl}/task/editTask`, {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify(taskData),
+				credentials: "include",
+			});
 			if (!response.ok) {
 				throw new Error("Error editing task");
 			}
@@ -85,12 +93,13 @@ export class TaskHandler {
 	async deleteTaskByID(taskId) {
 		try {
 			const response = await fetch(
-				`http://127.0.0.1:5000/task/delete/${taskId}`,
+				`${this.apiUrl}/task/delete/${taskId}`,
 				{
-					method: "DELETE",
+					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
 					},
+					credentials: "include",
 				}
 			);
 			if (!response.ok) {

@@ -14,63 +14,20 @@ import {
 	DialogClose,
 } from "../reusable/Dialog";
 import { Input } from "../reusable/Input";
+import { useApplication } from "../../ApplicationContext";
 
 const Phase = ({
 	phase,
-	deletePhase,
-	editPhaseTitle,
-	updatePhaseStatusAutomatically,
 }) => {
 	const [dialogOpen, setDialogOpen] = useState(false);
 	const [editInput, setEditInput] = useState(phase.title);
 	const navigate = useNavigate();
 
+	const { application } = useApplication();
+
 	const goToTasks = () => {
-		navigate(`/tasks/${phase.id}`);
+		navigate(`phases/${phase.id}`);
 	};
-
-	// const handleSaveEdit = () => {
-	// 	editPhaseTitle(phase.id, editInput);
-	// 	setDialogOpen(false);
-	// };
-
-	const handleSaveEdit = async () => {
-		// Create the payload for the API request
-		const payload = {
-			id: phase.id,
-			phaseName: editInput, // The updated phase name
-		};
-	
-		try {
-			// Send the POST request to the Flask API
-			const response = await fetch("http://127.0.0.1:5000/phase/editPhase", {
-				method: "POST", // Change method to POST
-				headers: {
-					"Content-Type": "application/json",
-				},
-				body: JSON.stringify(payload), // Convert the payload to JSON format
-			});
-	
-			// Handle the response
-			if (response.ok) {
-				const data = await response.json();
-				console.log("Phase updated successfully:", data);
-				// Optionally reload the data or update the UI
-			} else {
-				console.error("Failed to update phase:", response.status, response.statusText);
-			}
-		} catch (error) {
-			console.error("Error while updating phase:", error);
-		} finally {
-			setDialogOpen(false); // Close the dialog
-		}
-	};
-	
-
-
-	// const editTitle = (event) => {
-	// 	console.log(event.target.value)
-	// }
 
 	return (
 		<div className="phase-container">
@@ -112,7 +69,7 @@ const Phase = ({
 							</div>
 							<DialogFooter className="dialog-footer">
 								<Button
-									onClick={handleSaveEdit}
+									onClick={() => application.phaseHandler.handleSaveEdit(editInput, phase.id)}
 									className="dialog-button save"
 								>
 									Save
@@ -126,7 +83,7 @@ const Phase = ({
 						</DialogContent>
 					</Dialog>
 					<Button
-						onClick={() => deletePhase(phase.id)}
+						onClick={() => application.phaseHandler.deletePhase(phase.id)}
 						className="phase-button delete"
 					>
 						Delete

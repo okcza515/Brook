@@ -1,11 +1,11 @@
-import { CasesTable } from "../../page/CasesTable";
+import { CasesTable } from "../case/CasesTable";
 import { useApplication } from "../../ApplicationContext";
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 
 const PatientDetails = () => {
-	const application = useApplication();
-	const [patient, setPatient] = useState([]);
+	const { application } = useApplication();
+	const [patient, setPatient] = useState();
 	const { patientId } = useParams();
 
 	useEffect(() => {

@@ -1,34 +1,40 @@
 import { useApplication } from "../../ApplicationContext";
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
+import PhaseTable from "../../page/PhaseTable";
 
 const CaseDetails = () => {
-	const application = useApplication();
+	const { application } = useApplication();
 	const [caseDetails, setCaseDetails] = useState();
 	const { caseId } = useParams();
-
+	const [isLoading, setisLoading] = useState(true)
+	
 	useEffect(() => {
 		async function fetchData() {
 			try {
 				const caseData = await application.caseHandler.getCaseByCaseId(caseId);
-				console.log({ caseData });
-				setCaseDetails(caseData);
+				setCaseDetails(caseData.case);
 			} catch (error) {
 				console.log("Error fetching patient:", error);
 			}
+			setisLoading(false)
 		}
 
 		fetchData();
 	}, [caseId]);
 
-	if (!caseDetails) {
+	if (isLoading) {
 		return <div>Loading case details...</div>;
+	}
+
+	if (!caseDetails) {
+		return <div>no case details</div>;
 	}
 
 	return (
 		<>
 			<div>Case Details for ID: {caseDetails.id}</div>
-			<ul>
+			{/* <ul>
 				<li>createdAt :{caseDetails.createdAt}</li>
 				<li>description :{caseDetails.description}</li>
 				<li>doctorId :{caseDetails.doctorId}</li>
@@ -37,8 +43,10 @@ const CaseDetails = () => {
 				<li>
 					members :
 					<ul>
-						{caseDetails.members.map((m) => (
-							<li>{m}</li>
+						{caseDetails.members?.map((member, index) => (
+							<li key={member.id}>
+								<li>member {index+1} : firstname: {member.firstName}, lastname: {member.lastName}, technician id: {member.id}</li>
+							</li>
 						))}
 					</ul>
 				</li>
@@ -47,9 +55,8 @@ const CaseDetails = () => {
 				<li>priority :{caseDetails.priority}</li>
 				<li>status :{caseDetails.status}</li>
 				<li>title :{caseDetails.title}</li>
-			</ul>
-			{/* <PhasesTable /> */} 
-			{/* change to your phasePage*/}
+			</ul> */}
+			<PhaseTable caseDetails={caseDetails}/>
 		</>
 	);
 };
