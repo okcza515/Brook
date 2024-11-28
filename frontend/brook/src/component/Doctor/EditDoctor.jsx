@@ -19,26 +19,26 @@ import { useApplication } from "../../ApplicationContext";
  * @returns {JSX.Element} The rendered InputField component.
  */
 const InputField = ({ control, name, label, placeholder = "", ...props }) => (
-  <Controller
-    control={control}
-    name={name}
-    render={({ field, fieldState: { error } }) => (
-      <div className={styles.formGroup}>
-        <Label htmlFor={field.name}>
-          {label.charAt(0).toUpperCase() + label.slice(1)}
-        </Label>
-        <Input
-          placeholder={placeholder}
-          id={field.name}
-          {...field}
-          {...props}
-        />
-        {error?.message && (
-          <span className={styles.errorText}>{error.message}</span>
-        )}
-      </div>
-    )}
-  />
+	<Controller
+		control={control}
+		name={name}
+		render={({ field, fieldState: { error } }) => (
+			<div className={styles.formGroup}>
+				<Label htmlFor={field.name}>
+					{label.charAt(0).toUpperCase() + label.slice(1)}
+				</Label>
+				<Input
+					placeholder={placeholder}
+					id={field.name}
+					{...field}
+					{...props}
+				/>
+				{error?.message && (
+					<span className={styles.errorText}>{error.message}</span>
+				)}
+			</div>
+		)}
+	/>
 );
 
 /**
@@ -50,58 +50,58 @@ const InputField = ({ control, name, label, placeholder = "", ...props }) => (
  * @returns {JSX.Element} The rendered EditDoctorForm component.
  */
 const EditDoctorForm = ({ doctorData }) => {
-  const { doctorFormBuilder } = useApplication();
+	const { application } = useApplication();
 
-  // Initialize form with default values
-  const { handleSubmit, control } = doctorFormBuilder.form({
-    defaultValues: doctorData,
-  });
+	// Initialize form with default values
+	const { handleSubmit, control } = application.doctorFormBuilder.form({
+		defaultValues: doctorData,
+	});
 
-  return (
-    <form
-      onSubmit={handleSubmit(doctorFormBuilder.onUpdate)} // Use the update handler
-      className={styles.form}
-    >
-      <InputField
-        control={control}
-        name="firstName"
-        label="first name"
-        placeholder=""
-      />
-      <InputField
-        control={control}
-        name="lastName"
-        label="last name"
-        placeholder=""
-      />
-      <InputField
-        control={control}
-        name="email"
-        label="email"
-        placeholder=""
-      />
-      <InputField
-        control={control}
-        name="password"
-        label="password"
-        placeholder=""
-        type="password"
-      />
-      <InputField
-        control={control}
-        name="medicalLicense"
-        label="medical license"
-        placeholder=""
-      />
-      <InputField
-        control={control}
-        name="hospital"
-        label="hospital name"
-        placeholder=""
-      />
-      <Button type="submit">Update</Button>
-    </form>
-  );
+	return (
+		<form
+			onSubmit={handleSubmit(application.doctorFormBuilder.onUpdate)} // Use the update handler
+			className={styles.form}
+		>
+			<InputField
+				control={control}
+				name="firstName"
+				label="first name"
+				placeholder=""
+			/>
+			<InputField
+				control={control}
+				name="lastName"
+				label="last name"
+				placeholder=""
+			/>
+			<InputField
+				control={control}
+				name="email"
+				label="email"
+				placeholder=""
+			/>
+			<InputField
+				control={control}
+				name="password"
+				label="password"
+				placeholder=""
+				type="password"
+			/>
+			<InputField
+				control={control}
+				name="medicalLicense"
+				label="medical license"
+				placeholder=""
+			/>
+			<InputField
+				control={control}
+				name="hospital"
+				label="hospital name"
+				placeholder=""
+			/>
+			<Button type="submit">Update</Button>
+		</form>
+	);
 };
 
 export default EditDoctorForm;
