@@ -1,7 +1,7 @@
 import { useApplication } from "../../ApplicationContext";
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import PhasePage from "../../page/PhasePage";
+import PhaseTable from "../../page/PhaseTable";
 
 const CaseDetails = () => {
 	const { application } = useApplication();
@@ -34,7 +34,7 @@ const CaseDetails = () => {
 	return (
 		<>
 			<div>Case Details for ID: {caseDetails.id}</div>
-			<ul>
+			{/* <ul>
 				<li>createdAt :{caseDetails.createdAt}</li>
 				<li>description :{caseDetails.description}</li>
 				<li>doctorId :{caseDetails.doctorId}</li>
@@ -55,8 +55,8 @@ const CaseDetails = () => {
 				<li>priority :{caseDetails.priority}</li>
 				<li>status :{caseDetails.status}</li>
 				<li>title :{caseDetails.title}</li>
-			</ul>
-			<PhasePage caseDetails={caseDetails}/>
+			</ul> */}
+			<PhaseTable caseDetails={caseDetails}/>
 		</>
 	);
 };
