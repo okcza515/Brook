@@ -38,6 +38,7 @@ const Unauthorized = lazy(() => import("../pages/Unauthorized"));
 const ReportSummary = lazy(() =>
 	import("../pages/ReportSummaryComponents/ReportSummary")
 );
+const UploadPage = lazy(() => import("../page/UploadPage"));
 
 let routeConfig = [
 	{
@@ -45,6 +46,12 @@ let routeConfig = [
 		isProtected: false,
 		name: "Not Found",
 		element: <NotFound />,
+	},
+	{
+		path: "/phase/model",
+		isProtected: false,
+		name: "PhaseModelUpload",
+		element: <UploadPage />,
 	},
 	{
 		path: "/unauthorized",
@@ -150,6 +157,13 @@ let routeConfig = [
 		allowedRoles: ["admin", "doctor", "technician"],
 		element: <PhaseDetails />,
 	},
+	{
+        path: "/patients/:patientId/cases/:caseId/phases/:phaseId/model",
+        isProtected: true,
+        name: "Phase Model",
+        allowedRoles: ["admin", "doctor", "technician"],
+        element: <UploadPage />,
+    },
 	{
 		path: "/patients/:patientId/cases/:caseId/phases/:phaseId/tasks/:taskId",
 		isProtected: true,
