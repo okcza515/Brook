@@ -3,7 +3,6 @@ import Phase from "../component/Phase/Phase";
 import "../styles/PhasePage.css";
 import Button from "../component/reusable/Button";
 
-
 // \\wsl.localhost\Ubuntu\home\kalamapraw\Brook\frontend\brook\src\styles
 import {
 	Dialog,
@@ -22,6 +21,7 @@ const PhasePage = () => {
 	const [phases, setPhases] = useState([]);
 	const [dialogOpen, setDialogOpen] = useState(false);
 	const [dialogInput, setDialogInput] = useState("");
+	const [error, setError] = useState(""); // State for validation error message
 
 	const application = useApplication();
 
@@ -29,7 +29,13 @@ const PhasePage = () => {
 		// ฟังก์ชัน fetch ข้อมูลจาก API
 		const fetchPhases = async () => {
 		  try {
-			const data = await application.phaseHandler.getAllPhase();
+			const response = await fetch(`${env.REACT_APP_API_PATH}/phase/getAllPhase`);
+			const data = await response.json();
+			
+			// const response = await fetch(`http://127.0.0.1:5000/phase/getAllPhase`);
+			// const data = await application.phaseHandler.getAllPhase();
+
+			// แปลงข้อมูลจาก API ให้ตรงกับข้อมูลที่ต้องการ
 			const formattedPhases = data.map(phase => ({
 			  id: phase.id,
 			  title: phase.phaseName,
@@ -49,35 +55,45 @@ const PhasePage = () => {
 	const addPhase = async () => {
 		if (dialogInput.trim()) {
 			const newPhase = {
-				phaseName: dialogInput, // Only include phaseName
+				phaseName: dialogInput,
 			};
 	
 			try {
 				const response = await fetch(`${env.REACT_APP_API_PATH}/phase/createPhase`, {
-				// const response = await fetch(`127.0.0.1/phase/createPhase`, {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
 					},
 					body: JSON.stringify(newPhase),
 				});
+	
 				const result = await response.json();
+	
 				if (result.isSuccess) {
-					// Update phases in the frontend
 					setPhases((prev) => [
 						...prev,
 						{ id: phases.length + 1, title: dialogInput, status: "In Progress", tasks: [] },
 					]);
-					setDialogInput("");
-					setDialogOpen(false);
+					setDialogInput(""); // Clear the input
+					setError(""); // Reset the error state
+					setDialogOpen(false); // Close the dialog
 				} else {
 					console.error("Failed to create phase:", result.message);
+					setError(result.message || "Failed to create the phase.");
+					setTimeout(() => setError(""), 3000); // Clear the error after 3 seconds
 				}
 			} catch (error) {
 				console.error("Error creating phase:", error);
+				setError("An error occurred while creating the phase. Please try again.");
+				setTimeout(() => setError(""), 3000); // Clear the error after 3 seconds
 			}
+		} else {
+			setError("Phase name cannot be empty."); // Show error if input is empty
+			setTimeout(() => setError(""), 3000); // Clear the error after 3 seconds
 		}
 	};
+	
+	
 
 	// const deletePhase = (id) => {
 	// 	const updatedPhases = phases.filter((phase) => phase.id !== id);
@@ -86,7 +102,7 @@ const PhasePage = () => {
 	const deletePhase = async (id) => {
 		try {
 		  // แสดงการยืนยันก่อนลบ
-		  const isConfirmed = window.confirm('คุณแน่ใจหรือไม่ว่าต้องการลบ phase นี้?');
+		  const isConfirmed = window.confirm('Delete phase warning?');
 	  
 		  if (!isConfirmed) {
 			// หากผู้ใช้ยกเลิก ไม่ต้องดำเนินการต่อ
@@ -173,11 +189,13 @@ const PhasePage = () => {
 							onChange={(e) => setDialogInput(e.target.value)}
 							className="dialog-input"
 						/>
+						{error && <p className="error-message">{error}</p>} {/* Show error message */}
 					</div>
 					{/* Adjusted DialogFooter */}
 					<DialogFooter className="dialog-footer">
 						<Button
-							onClick={addPhase}
+							// onClick={addPhase}
+							onClick={() => application.phaseHandler.addPhase(dialogInput)}
 							className="dialog-button save"
 						>
 							Save
