@@ -1,161 +1,218 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback } from "react";
 import Button from "../reusable/Button";
 import { Input } from "../reusable/Input";
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "../reusable/Select";
+import {
+	Select,
+	SelectTrigger,
+	SelectValue,
+	SelectContent,
+	SelectItem,
+} from "../reusable/Select";
 import Form from "../reusable/Form";
-import '../../styles/patientForm.css';
+import "../../styles/patientForm.css";
+import { useApplication } from "../../ApplicationContext";
 
-const AddPatientsForm = ({ application }) => {
-  const patientsForm = application.patientHandler;
+const AddPatientsForm = () => {
+	const { application } = useApplication();
+	const patientsForm = application.patientHandler;
 
-  const [formValue, setFormValue] = useState(patientsForm.getDefaultField());
-  const [selectedFile, setSelectedFile] = useState(null);
-  const [errors, setErrors] = useState({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showPopup, setShowPopup] = useState(false);
+	const [formValue, setFormValue] = useState(patientsForm.getDefaultField());
+	const [selectedFile, setSelectedFile] = useState(null);
+	const [errors, setErrors] = useState({});
+	const [isSubmitting, setIsSubmitting] = useState(false);
+	const [showPopup, setShowPopup] = useState(false);
 
-  const handleInputChange = useCallback((field, value) => {
-    patientsForm.setFormValue(field, value);
-    setFormValue(patientsForm.getFormValue());
-    setErrors(patientsForm.errors);
-  }, [patientsForm]);
+	const handleInputChange = useCallback(
+		(field, value) => {
+			patientsForm.setFormValue(field, value);
+			setFormValue(patientsForm.getFormValue());
+			setErrors(patientsForm.errors);
+		},
+		[patientsForm]
+	);
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      console.log(file);
-      setSelectedFile(file);
-      patientsForm.setSelectedFile(file);
-      patientsForm.validateField('image');
-      setErrors(patientsForm.errors);
-    }
-  };
+	const handleFileChange = (e) => {
+		const file = e.target.files[0];
+		if (file) {
+			console.log(file);
+			setSelectedFile(file);
+			patientsForm.setSelectedFile(file);
+			patientsForm.validateField("image");
+			setErrors(patientsForm.errors);
+		}
+	};
 
+	const handleTelephoneChange = (e) => {
+		const value = e.target.value;
+		if (/^\d{0,10}$/.test(value)) {
+			handleInputChange("telephone", value);
+		}
+	};
 
-  const handleTelephoneChange = (e) => {
-    const value = e.target.value;
-    if (/^\d{0,10}$/.test(value)) {
-      handleInputChange('telephone', value);
-    }
-  };
+	const handleHNChange = (e) => {
+		const value = e.target.value;
+		if (/^\d{0,7}$/.test(value)) {
+			handleInputChange("hn", value);
+		}
+	};
 
-  const handleHNChange = (e) => {
-    const value = e.target.value;
-    if (/^\d{0,7}$/.test(value)) {
-      handleInputChange('hn', value);
-    }
-  };
+	const resetForm = () => {
+		patientsForm.resetForm();
+		setFormValue(patientsForm.getFormValue());
+		setErrors({});
+		setSelectedFile(null);
+		setIsSubmitting(false);
+		setShowPopup(false);
+		document.getElementById("image").value = "";
+	};
 
+	const handleSubmit = async (e) => {
+		e.preventDefault();
+		setIsSubmitting(true);
+		setErrors({});
 
-  const resetForm = () => {
-    patientsForm.resetForm();
-    setFormValue(patientsForm.getFormValue());
-    setErrors({});
-    setSelectedFile(null);
-    setIsSubmitting(false);
-    setShowPopup(false);
-    document.getElementById('image').value = '';
-  };
+		if (!patientsForm.validateForm()) {
+			setErrors({ ...patientsForm.errors });
+			setIsSubmitting(false);
+			return;
+		}
+		const response = await patientsForm.submitToAPI();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    setErrors({});
+		if (response.success) {
+			console.log("Form submitted successfully:", response.data);
+			resetForm();
+			setShowPopup(true);
+		} else {
+			console.error("Submission errors:", response.errors);
+			setErrors(response.errors);
+		}
 
-    if (!patientsForm.validateForm()) {
-      setErrors({ ...patientsForm.errors });
-      setIsSubmitting(false);
-      return;
-    }
-    const response = await patientsForm.submitToAPI();
+		setIsSubmitting(false);
+	};
 
-    if (response.success) {
-      console.log("Form submitted successfully:", response.data);
-      resetForm();
-      setShowPopup(true);
-    } else {
-      console.error("Submission errors:", response.errors);
-      setErrors(response.errors);
-    }
+	const renderFormField = (
+		name,
+		label,
+		type = "text",
+		options = null,
+		isFile = false,
+		placeholder = ""
+	) => (
+		<div className="form-group">
+			<label htmlFor={name}>{label}</label>
+			{options ? (
+				<Select
+					value={formValue[name] || ""}
+					onValueChange={(value) => handleInputChange(name, value)}
+				>
+					<SelectTrigger>
+						<SelectValue placeholder={`Select ${label}`} />
+					</SelectTrigger>
+					<SelectContent>
+						{options.map((option) => (
+							<SelectItem key={option.value} value={option.value}>
+								{option.label}
+							</SelectItem>
+						))}
+					</SelectContent>
+				</Select>
+			) : (
+				<Input
+					id={name}
+					type={isFile ? "file" : type}
+					value={formValue[name] || ""}
+					placeholder={placeholder || `Enter ${label}`}
+					onChange={(e) =>
+						isFile
+							? handleFileChange(e)
+							: name === "telephone"
+							? handleTelephoneChange(e)
+							: name === "hn"
+							? handleHNChange(e)
+							: handleInputChange(name, e.target.value)
+					}
+					accept={isFile ? "image/*" : undefined}
+				/>
+			)}
+			{errors[name] && <span className="error-text">{errors[name]}</span>}
+			{isFile && selectedFile && (
+				<span className="file-name">
+					Selected file: {selectedFile.name}
+				</span>
+			)}
+		</div>
+	);
 
-    setIsSubmitting(false);
-  };
+	return (
+		<div className="form-container">
+			<Form onSubmit={handleSubmit} encType="multipart/form-data">
+				{renderFormField(
+					"hn",
+					"Hospital Number",
+					"text",
+					null,
+					false,
+					"1234567"
+				)}
+				{renderFormField("firstname", "First Name")}
+				{renderFormField("lastname", "Last Name")}
+				{renderFormField("dateOfBirth", "Birth Date", "date")}
+				{renderFormField("gender", "Gender", "text", [
+					{ label: "Male", value: "male" },
+					{ label: "Female", value: "female" },
+				])}
+				{renderFormField(
+					"email",
+					"Email",
+					"email",
+					null,
+					false,
+					"example@gmail.com"
+				)}
+				{renderFormField(
+					"telephone",
+					"Telephone",
+					"tel",
+					null,
+					false,
+					"0987643254"
+				)}
+				{renderFormField("image", "Upload Picture", "file", null, true)}
 
-  const renderFormField = (name, label, type = "text", options = null, isFile = false, placeholder = "") => (
-    <div className="form-group">
-      <label htmlFor={name}>{label}</label>
-      {options ? (
-        <Select value={formValue[name] || ''} onValueChange={(value) => handleInputChange(name, value)}>
-          <SelectTrigger>
-            <SelectValue placeholder={`Select ${label}`} />
-          </SelectTrigger>
-          <SelectContent>
-            {options.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      ) : (
-        <Input
-          id={name}
-          type={isFile ? "file" : type}
-          value={formValue[name] || ''}
-          placeholder={placeholder || `Enter ${label}`}
-          onChange={(e) =>
-            isFile
-              ? handleFileChange(e)
-              : name === 'telephone'
-                ? handleTelephoneChange(e)
-                : name === 'hn'
-                  ? handleHNChange(e)
-                  : handleInputChange(name, e.target.value)
-
-          }
-          accept={isFile ? "image/*" : undefined}
-        />
-      )}
-      {errors[name] && <span className="error-text">{errors[name]}</span>}
-      {isFile && selectedFile && <span className="file-name">Selected file: {selectedFile.name}</span>}
-    </div>
-
-  );
-
-
-  return (
-    <div className="form-container">
-      <Form onSubmit={handleSubmit} encType="multipart/form-data" >
-        {renderFormField('hn', 'Hospital Number', 'text', null, false, "1234567")}
-        {renderFormField('firstname', 'First Name')}
-        {renderFormField('lastname', 'Last Name')}
-        {renderFormField('dateOfBirth', 'Birth Date', 'date')}
-        {renderFormField('gender', 'Gender', 'text', [
-          { label: "Male", value: "male" },
-          { label: "Female", value: "female" }
-        ])}
-        {renderFormField('email', 'Email', 'email',null,false,'example@gmail.com')}
-        {renderFormField('telephone', 'Telephone', 'tel',null,false,'0987643254')}
-        {renderFormField('image', 'Upload Picture', 'file', null, true)}
-
-        <div className="submit-button-container">
-          <Button type="submit" className="button-primary" disabled={isSubmitting}>
-            {isSubmitting ? "Submitting..." : "Submit"}
-          </Button>
-          <Button type="button" variant="secondary" onClick={resetForm} className="button-secondary">
-            Reset
-          </Button>
-        </div>
-      </Form>
-      {showPopup && (
-        <div className="popup-overlay">
-          <div className="popup-content">
-            <h3>Form Submitted Successfully!</h3>
-            <Button onClick={() => { setShowPopup(false); }} className="button-primary">Close</Button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
+				<div className="submit-button-container">
+					<Button
+						type="submit"
+						className="button-primary"
+						disabled={isSubmitting}
+					>
+						{isSubmitting ? "Submitting..." : "Submit"}
+					</Button>
+					<Button
+						type="button"
+						variant="secondary"
+						onClick={resetForm}
+						className="button-secondary"
+					>
+						Reset
+					</Button>
+				</div>
+			</Form>
+			{showPopup && (
+				<div className="popup-overlay">
+					<div className="popup-content">
+						<h3>Form Submitted Successfully!</h3>
+						<Button
+							onClick={() => {
+								setShowPopup(false);
+							}}
+							className="button-primary"
+						>
+							Close
+						</Button>
+					</div>
+				</div>
+			)}
+		</div>
+	);
 };
 export default AddPatientsForm;

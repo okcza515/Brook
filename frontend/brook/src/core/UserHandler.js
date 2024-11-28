@@ -13,11 +13,11 @@ export class UserHandler {
 				},
 				body: JSON.stringify({
 					firstName,
-                    lastName,
-                    email,
-                    password,
+					lastName,
+					email,
+					password,
 				}),
-                credentials: 'include',
+				credentials: "include",
 			});
 			if (!response.ok) {
 				throw new Error("Error during registration");
@@ -33,8 +33,9 @@ export class UserHandler {
 	async getAllUser() {
 		try {
 			const response = await fetch(`${this.apiUrl}/user/getAllUser`, {
-                credentials: 'include',
-            });
+				method: "POST",
+				credentials: "include",
+			});
 			if (!response.ok) {
 				throw new Error("Error fetching users");
 			}
@@ -54,7 +55,7 @@ export class UserHandler {
 					"Content-Type": "application/json",
 				},
 				body: JSON.stringify({ userId }),
-                credentials: 'include',
+				credentials: "include",
 			});
 			if (!response.ok) {
 				throw new Error("Error deleting user");
@@ -75,7 +76,7 @@ export class UserHandler {
 					"Content-Type": "application/json",
 				},
 				body: JSON.stringify({ userName }),
-                credentials: 'include',
+				credentials: "include",
 			});
 			if (!response.ok) {
 				throw new Error("Error fetching user by username");
@@ -83,6 +84,25 @@ export class UserHandler {
 			return await response.json();
 		} catch (error) {
 			console.error("Error fetching user by username:", error);
+			throw error;
+		}
+	}
+
+	async getAllRole() {
+		try {
+			const response = await fetch(`${this.apiUrl}/user/getAllRole`, {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+				},
+				credentials: "include",
+			});
+			if (!response.ok) {
+				throw new Error("Error fetching all role");
+			}
+			return await response.json();
+		} catch (error) {
+			console.error("Error fetching all role:", error);
 			throw error;
 		}
 	}

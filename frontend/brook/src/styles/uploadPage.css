@@ -72,6 +72,7 @@ body {
     padding: 20px;
     border-radius: 0.25rem;
     outline: #619874 solid;
+    position: relative;
 }
 
 .stl-render {
@@ -80,6 +81,7 @@ body {
     /* margin: 20px; */
     outline-style: solid;
     outline-color: rgb(200, 200, 200);
+    position: relative;
 }
 
 .info-box {
@@ -146,4 +148,32 @@ Button:disabled {
     border: #619874 solid;
     cursor: not-allowed;
     pointer-events: none;
+  }
+
+  .flip-button {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 5px 10px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    text-align: center;
+    transition: background-color 0.3s ease;
+  }
+
+  .flip-button:hover {
+    background-color: #0056b3;
+  }
+  
+  /* Specific position for buttons */
+  .flip-button-left {
+    left: -50px; /* Move to the left of the box */
+  }
+  
+  .flip-button-right {
+    right: -50px; /* Move to the right of the box */
   }

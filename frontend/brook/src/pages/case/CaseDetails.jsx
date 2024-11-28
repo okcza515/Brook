@@ -1,5 +1,57 @@
+import { useApplication } from "../../ApplicationContext";
+import { useState, useEffect } from "react";
+import { useParams } from "react-router-dom";
+
 const CaseDetails = () => {
-	return <div>CaseDetails</div>;
+	const { application } = useApplication();
+	const [caseDetails, setCaseDetails] = useState();
+	const { caseId } = useParams();
+
+	useEffect(() => {
+		async function fetchData() {
+			try {
+				const caseData = await application.caseHandler.getCaseByCaseId(caseId);
+				console.log({ caseData });
+				setCaseDetails(caseData);
+			} catch (error) {
+				console.log("Error fetching patient:", error);
+			}
+		}
+
+		fetchData();
+	}, [caseId]);
+
+	if (!caseDetails) {
+		return <div>Loading case details...</div>;
+	}
+
+	return (
+		<>
+			<div>Case Details for ID: {caseDetails.id}</div>
+			<ul>
+				<li>createdAt :{caseDetails.createdAt}</li>
+				<li>description :{caseDetails.description}</li>
+				<li>doctorId :{caseDetails.doctorId}</li>
+				<li>id :{caseDetails.id}</li>
+				<li>isDeleted :{caseDetails.isDeleted}</li>
+				<li>
+					members :
+					<ul>
+						{caseDetails.members?.map((m) => (
+							<li>{m}</li>
+						))}
+					</ul>
+				</li>
+				<li>patientId :{caseDetails.patientId}</li>
+				<li>phases :{caseDetails.phases}</li>
+				<li>priority :{caseDetails.priority}</li>
+				<li>status :{caseDetails.status}</li>
+				<li>title :{caseDetails.title}</li>
+			</ul>
+			{/* <PhasesTable /> */} 
+			{/* change to your phasePage*/}
+		</>
+	);
 };
 
 const routedCaseDetail = {

@@ -13,10 +13,7 @@ const TechnicianDetails = lazy(() =>
 	import("../pages/technician/TechnicianDetails")
 );
 const PatientsPage = lazy(() => import("../pages/patient/PatientsPage"));
-const PatientDetails = lazy(() =>
-	import("../pages/patient/PatientDetails")
-);
-const PatientCreation = lazy(() => import("../pages/patient/PatientCreation"));
+const PatientDetails = lazy(() => import("../pages/patient/PatientDetails"));
 const PatientEdition = lazy(() => import("../pages/patient/PatientEdition"));
 const CaseDetails = lazy(() => import("../pages/case/CaseDetails"));
 const CaseCreation = lazy(() => import("../pages/case/CaseCreation"));
@@ -77,13 +74,6 @@ let routeConfig = [
 		element: <UserEdition />,
 	},
 	{
-		path: "/patients/create",
-		isProtected: true,
-		name: "PatientCreation",
-		allowedRoles: ["admin"],
-		element: <PatientCreation />,
-	},
-	{
 		path: "/patients/:patientId/edit",
 		isProtected: true,
 		name: "PatientEdition",
@@ -97,13 +87,13 @@ let routeConfig = [
 		allowedRoles: ["admin"],
 		element: <DoctorsTable />,
 	},
-	{
-		path: "/doctors/create",
-		isProtected: true,
-		name: "DoctorCreation",
-		allowedRoles: ["admin"],
-		element: <DoctorCreation />,
-	},
+	// {
+	// 	path: "/doctors/create",
+	// 	isProtected: true,
+	// 	name: "DoctorCreation",
+	// 	allowedRoles: ["admin"],
+	// 	element: <DoctorCreation />,
+	// },
 	{
 		path: "/doctors/:doctorId",
 		isProtected: true,

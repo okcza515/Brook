@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import Button from "../../component/reusable/Button";
 import {
 	Table,
 	TableHeader,
@@ -7,43 +7,69 @@ import {
 	TableHead,
 	TableCell,
 } from "../../component/reusable/Table";
-import PATIENTS from "./mockPatients.json";
+import styles from "../../styles/page.module.css";
 
-const PatientsTable = () => {
+export const PatientsTable = ({ patients, handleDelete, onRowClick }) => {
+	const headers = [
+		"HN",
+		"First Name",
+		"Last Name",
+		"Birth Date",
+		"Gender",
+		"Email",
+		"Tel",
+		"Picture",
+	];
+
+	if (patients.length === 0 || !patients) {
+		return <>No Patients Found for now</>;
+	}
+
 	return (
-		<div style={{ padding: "2rem" }}> 
-			<h1>Patients</h1>
-			<Table style={{ background: "#f5f5f5", padding: "1rem" }}>
-				<TableHeader>
-					<TableRow>
-						<TableHead>ID</TableHead>
-						<TableHead>First Name</TableHead>
-						<TableHead>Last Name</TableHead>
-						<TableHead>Email</TableHead>
-						<TableHead>Phone</TableHead>
-						<TableHead>Actions</TableHead>
-					</TableRow>
-				</TableHeader>
-				<TableBody>
-					{PATIENTS.map((patient) => (
-						<TableRow key={patient.id}>
-							<TableCell>{patient.id}</TableCell>
-							<TableCell>{patient.firstName}</TableCell>
-							<TableCell>{patient.lastName}</TableCell>
-							<TableCell>{patient.email}</TableCell>
-							<TableCell>{patient.tel}</TableCell>
-							<TableCell>
-								<Link to={`/patients/${patient.id}`}>
-									See Details
-								</Link>
-							</TableCell>
-						</TableRow>
+		<Table>
+			<TableHeader>
+				<TableRow>
+					{headers.map((header, index) => (
+						<TableHead key={index}>{header}</TableHead>
 					))}
-				</TableBody>
-			</Table>
-		</div>
+					<TableHead>Action</TableHead>
+				</TableRow>
+			</TableHeader>
+			<TableBody>
+				{patients.map((patient) => (
+					<TableRow
+						key={patient.hn}
+						onClick={() => onRowClick(patient.id)}
+					>
+						<TableCell>{patient.hn}</TableCell>
+						<TableCell>{patient.firstname}</TableCell>
+						<TableCell>{patient.lastname}</TableCell>
+						<TableCell>{patient.dateOfBirth}</TableCell>
+						<TableCell>{patient.gender}</TableCell>
+						<TableCell>{patient.email}</TableCell>
+						<TableCell>{patient.telephone}</TableCell>
+						<TableCell>
+							<img
+								className="PatientPicture"
+								src={
+									patient.image ||
+									"https://via.placeholder.com/50"
+								}
+								alt={`${patient.firstname} ${patient.lastname}`}
+							/>
+						</TableCell>
+						<TableCell>
+							<Button
+								type="button"
+								className={styles.deleteButton}
+								onClick={() => handleDelete(patient.hn)}
+							>
+								Delete
+							</Button>
+						</TableCell>
+					</TableRow>
+				))}
+			</TableBody>
+		</Table>
 	);
 };
-export default PatientsTable;
-
-// 3 2 4 5 6 1

@@ -23,11 +23,11 @@ def queryTask():
 
 
 @route("/task/createTask", methods=["POST"]) 
-def createTask(role = [TECHNICIAN,ADMIN]): 
-    try:
-        checkPermission(expectedRole=role[0])  # ตรวจสอบ role แรก
-    except:
-        checkPermission(expectedRole=role[1])  # หากไม่ผ่าน ตรวจสอบ role ที่สอง
+def createTask(): 
+    # try:
+    #     checkPermission(expectedRole=role[0])  # ตรวจสอบ role แรก
+    # except:
+    #     checkPermission(expectedRole=role[1])  # หากไม่ผ่าน ตรวจสอบ role ที่สอง
     session = getDBSession()
     data = request.get_json()
 
@@ -67,11 +67,11 @@ def createTask(role = [TECHNICIAN,ADMIN]):
         return {'isSuccess': False, 'message': 'Failed to create Task!'}
     
 @route('/task/editTask', methods=['POST'])
-def editTask(role = [TECHNICIAN,ADMIN]): 
-    try:
-        checkPermission(expectedRole=role[0])  # ตรวจสอบ role แรก
-    except:
-        checkPermission(expectedRole=role[1])  # หากไม่ผ่าน ตรวจสอบ role ที่สอง
+def editTask(): 
+    # try:
+    #     checkPermission(expectedRole=role[0])  # ตรวจสอบ role แรก
+    # except:
+    #     checkPermission(expectedRole=role[1])  # หากไม่ผ่าน ตรวจสอบ role ที่สอง
     session = getDBSession()  
     try:
         data = request.get_json()
@@ -119,25 +119,29 @@ def editTask(role = [TECHNICIAN,ADMIN]):
         return {'isSuccess': False, 'message': f'Internal Server Error: {str(e)}'}
 
 @route('/task/delete/<int:id>', methods=['DELETE'])
-def deleteTask(id, role = [TECHNICIAN,ADMIN]):
-    try:
-        checkPermission(expectedRole=role[0])  # ตรวจสอบ role แรก
-    except:
-        checkPermission(expectedRole=role[1])  # หากไม่ผ่าน ตรวจสอบ role ที่สอง
+def deleteTask(id):  # , role = [TECHNICIAN, ADMIN]
     session = getDBSession()
-    data = request.get_json()
     try:
-        taskId = validateInput(data, "id", int)
-        taskToDelete = session.select(Task,"WHERE id= ?",parameter=[taskId])
-        if (taskToDelete == []):
-            return {'isSuccess': False, 'message': 'The task doesnt exist for deleting!'}
+        # Validate the input ID
+        taskId = validateInput({"id": id}, "id", int)
+
+        # Check if the task exists
+        taskToDelete = session.select(Task, "WHERE id = ?", parameter=[taskId])
+        if not taskToDelete:
+            return {'isSuccess': False, 'message': 'The task doesnt exist for deleting!'}  # Task does not exist
+
+        # Attempt to delete the task
         session.drop(taskToDelete[0])
-        if(session.drop(taskToDelete[0])):
-                return{'isSuccess': True, 'message': 'Delete Task successful!'}
+
+        # Verify that the task is actually deleted
+        taskStillExists = session.select(Task, "WHERE id = ?", parameter=[taskId])
+        if not taskStillExists:
+            return {'isSuccess': True, 'message': 'Success'}
         else:
-            return {'isSuccess': False, 'message': 'Delete Task failed!'}
-    except:
-        return {"isSuccess": False, "message": "Delete fail"}
+            return {'isSuccess': False, 'message': 'Failed'}
+    except Exception as e:
+        print(f"Error during deletion: {e}") 
+        return {"isSuccess": False, "message": "Failed"}
 
 # def getTaskByID_backend(taskID):
 #     session = getDBSession()

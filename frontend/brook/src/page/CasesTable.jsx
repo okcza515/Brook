@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import styles from "../styles/page.module.css";
 import {
 	Dialog,
@@ -19,13 +19,19 @@ import {
 	TableRow,
 	TableCell,
 } from "../component/reusable/Table";
+import {
+	Select,
+	SelectValue,
+	SelectTrigger,
+	SelectContent,
+	SelectItem,
+} from "../component/reusable/Select";
+import { useApplication } from "../ApplicationContext";
 
-const IS_TEST = false;
-
-export function CasesPage({ application }) {
+export function CasesTable({ patient }) {
+	const { application } = useApplication();
+	const headers = ["Case", "Doctor ID", "Title", "Description", "Status", "Create At"];
 	const navigate = useNavigate();
-	const location = useLocation();
-	const patientId = location.state?.patientId;
 	const [selectedDoctorId, setSelectedDoctorId] = useState("");
 	const [selectedTechnicians, setSelectedTechnicians] = useState([]);
 	const [caseTitle, setCaseTitle] = useState("");
@@ -33,6 +39,7 @@ export function CasesPage({ application }) {
 	const [cases, setCases] = useState([]);
 	const [doctors, setDoctors] = useState([]);
 	const [technicians, setTechnicians] = useState([]);
+	const [members, setMembers] = useState([]);
 	const [error, setError] = useState(null);
 	const [isLoading, setIsLoading] = useState(true);
 
@@ -64,42 +71,72 @@ export function CasesPage({ application }) {
 
 	const handleAddCaseFormSubmit = async (event) => {
 		event.preventDefault();
+		
 		try {
-			const newCase = {
+			const newCaseData = {
+				patientId: patient.id,
 				title: caseTitle,
 				doctorId: selectedDoctorId,
-				technicians: selectedTechnicians,
-				diagnosingDescription: caseDescription,
+				description: caseDescription,
 			};
 
-			const addedCase = await application.caseHandler.createCase(newCase);
+			const addedCase = await application.caseHandler.createCase(newCaseData);
+			
+			await Promise.all([
+				application.caseHandler.addCaseMember({
+					caseId: addedCase.id,
+					userId: selectedTechnicians,
+					isMember: 1,
+				}),
+				...selectedTechnicians.map((technicianId) =>
+					application.caseHandler.addCaseMember({
+						caseId: addedCase.id,
+						userId: Number(technicianId),
+						isMember: 1,
+					})
+				),
+			]);
+
 			setCases([...cases, addedCase]);
 
-			// // Clear the form
-			// setCaseTitle("");
-			// setCaseDescription("");
-			// setSelectedDoctorId("");
+			setMembers((prevMembers) => [
+				...prevMembers,
+				{ caseId: addedCase.id, userId: selectedTechnicians, isMember: 1 },
+				...selectedTechnicians.map((technicianId) => ({
+					caseId: addedCase.id,
+					userId: technicianId,
+					isMember: 1,
+				})),
+			]);
+
+			setCaseTitle("");
+			setCaseDescription("");
+			setSelectedDoctorId("");
+			setSelectedTechnicians([]);
 		} catch (error) {
 			setError("Failed to add case. Please try again.");
 		}
 	};
 
 	useEffect(() => {
-		// if (!patientId) return;
-
 		async function fetchData() {
 			try {
-				const caseData = await application.caseHandler.getAllCases();
+				const caseData = await application.caseHandler.getAllCaseByPatientId(patient.id);
 				setCases(caseData);
 
+				const role = await application.userHandler.getAllRole();
 				const userData = await application.userHandler.getAllUser();
 
-				const doctors = userData.filter((user) => user.role === 1);
+				const doctors = await application.doctorHandler.getAllDoctor();
 				setDoctors(doctors);
 
-				const technicians = userData.filter((user) => user.role === 2);
+				const technicians = userData.filter((user) => user.role === role["TECHNICIAN"]);
 				setTechnicians(technicians);
+
+				// const memberData = await application.memberHandler.getAllMembers();
+				// setMembers(memberData);
 			} catch (error) {
+				console.log(error);
 				setError("Failed to load cases. Please try again.");
 			} finally {
 				setIsLoading(false);
@@ -107,11 +144,15 @@ export function CasesPage({ application }) {
 		}
 
 		fetchData();
-	}, [application, patientId]);
+	}, [patient.id]);
 
-	if (!patientId && IS_TEST) {
-		return <p>No patient selected. Please go back and select a patient.</p>;
+	if (!cases) {
+		return <div>Loading cases details...</div>;
 	}
+
+	const handleCasePhase = (id) => {
+		navigate(`cases/${id}`);
+	};
 
 	return (
 		<div className={styles.page}>
@@ -127,8 +168,7 @@ export function CasesPage({ application }) {
 						<DialogTitle>Add Case</DialogTitle>
 						<form onSubmit={handleAddCaseFormSubmit}>
 							<div>
-								<Label>Patient ID: {patientId}</Label>
-								{/* retrive patient id from previous page */}
+								<Label>Patient ID: {patient.hn}</Label>
 							</div>
 							<div>
 								<Label>Case Title:</Label>
@@ -140,6 +180,22 @@ export function CasesPage({ application }) {
 									required
 								/>
 							</div>
+							{/* <div>
+								<Label>Doctor ID:</Label>
+								<Select value={selectedDoctorId} onValueChange={handleDoctorIdChange}>
+									<SelectTrigger>
+										<SelectValue placeholder="Select Doctor" />
+									</SelectTrigger>
+									<SelectContent>
+										<SelectItem value="none">--Select--</SelectItem>
+										{doctors.map((doctor) => (
+											<SelectItem key={doctor.id} value={doctor.id}>
+												{doctor.id}
+											</SelectItem>
+										))}
+									</SelectContent>
+								</Select>
+							</div> */}
 							<div>
 								<Label>Doctor ID:</Label>
 								<select
@@ -165,38 +221,26 @@ export function CasesPage({ application }) {
 							<div>
 								<Label>Technicians:</Label>
 								<div>
-									{selectedTechnicians.length > 0 ? (
-										selectedTechnicians.map((technicianId) => {
+									{selectedTechnicians.map((technicianId) => {
 										const technician = technicians.find((t) => t.id.toString() === technicianId);
 										return (
 											<div key={technicianId}>
-											{technician ? technician.id : "Technician not found"}
+												{technician ? technician.id : "Technician not found"}
 											</div>
 										);
-										})
-									) : (
-										<div>No technicians selected.</div>
-									)}
+									})}
 								</div>
 								<select
 									id="technician-dropdown"
 									value={selectedTechnicians}
 									onChange={handleTechniciansChange}
 								>
-									{technicians.length > 0 ? (
-										technicians.map((technician) => (
-											<option
-												key={technician.id}
-												value={technician.id}
-											>
-												{technician.id}
-											</option>
-										))
-									) : (
-										<option disabled>
-											No technicians...
+									<option value="">--Select--</option>
+									{technicians.map((technician) => (
+										<option key={technician.id} value={technician.id}>
+											{technician.id}
 										</option>
-									)}
+									))}
 								</select>
 							</div>
 							<div>
@@ -207,6 +251,9 @@ export function CasesPage({ application }) {
 									value={caseDescription}
 									onChange={handleDescriptionChange}
 								/>
+							</div>
+							<div>
+								<Label>Priority:</Label>
 							</div>
 							<Button type="submit">Save</Button>
 						</form>
@@ -224,28 +271,24 @@ export function CasesPage({ application }) {
 						<Table>
 							<TableHeader>
 								<TableRow>
-									<TableHead>Case</TableHead>
-									<TableHead>Doctor ID</TableHead>
-									<TableHead>Title</TableHead>
-									<TableHead>Description</TableHead>
-									<TableHead>Status</TableHead>
-									<TableHead>Create At</TableHead>
+									{headers.map((header, index) => (
+										<TableHead key={index}>{header}</TableHead>
+									))}
+									<TableHead>Action</TableHead>
 								</TableRow>
 							</TableHeader>
 							<TableBody>
 								{cases.map((caseItem) => (
-									// <TableRow key={caseItem.id} onClick={() => navigate(`phases/${phaseId}`)}>
-									<TableRow key={caseItem.id}>
+									<TableRow key={caseItem.id} onClick={() => handleCasePhase(caseItem.id)}>
 										<TableCell>{caseItem.id}</TableCell>
-										<TableCell>
-											{caseItem.doctorId}
-										</TableCell>
+										<TableCell>{caseItem.doctorId}</TableCell>
 										<TableCell>{caseItem.title}</TableCell>
-										<TableCell>
-											{caseItem.diagnosingDescription}
-										</TableCell>
+										<TableCell>{caseItem.description}</TableCell>
 										<TableCell>{caseItem.status}</TableCell>
-										{/* <TableCell>{new Date(caseItem.createAt).toLocaleString()}</TableCell> */}
+										<TableCell>{caseItem.createdAt}</TableCell>
+										<TableCell>
+											<Button type="button" className={styles.deleteButton}>Delete</Button>
+										</TableCell>
 									</TableRow>
 								))}
 							</TableBody>
