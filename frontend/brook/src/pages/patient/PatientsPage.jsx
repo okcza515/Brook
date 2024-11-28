@@ -1,21 +1,31 @@
 import { useState, useEffect } from "react";
 import Button from "../../component/reusable/Button";
 import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell
+} from "../../component/reusable/Table";
+import {
 	Dialog,
 	DialogTrigger,
 	DialogContent,
 	DialogHeader,
-	DialogTitle,
+	DialogTitle
 } from "../../component/reusable/Dialog";
-
 import { useApplication } from "../../ApplicationContext";
-import { PatientsTable } from "./PatientsTable";
 import AddPatientsForm from "../../component/Patient/AddForm";
 import styles from "../../styles/page.module.css";
+import { useNavigate } from "react-router-dom";
+import { PatientsTable } from "./PatientsTable";
 
 const PatientPage = () => {
 	const { application } = useApplication();
 	const [patients, setPatients] = useState([]);
+	const headers = ["HN", "First Name", "Last Name", "Birth Date", "Gender", "Email", "Tel", "Picture"];
+  	const navigate = useNavigate();
 
 	const fetchPatients = async () => {
 		try {
@@ -54,6 +64,10 @@ const PatientPage = () => {
 		fetchPatients();
 	}, [application.patientHandler]);
 
+	const handlePatientCase = (id) => {
+		navigate(`/patients/${id}`);
+	};
+
 	return (
 		<div className={styles.page}>
 			<div className={styles.headerContainer}>
@@ -66,14 +80,14 @@ const PatientPage = () => {
 						<DialogHeader>
 							<DialogTitle>Add New Patient</DialogTitle>
 						</DialogHeader>
-						<AddPatientsForm />
+						<AddPatientsForm application={application} />
 					</DialogContent>
 				</Dialog>
 			</div>
 
-			<PatientsTable patients={patients} handleDelete={handleDelete} />
+			<PatientsTable patients={patients} handleDelete={handleDelete}/>
 		</div>
-	);
+  	);
 };
 
 export default PatientPage;

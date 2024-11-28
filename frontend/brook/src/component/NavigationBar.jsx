@@ -2,8 +2,10 @@ import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import styles from "../styles/nav.module.css";
 import Button from "./reusable/Button";
+import { useApplication } from "../ApplicationContext";
 
-export function NavigationBar({ application }) {
+export function NavigationBar() {
+	const application = useApplication();
 	const [error, setError] = useState(null);
 	const navigate = useNavigate();
 

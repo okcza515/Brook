@@ -56,3 +56,29 @@ export class DoctorFormBuilder {
 		await POST(`${this.rootURL}/doctor/register`, data);
 	};
 }
+
+export class DoctorHandler {
+	constructor(rootURL) {
+		this.rootURL = rootURL;
+	}
+
+	async getAllDoctor() {
+		try {
+			const response = await fetch(`${this.rootURL}/doctor`, {
+				credentials: "include",
+			});
+
+			if (!response.ok) {
+				const errorMessage = await response.text();
+				console.error("Error response:", errorMessage);
+				throw new Error(`Error adding case member: ${response.status} - ${errorMessage}`);
+			}
+
+			const { data } = await response.json();
+			return data;
+		} catch (error) {
+			console.error("Error adding case member:", error);
+			throw error;
+		}
+	}
+}
