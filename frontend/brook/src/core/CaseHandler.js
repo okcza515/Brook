@@ -22,14 +22,17 @@ export class CaseHandler {
 
 	async getCaseByUserId(userId) {
 		try {
-			const response = await fetch(`${this.rootURL}/case/getCaseByUserId`, {
-				method: "POST",
-				headers: {
-					"Content-Type": "application/json",
-				},
-				body: JSON.stringify({ userId }),
-				credentials: "include",
-			});
+			const response = await fetch(
+				`${this.rootURL}/case/getCaseByUserId`,
+				{
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+					},
+					body: JSON.stringify({ userId }),
+					credentials: "include",
+				}
+			);
 			if (!response.ok) {
 				throw new Error("Error fetching cases by user ID");
 			}
@@ -42,18 +45,21 @@ export class CaseHandler {
 
 	async getAllCaseByPatientId(patientId) {
 		try {
-			const response = await fetch(`${this.rootURL}/case/getAllCaseByPatientId`, {
-				method: "POST",
-				headers: {
-					"Content-Type": "application/json",
-				},
-				body: JSON.stringify({ patientId }),
-				credentials: "include",
-			});
+			const response = await fetch(
+				`${this.rootURL}/case/getAllCaseByPatientId`,
+				{
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+					},
+					body: JSON.stringify({ patientId }),
+					credentials: "include",
+				}
+			);
 			if (!response.ok) {
 				throw new Error("Error fetching cases by patient ID");
 			}
-		  	return await response.json();
+			return await response.json();
 		} catch (error) {
 			console.error("Error fetching cases by patient ID:", error);
 		}
@@ -61,20 +67,46 @@ export class CaseHandler {
 
 	async getCaseByCaseId(caseId) {
 		try {
-			const response = await fetch(`${this.rootURL}/case/getCaseByCaseId`, {
-				method: "POST",
-				headers: {
-					"Content-Type": "application/json",
-				},
-				body: JSON.stringify({ caseId }),
-				credentials: "include",
-			});
+			const response = await fetch(
+				`${this.rootURL}/case/getCaseByCaseId`,
+				{
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+					},
+					body: JSON.stringify({ caseId }),
+					credentials: "include",
+				}
+			);
 			if (!response.ok) {
 				throw new Error("Error fetching case by ID");
 			}
 			return await response.json();
 		} catch (error) {
 			console.error("Error fetching case by ID:", error);
+			throw error;
+		}
+	}
+
+	async getAddCaseOptions() {
+		try {
+			const response = await fetch(
+				`${this.rootURL}/case/getOptions/DoctorsAndTechs`,
+				{
+					method: "GET",
+					headers: {
+						"Content-Type": "application/json",
+					},
+					credentials: "include",
+				}
+			);
+			if (!response.ok) {
+				throw new Error("Error getting add case option");
+			}
+			const { data } = await response.json();
+			return data;
+		} catch (error) {
+			console.error("Error getting add case option", error);
 			throw error;
 		}
 	}
@@ -93,8 +125,8 @@ export class CaseHandler {
 				const errorMessage = await response.text();
 				console.error("Error response:", errorMessage);
 			}
-			const { case: addedCase } = await response.json();
-    		return addedCase;
+			const jsonRes = await response.json();
+			return jsonRes;
 		} catch (error) {
 			console.error("Error creating case:", error);
 			throw error;
@@ -123,14 +155,17 @@ export class CaseHandler {
 
 	async deleteCaseByCaseId(caseId) {
 		try {
-			const response = await fetch(`${this.rootURL}/case/deleteCaseByCaseId`, {
-				method: "POST",
-				headers: {
-					"Content-Type": "application/json",
-				},
-				body: JSON.stringify({ caseId }),
-				credentials: "include",
-			});
+			const response = await fetch(
+				`${this.rootURL}/case/deleteCaseByCaseId`,
+				{
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+					},
+					body: JSON.stringify({ caseId }),
+					credentials: "include",
+				}
+			);
 			if (!response.ok) {
 				throw new Error("Error deleting case");
 			}
@@ -151,11 +186,13 @@ export class CaseHandler {
 				body: JSON.stringify(memberData),
 				credentials: "include",
 			});
-	
+
 			if (!response.ok) {
 				const errorMessage = await response.text();
 				console.error("Error response:", errorMessage);
-				throw new Error(`Error adding case member: ${response.status} - ${errorMessage}`);
+				throw new Error(
+					`Error adding case member: ${response.status} - ${errorMessage}`
+				);
 			}
 			return await response.json();
 		} catch (error) {

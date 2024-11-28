@@ -264,7 +264,8 @@ def createCase(role = ADMIN):
         data = request.get_json()  
         case: DiagnosingCase = DiagnosingCase().fromDict(data)
         case.validate()
-        
+        case.toDict()
+
         doctorList = getDoctorByUserId([case.doctorId])
         if doctorList == []:
             raise Exception("No doctor found!")

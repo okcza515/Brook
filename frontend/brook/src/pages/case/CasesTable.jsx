@@ -78,7 +78,6 @@ export function CasesTable({ patient }) {
 
 	const handleAddCaseFormSubmit = async (event) => {
 		event.preventDefault();
-
 		try {
 			const newCaseData = {
 				patientId: patient.id,
@@ -91,7 +90,10 @@ export function CasesTable({ patient }) {
 				newCaseData
 			);
 
-			await Promise.all([
+			if (!addedCase) {
+				throw new Error("Added new case failed.");
+			}
+			const all = await Promise.all([
 				application.caseHandler.addCaseMember({
 					caseId: addedCase.id,
 					userId: selectedTechnicians,
@@ -105,6 +107,7 @@ export function CasesTable({ patient }) {
 					})
 				),
 			]);
+			console.log({ all });
 
 			setCases([...cases, addedCase]);
 
@@ -128,6 +131,7 @@ export function CasesTable({ patient }) {
 			setSelectedTechnicians([]);
 		} catch (error) {
 			setError("Failed to add case. Please try again.");
+			console.log({ error });
 		}
 	};
 
@@ -140,16 +144,11 @@ export function CasesTable({ patient }) {
 					);
 				setCases(caseData);
 
-				const role = await application.userHandler.getAllRole();
-				const userData = await application.userHandler.getAllUser();
+				const options =
+					await application.caseHandler.getAddCaseOptions();
 
-				const doctors = await application.doctorHandler.getAllDoctor();
-				setDoctors(doctors);
-
-				const technicians = userData.filter(
-					(user) => user.role === role["TECHNICIAN"]
-				);
-				setTechnicians(technicians);
+				setDoctors(options.doctors);
+				setTechnicians(options.technicians);
 
 				// const memberData = await application.memberHandler.getAllMembers();
 				// setMembers(memberData);
@@ -218,7 +217,8 @@ export function CasesTable({ patient }) {
 												key={doctor.id}
 												value={doctor.id}
 											>
-												{doctor.id}
+												{doctor.id}: {doctor.firstName}{" "}
+												{doctor.lastName}
 											</SelectItem>
 										))}
 									</SelectContent>
@@ -252,7 +252,9 @@ export function CasesTable({ patient }) {
 											key={technician.id}
 											value={technician.id}
 										>
-											{technician.id}
+											{technician.id}:{" "}
+											{technician.firstName}{" "}
+											{technician.lastName}
 										</option>
 									))}
 								</select>
