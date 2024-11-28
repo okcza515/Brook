@@ -1,4 +1,4 @@
-import PhaseTable from "../../page/PhaseTable";
+// import PhaseTable from "../../page/PhaseTable";
 
 const PhaseDetails = () => {
 	return (
