@@ -4,7 +4,7 @@ const PhaseDetails = () => {
 	return (
 		<div>
 			PhaseDetails
-			<PhaseTable />
+			{/* <PhaseTable /> */}
 			{/* <TaskPage PhaseTable={PhaseTable}/> */}
 		</div>
 	);
