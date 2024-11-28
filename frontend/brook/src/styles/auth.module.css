@@ -18,7 +18,7 @@
 	box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.1);
 }
 
-h1 {
+.loginForm h1, .registerForm h1, .resetPasswordForm h1 {
 	margin-bottom: 20px;
 }
 

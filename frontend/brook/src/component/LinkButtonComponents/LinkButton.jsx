@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import LinkModal from './LinkModal';
+import "./styles/LinkButton.css";
 
 const LinkButton = () => {
   const [showModal, setShowModal] = useState(false);
@@ -19,16 +20,12 @@ const LinkButton = () => {
 
   return (
     <>
-      <div
+      <button
         onClick={isGenerated ? handleViewClick : handleGenerateClick}
         className="link-button"
       >
-        <img
-          src={isGenerated ? '/view-link.png' : '/generate-link.png'}
-          alt="toggle-image"
-          className="link-button-image"
-        />
-      </div>
+        {isGenerated ? 'View Link' : 'Generate Link'}
+      </button>
 
       {showModal && <LinkModal onClose={closeModal} />}
     </>

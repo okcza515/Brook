@@ -15,7 +15,7 @@ class Patient (Record):
 	telephone = StringColumn(length=255)
 	gender = IntegerColumn(enum=Gender)
 	email = StringColumn(length=255)
-	image = StringColumn(length=64)
+	image = StringColumn(length=-1)
 	# age = IntegerColumn()
  
 	medicalHistory = Children(reference="DiagnosingCase.patientId")
