@@ -1,6 +1,7 @@
 export class LoginHandler {
 	constructor(rootURL) {
 		this.apiUrl = rootURL;
+		this.status = false;
 	}
 
 	// User Login
@@ -20,6 +21,8 @@ export class LoginHandler {
 			if (!response.ok) {
 				throw new Error("Error during login");
 			}
+			this.status = true;
+
 			return await response.json();
 		} catch (error) {
 			console.error("Error during login:", error);
@@ -39,10 +42,14 @@ export class LoginHandler {
 			}
 			localStorage.removeItem("userId");
 			localStorage.removeItem("role");
+			this.status = false;
 			return await response.json();
 		} catch (error) {
 			console.error("Error during logout:", error);
 			throw error;
 		}
+	}
+	getStatus() {
+		return this.status;
 	}
 }

@@ -29,7 +29,9 @@ export const ApplicationProvider = ({ application, children }) => {
 	};
 
 	const removeUser = async () => {
-		await application.loginHandler.logout();
+		if (application.loginHandler.getStatus()) {
+			await application.loginHandler.logout();
+		}
 		localStorage.removeItem("role");
 		localStorage.removeItem("userId");
 		setRoleState(null);
