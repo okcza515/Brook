@@ -4,6 +4,7 @@ import {
 	DialogContent,
 	DialogTitle,
 	DialogFooter,
+	DialogHeader,
 } from "../../reusable/Dialog";
 import Button from "../../reusable/Button";
 import { Label } from "../../reusable/Label";
@@ -55,7 +56,10 @@ const EditTask = ({ isOpen, onClose, onConfirm, task }) => {
 	return (
 		<Dialog open={isOpen} onOpenChange={onClose}>
 			<DialogContent>
-				<DialogTitle>Edit Task</DialogTitle>
+				<DialogHeader>
+					<DialogTitle>Edit Task</DialogTitle>
+				</DialogHeader>
+
 				<Form onSubmit={handleSubmit} className="edit-task-form">
 					<div className="form-group">
 						<Label htmlFor="taskName">Task Name</Label>

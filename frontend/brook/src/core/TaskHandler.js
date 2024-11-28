@@ -125,24 +125,4 @@ export class TaskHandler {
 			throw error;
 		}
 	}
-
-	// Get Task By ID
-	async getTaskByID(taskId) {
-		try {
-			const response = await fetch(`${this.apiUrl}/task/getTaskByID`, {
-				method: "POST",
-				headers: {
-					"Content-Type": "application/json",
-				},
-				body: JSON.stringify({ taskId }),
-			});
-			if (!response.ok) {
-				throw new Error("Error fetching task by ID");
-			}
-			return await response.json();
-		} catch (error) {
-			console.error("Error fetching task by ID:", error);
-			throw error;
-		}
-	}
 }
