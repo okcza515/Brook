@@ -1,0 +1,211 @@
+import React, { useState, useEffect } from "react";
+import Phase from "../component/Phase/Phase";
+import "../styles/PhasePage.css";
+import Button from "../component/reusable/Button";
+
+
+// \\wsl.localhost\Ubuntu\home\kalamapraw\Brook\frontend\brook\src\styles
+import {
+	Dialog,
+	DialogTrigger,
+	DialogContent,
+	DialogHeader,
+	DialogTitle,
+	DialogFooter,
+	DialogClose,
+} from "../component/reusable/Dialog";
+import { Input } from "../component/reusable/Input";
+import { env } from "../config/env";
+import { useApplication } from "../ApplicationContext";
+
+const PhasePage = () => {
+	const [phases, setPhases] = useState([]);
+	const [dialogOpen, setDialogOpen] = useState(false);
+	const [dialogInput, setDialogInput] = useState("");
+
+	const application = useApplication();
+
+	useEffect(() => {
+		// ฟังก์ชัน fetch ข้อมูลจาก API
+		const fetchPhases = async () => {
+		  try {
+			const data = await application.phaseHandler.getAllPhase();
+			const formattedPhases = data.map(phase => ({
+			  id: phase.id,
+			  title: phase.phaseName,
+			  status: phase.status === 1 ? "In Progress" : "Done", // แปลงสถานะ
+			  tasks: phase.task,
+			}));
+			setPhases(formattedPhases);
+		  } catch (error) {
+			console.error('Error fetching data:', error);
+		  }
+		};
+	
+		fetchPhases();
+	}, []); // เรียกใช้เฉพาะครั้งแรก
+
+	// add phase 
+	const addPhase = async () => {
+		if (dialogInput.trim()) {
+			const newPhase = {
+				phaseName: dialogInput, // Only include phaseName
+			};
+	
+			try {
+				const response = await fetch(`${env.REACT_APP_API_PATH}/phase/createPhase`, {
+				// const response = await fetch(`127.0.0.1/phase/createPhase`, {
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+					},
+					body: JSON.stringify(newPhase),
+				});
+				const result = await response.json();
+				if (result.isSuccess) {
+					// Update phases in the frontend
+					setPhases((prev) => [
+						...prev,
+						{ id: phases.length + 1, title: dialogInput, status: "In Progress", tasks: [] },
+					]);
+					setDialogInput("");
+					setDialogOpen(false);
+				} else {
+					console.error("Failed to create phase:", result.message);
+				}
+			} catch (error) {
+				console.error("Error creating phase:", error);
+			}
+		}
+	};
+
+	// const deletePhase = (id) => {
+	// 	const updatedPhases = phases.filter((phase) => phase.id !== id);
+	// 	setPhases(updatedPhases);
+	// };
+	const deletePhase = async (id) => {
+		try {
+		  // แสดงการยืนยันก่อนลบ
+		  const isConfirmed = window.confirm('คุณแน่ใจหรือไม่ว่าต้องการลบ phase นี้?');
+	  
+		  if (!isConfirmed) {
+			// หากผู้ใช้ยกเลิก ไม่ต้องดำเนินการต่อ
+			return;
+		  }
+	  
+		  // ส่งคำขอ DELETE ไปยัง Flask API
+		  const response = await fetch(`${env.REACT_APP_API_PATH}/phase/delete/${id}`, {
+		//   const response = await fetch(`127.0.0.1/phase/delete/${id}`, {
+			method: 'DELETE', // ใช้ HTTP method DELETE
+		  });
+	  
+		  if (!response.ok) {
+			throw new Error('Failed to delete phase');
+		  }
+	  
+		  // หากการลบสำเร็จ อัปเดต state phases โดยการกรอง phase ที่มี id นี้ออก
+		  const updatedPhases = phases.filter((phase) => phase.id !== id);
+		  setPhases(updatedPhases);
+		} catch (error) {
+		  console.error('Error deleting phase:', error);
+		}
+	  };
+	  
+
+	// const deletePhase = async (id) => {
+	// 	try {
+	// 	  // ส่งคำขอ DELETE ไปยัง Flask API
+	// 	  const response = await fetch(`${env.REACT_APP_API_PATH}/phase/delete/${id}`, {
+	// 		method: 'DELETE',  // ใช้ HTTP method DELETE
+	// 	  });
+	  
+	// 	  if (!response.ok) {
+	// 		throw new Error('Failed to delete phase');
+	// 	  }
+	  
+	// 	  // หากการลบสำเร็จ อัปเดต state phases โดยการกรอง phase ที่มี id นี้ออก
+	// 	  const updatedPhases = phases.filter((phase) => phase.id !== id);
+	// 	  setPhases(updatedPhases);
+	  
+	// 	} catch (error) {
+	// 	  console.error('Error deleting phase:', error);
+	// 	}
+	// };
+
+	const editPhaseTitle = (id, newTitle) => {
+		const updatedPhases = phases.map((phase) =>
+			phase.id === id ? { ...phase, title: newTitle } : phase
+		);
+		setPhases(updatedPhases);
+	};
+
+	const updatePhaseStatusAutomatically = (id, taskStatus) => {
+		const updatedPhases = phases.map((phase) =>
+			phase.id === id
+				? {
+						...phase,
+						status: taskStatus.every((task) => task.completed)
+							? "Done"
+							: "In Progress",
+				  }
+				: phase
+		);
+		setPhases(updatedPhases);
+	};
+
+	return (
+		<div className="phase-page-container">
+			<h1>Phase</h1>
+			<Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+				<DialogTrigger asChild>
+					<Button className="add-phase-button">Add Phase</Button>
+				</DialogTrigger>
+
+				<DialogContent>
+					<DialogHeader>
+						<DialogTitle>Add New Phase</DialogTitle>
+					</DialogHeader>
+					<div className="dialog-body">
+						<Input
+							type="text"
+							placeholder="Enter phase title"
+							value={dialogInput}
+							onChange={(e) => setDialogInput(e.target.value)}
+							className="dialog-input"
+						/>
+					</div>
+					{/* Adjusted DialogFooter */}
+					<DialogFooter className="dialog-footer">
+						<Button
+							onClick={addPhase}
+							className="dialog-button save"
+						>
+							Save
+						</Button>
+						<DialogClose asChild>
+							<Button className="dialog-button cancel">
+								Cancel
+							</Button>
+						</DialogClose>
+					</DialogFooter>
+				</DialogContent>
+			</Dialog>
+
+			<div className="phases-list">
+				{phases.map((phase) => (
+					<Phase
+						key={phase.id}
+						phase={phase}
+						deletePhase={deletePhase}
+						editPhaseTitle={editPhaseTitle}
+						updatePhaseStatusAutomatically={
+							updatePhaseStatusAutomatically
+						}
+					/>
+				))}
+			</div>
+		</div>
+	);
+};
+
+export default PhasePage;

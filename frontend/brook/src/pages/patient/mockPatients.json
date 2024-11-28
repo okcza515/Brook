@@ -1,0 +1,92 @@
+[
+  {
+    "id": "1",
+    "firstName": "Jane",
+    "lastName": "Doe",
+    "dob": "1990-05-15",
+    "email": "jane.doe@example.com",
+    "tel": "123-456-7890",
+    "address": "123 Maple Street, Springfield, USA"
+  },
+  {
+    "id": "2",
+    "firstName": "John",
+    "lastName": "Doe",
+    "dob": "1985-08-22",
+    "email": "john.doe@example.com",
+    "tel": "987-654-3210",
+    "address": "456 Oak Avenue, Springfield, USA"
+  },
+  {
+    "id": "3",
+    "firstName": "Emily",
+    "lastName": "Smith",
+    "dob": "1992-03-11",
+    "email": "emily.smith@example.com",
+    "tel": "234-567-8901",
+    "address": "789 Pine Lane, Rivertown, USA"
+  },
+  {
+    "id": "4",
+    "firstName": "Michael",
+    "lastName": "Johnson",
+    "dob": "1987-07-19",
+    "email": "michael.johnson@example.com",
+    "tel": "345-678-9012",
+    "address": "101 Cedar Drive, Rivertown, USA"
+  },
+  {
+    "id": "5",
+    "firstName": "Sarah",
+    "lastName": "Brown",
+    "dob": "1995-11-05",
+    "email": "sarah.brown@example.com",
+    "tel": "456-789-0123",
+    "address": "202 Birch Road, Hilltop, USA"
+  },
+  {
+    "id": "6",
+    "firstName": "Chris",
+    "lastName": "Davis",
+    "dob": "1991-06-09",
+    "email": "chris.davis@example.com",
+    "tel": "567-890-1234",
+    "address": "303 Elm Street, Hilltop, USA"
+  },
+  {
+    "id": "7",
+    "firstName": "Ashley",
+    "lastName": "Garcia",
+    "dob": "1993-12-25",
+    "email": "ashley.garcia@example.com",
+    "tel": "678-901-2345",
+    "address": "404 Poplar Avenue, Seaside, USA"
+  },
+  {
+    "id": "8",
+    "firstName": "David",
+    "lastName": "Martinez",
+    "dob": "1989-02-14",
+    "email": "david.martinez@example.com",
+    "tel": "789-012-3456",
+    "address": "505 Cypress Boulevard, Seaside, USA"
+  },
+  {
+    "id": "9",
+    "firstName": "Olivia",
+    "lastName": "Lopez",
+    "dob": "1996-09-30",
+    "email": "olivia.lopez@example.com",
+    "tel": "890-123-4567",
+    "address": "606 Aspen Court, Mountainview, USA"
+  },
+  {
+    "id": "10",
+    "firstName": "Ethan",
+    "lastName": "Anderson",
+    "dob": "1994-01-20",
+    "email": "ethan.anderson@example.com",
+    "tel": "901-234-5678",
+    "address": "707 Willow Way, Mountainview, USA"
+  }
+]

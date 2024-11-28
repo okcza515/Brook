@@ -1,0 +1,186 @@
+/* Task Page */
+.task-page {
+	margin: 20px auto;
+	padding: 20px;
+	background: #ffffff;
+	border-radius: 8px;
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Header Section */
+.header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 20px;
+}
+
+.header-left h1 {
+	margin: 0;
+	font-size: 24px;
+}
+
+.header-left p {
+	margin: 5px 0;
+	color: #555;
+}
+
+.header-right button {
+	color: white;
+	padding: 10px 20px;
+	border: none;
+	border-radius: 4px;
+	cursor: pointer;
+}
+
+.header-right button:hover {
+	background-color: #254b2d;
+}
+
+/* Task List Section */
+.task-list {
+	margin-top: 20px;
+}
+
+.task-item {
+	display: flex;
+	flex-direction: column; /* Ensure the task and subtasks stack vertically */
+	justify-content: flex-start;
+	align-items: flex-start;
+	padding: 15px;
+	margin-bottom: 15px;
+	border: 2px solid #ddd;
+	border-radius: 8px;
+	background-color: #f9f9f9;
+}
+
+.task-info {
+	width: 100%; /* Make the task information take full width */
+}
+
+.task-status-priority {
+	display: flex;
+	gap: 10px;
+	margin-bottom: 10px;
+}
+
+.task-icon {
+	display: inline-block;
+	padding: 5px 10px;
+	color: white;
+	font-size: 12px;
+	font-weight: bold;
+	border-radius: 12px;
+	text-transform: uppercase;
+}
+
+.task-name {
+	display: flex;
+	gap: 10px;
+	justify-content: space-between; /* Make sure task info is spread out */
+	align-items: center;
+	width: 100%;
+}
+
+.task-name h2 {
+	margin: 0;
+	font-size: 18px;
+}
+
+.task-icons {
+	display: flex;
+	gap: 10px;
+}
+
+.task-actions {
+	display: flex;
+	justify-content: flex-end; /* Push the button to the right */
+	width: 100%;
+	align-items: center;
+}
+
+.task-icon-action {
+	cursor: pointer;
+	transition: transform 0.2s ease-in-out;
+}
+
+.task-icon-action:hover {
+	transform: scale(1.2);
+}
+
+.display-task {
+	display: flex;
+	justify-content: space-between;
+	width: 100%;
+}
+
+.task-actions button {
+	padding: 8px 12px;
+	border: none;
+	border-radius: 4px;
+	font-size: 16px;
+	cursor: pointer;
+	white-space: nowrap; /* Prevent text wrapping */
+	text-align: center; /* Center align text */
+	line-height: 20px; /* Vertically center text */
+	display: inline-block;
+	overflow: hidden; /* Hide overflow if necessary */
+}
+
+
+/* Subtasks Section */
+.subtasks {
+	width: 100%;
+	padding-top: 15px;
+}
+
+.subtask-name {
+	display: flex;
+	gap: 10px;
+	justify-content: space-between; /* Make sure task info is spread out */
+	align-items: center;
+	width: 100%;
+}
+.subtask-item {
+	display: flex;
+	flex-direction: column; 
+	border-left: 2px solid #6c757d; 
+	padding-left: 10px;
+	margin-top: 5px;
+	gap: 20px;
+}
+
+.subtask-info {
+	display: flex;
+	flex-direction: column;
+	align-items: start; 
+	justify-content: space-between; 
+	gap: 10px; 
+  }
+  
+  .subtask-status-priority {
+	display: flex;
+	gap: 10px;
+	margin-bottom: 0;
+  }
+  
+  .subtask-item h4 {
+	margin: 0 10px 0 0; 
+	font-size: 16px;
+	
+  }
+  
+  .subtask-description {
+	display: flex;
+	align-items: center; /* Vertically align the checkbox and description */
+	gap: 10px; /* Space between the checkbox and the description */
+  }
+  .checkbox{
+	margin-top: 5px;
+  }
+
+  .subtask-description span {
+	white-space: nowrap; /* Prevent text wrapping if necessary */
+  }
+  
+  
