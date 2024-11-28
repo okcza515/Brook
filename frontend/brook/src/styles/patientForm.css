@@ -1,31 +1,38 @@
 /* General Form Container */
 .form-container {
-  display: grid;
-  grid-template-columns: 1fr;
-  max-width: 1000px;
-  gap: 1rem;
-  padding: 20px;
-  background-color: hsl(0, 0%, 100%);
-  border-radius: 12px; 
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15); 
-  margin: 20px auto;
+  max-width: 500px; /* ลดขนาดให้ใกล้เคียงกับ Doctor */
+  margin: 2rem auto; 
+  padding: 2rem; 
+  background-color: white; 
+  border-radius: 8px; 
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); 
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+}
+
+/* Header Styles */
+.form-container h2 {
   color: #333;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin-bottom: 1.5rem; 
+  font-size: 1.5rem; 
+  font-weight: 600; 
 }
 
 /* Form Group */
 .form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem; 
+  margin-bottom: 1rem; /* ใช้ค่าจาก Doctor */
 }
 
-/* Labels */
+.dialog-select-dropdown {
+  position: relative;
+  z-index: 10500; /* ต้องสูงกว่า z-index ของ Dialog */
+}
+
 .form-group label {
-  font-size: 14px;
-  color: #3a4b61;
-  font-weight: 600;
-  margin-bottom: 0.25rem;
+  display: block;
+  margin-bottom: 0.5rem; 
+  color: #4a5568; 
+  font-size: 0.875rem; 
+  font-weight: 500; 
 }
 
 /* Input Fields */
@@ -33,78 +40,85 @@ input,
 select,
 textarea {
   padding: 12px; 
-  font-size: 14px;
-  border: 1px solid #e0e0e0;
-  border-radius: 4px;
-  background-color: #f4f6f8;
-  color: #555;
+  font-size: 14px; 
+  border: 1px solid #e0e0e0; 
+  border-radius: 4px; 
+  background-color: #f4f6f8; 
+  color: #555; 
 }
 
 input:focus,
 select:focus,
 textarea:focus {
-  outline: none;
-  border-color: #3a4b61;
-  background-color: #eef3f8;
+  outline: none; 
+  border-color: #3a4b61; 
+  background-color: #eef3f8; 
 }
 
-/* Submit Button Container */
-.submit-button-container {
-  margin-top: 1rem;
-  display:flex;
-  gap: 1rem;
-  justify-content: center;
+input:disabled,
+select:disabled,
+textarea:disabled {
+  background-color: #f3f4f6; 
+  cursor: not-allowed; 
 }
 
 /* Error Text */
 .error-text {
-  color: red;
-  font-size: 12px;
-  margin-top: 0.25rem;
+  color: #e53e3e; 
+  font-size: 0.75rem; 
+  margin-top: 0.25rem; 
+  display: block; 
 }
 
-/* Popup overlay */
+/* Submit Button Container */
+.submit-button-container {
+  margin-top: 1.5rem; 
+  display: flex; 
+  gap: 1rem; 
+  justify-content: center; 
+}
+
+/* Popup Overlay */
 .popup-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
+  position: fixed; 
+  top: 0; 
+  left: 0; 
+  width: 100%; 
+  height: 100%; 
+  background: rgba(0, 0, 0, 0.5); 
+  display: flex; 
+  justify-content: center; 
+  align-items: center; 
+  z-index: 1000; 
 }
 
-/* Popup content */
+/* Popup Content */
 .popup-content {
-  background-color: white;
-  padding: 20px;
-  border-radius: 8px;
-  text-align: center;
-  width: 300px;
+  background-color: white; 
+  padding: 20px; 
+  border-radius: 8px; 
+  text-align: center; 
+  width: 300px; 
 }
 
 .popup-content h3 {
-  margin-bottom: 20px;
+  margin-bottom: 20px; 
 }
 
 .popup-content .button-primary {
-  margin-top: 10px;
+  margin-top: 10px; 
 }
-
 
 /* Responsive Adjustments for Smaller Screens */
 @media (max-width: 768px) {
   .form-container {
-    padding: 15px;
+    padding: 15px; 
   }
 
   input,
   select,
   textarea {
-    padding: 10px;
-    font-size: 12px;
+    padding: 10px; 
+    font-size: 12px; 
   }
 }

@@ -95,13 +95,24 @@ def addPatient():
 
         # print(f"Processed Data: {data}")
         
-        gender_str = data.get('gender').lower() 
-        if gender_str == 'male':
-            gender = Gender.MALE
-        elif gender_str == 'female':
-            gender = Gender.FEMALE
+        # gender_str = data.get('gender').lower() 
+        # if gender_str == 'male':
+        #     gender = Gender.MALE
+        # elif gender_str == 'female':
+        #     gender = Gender.FEMALE
+        # else:
+        #     return {'error': 'Invalid gender value. Please use "male" or "female".'}, 400
+        gender_str = data.get('gender')
+        if gender_str:
+            gender_str = gender_str.lower()
+            if gender_str == 'male':
+                gender = Gender.MALE
+            elif gender_str == 'female':
+                gender = Gender.FEMALE
+            else:
+                gender = None
         else:
-            return {'error': 'Invalid gender value. Please use "male" or "female".'}, 400
+            gender = None
 
         dateTimeInput = datetime.strptime(data.get('dateOfBirth'), '%Y-%m-%d')
         new_patient = Patient(
@@ -128,6 +139,51 @@ def addPatient():
         # print(f"Error: {str(e)}")
         return {'error': str(e)}, 400
 
+@route("/deletePatientByHN", methods=["DELETE"])
+def deletePatientByHN():
+    try:
+        data = request.get_json()
+        hn = data.get("hn")
 
+        # Debugging log
+        print(f"Received hn: {hn} (type: {type(hn)})")
 
+        # Validate hn
+        if not hn:
+            print("HN validation failed.")
+            return jsonify({"success": False, "message": "Invalid or missing hospital number (hn)."}), 400
+        
+        # ตรวจสอบว่า hn เป็นตัวเลขหรือไม่ และแปลงเป็น int
+        try:
+            hn = int(hn)  # แปลง hn เป็นตัวเลข
+        except ValueError:
+            print("HN is not a valid number.")
+            return jsonify({"success": False, "message": "Invalid hospital number (hn)."}), 400
 
+        # Fetch the database session
+        dbSession = getDBSession()
+        if not dbSession:
+            print("Database session could not be created.")
+            return jsonify({"success": False, "message": "Database session error."}), 500
+
+        # Query the patient record
+        patient = dbSession.query(Patient).filter_by(hn=hn).first()
+        if not patient:
+            print(f"Patient with HN {hn} not found.")
+            return jsonify({"success": False, "message": "Patient not found."}), 404
+
+        # Delete the patient record
+        try:
+            dbSession.delete(patient)
+            dbSession.commit()
+        except Exception as db_error:
+            print(f"Database commit error: {db_error}")
+            dbSession.rollback()
+            return jsonify({"success": False, "message": "Database transaction failed."}), 500
+
+        print(f"Patient with HN {hn} deleted successfully.")
+        return jsonify({"success": True, "message": "Patient deleted successfully."}), 200
+
+    except Exception as e:
+        print(f"Error deleting patient: {e}")
+        return jsonify({"success": False, "message": "An error occurred while deleting the patient."}), 500

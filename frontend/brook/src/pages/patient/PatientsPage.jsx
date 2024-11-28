@@ -9,23 +9,23 @@ import {
   TableCell
 } from "../../component/reusable/Table";
 import {
-	Dialog,
-	DialogTrigger,
-	DialogContent,
-	DialogHeader,
-	DialogClose,
-	DialogTitle,
-	DialogFooter
-  } from "../../component/reusable/Dialog";
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogHeader,
+  DialogClose,
+  DialogTitle,
+  DialogFooter
+} from "../../component/reusable/Dialog";
 import { useApplication } from "../../ApplicationContext";
 import AddPatientsForm from "../../component/Patient/AddForm";
 import styles from "../../styles/page.module.css";
 
 
 const PatientPage = () => {
-	const application = useApplication();
-  const [patients, setPatients] = useState([]); 
-	const headers = ["HN", "First Name", "Last Name", "Birth Date", "Gender", "Email", "Tel", "Picture"];
+  const application = useApplication();
+  const [patients, setPatients] = useState([]);
+  const headers = ["HN", "First Name", "Last Name", "Birth Date", "Gender", "Email", "Tel", "Picture"];
 
 
   useEffect(() => {
@@ -39,12 +39,29 @@ const PatientPage = () => {
     }
     fetchPatients();
   }, [application.patientHandler]);
+
+  const handleDelete = async (hn) => {
+    const confirmDelete = window.confirm("Are you sure you want to delete this patient?");
+    if (!confirmDelete) return;
   
+    try {
+      const result = await application.patientHandler.deletePatientByHN(hn);  // ส่ง hn ไปที่ backend
+      if (result.success) {
+        alert(result.message);
+        setPatients((prev) => prev.filter((patient) => patient.hn !== hn)); // Update UI
+      } else {
+        alert(`Failed to delete patient: ${result.message}`);
+      }
+    } catch (error) {
+      console.error("Error deleting patient:", error);
+      alert("An unexpected error occurred.");
+    }
+  };  
 
   return (
     <div className={styles.page}>
       <div className={styles.headerContainer}>
-	  <h1>Patients</h1>
+        <h1>Patients</h1>
         <Dialog>
           <DialogTrigger asChild>
             <Button>Add Patient</Button>
@@ -53,11 +70,11 @@ const PatientPage = () => {
             <DialogHeader>
               <DialogTitle>Add New Patient</DialogTitle>
             </DialogHeader>
-            <AddPatientsForm application={application} />
+            <AddPatientsForm application={application} className="dialog-form-container" />
             <DialogFooter>
-              <DialogClose asChild>
+              {/* <DialogClose asChild>
                 <Button>Close</Button>
-              </DialogClose>
+              </DialogClose> */}
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -73,7 +90,7 @@ const PatientPage = () => {
           </TableRow>
         </TableHeader>
         <TableBody>
-        {Array.isArray(patients) && patients.map((patient) => (
+          {Array.isArray(patients) && patients.map((patient) => (
             <TableRow key={patient.hn}>
               <TableCell>{patient.hn}</TableCell>
               <TableCell>{patient.firstname}</TableCell>
@@ -90,7 +107,7 @@ const PatientPage = () => {
                 />
               </TableCell>
               <TableCell>
-                <Button type="button" className={styles.deleteButton}>Delete</Button>
+                <Button type="button" className={styles.deleteButton} onClick={() => handleDelete(patient.hn)} >Delete</Button>
               </TableCell>
             </TableRow>
           ))}
