@@ -1,11 +1,11 @@
 {
-    "DiagnosingCase": "1.0",
-    "DiagnosingCaseMember": "1.0",
     "User": "1.0",
     "Doctor": "1.0",
     "Patient": "1.0",
-    "Phase": "1.0",
+    "DiagnosingCase": "1.0",
     "Task": "1.0",
-    "TaskMember": "1.0",
-    "PhaseModel": "1.0"
+    "Phase": "1.0",
+    "PhaseModel": "1.0",
+    "DiagnosingCaseMember": "1.0",
+    "TaskMember": "1.0"
 }
