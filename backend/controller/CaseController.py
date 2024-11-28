@@ -163,6 +163,21 @@ def anyCasePhaseExist(caseId):
     except:
         raise Exception
 
+def format_data(doctors_and_techs):
+    result = {"data": {"doctors": [], "technicians": []}}
+
+    for person in doctors_and_techs:
+        formatted_person = {
+            "id": person["id"],
+            "firstName": person["firstName"],
+            "lastName": person["lastName"]
+        }
+        if person["role"] == 2:
+            result["data"]["doctors"].append(formatted_person)
+        elif person["role"] == 1:
+            result["data"]["technicians"].append(formatted_person)
+
+    return result
 # endregion
 #################################################
 
@@ -364,5 +379,37 @@ def getAllCaseMemberByCaseId():
         return {"isSuccess": False, "message": str(e)}
 
 #############################################
- # endregion
- ##############################################
+
+@route("/case/getOptions/DoctorsAndTechs") 
+def getDocsAndTechs(role = ADMIN):
+
+    dbSession = getDBSession()
+    try:
+        Users: list[User] = dbSession.select(User, "")
+        user = [i.toDict() for i in Users]
+        data = format_data(user)
+        return data
+    except:
+        return {"isSuccess": False, "message": "Select Case failed(dbSession.select error)!"}
+#############################################
+# endregion
+##############################################
+
+# doctorpwd1
+# $argon2id$v=19$m=65536,t=3,p=4$V+VjhU2Ty0qeOMQz7wpHPw$eY3jLAN7sCItQfUVG/qF7UmNWyD4JFk/dNXeW1TmE1w
+# techpwd1
+# $argon2id$v=19$m=65536,t=3,p=4$XGp+N0DkjN7r+jakeCI9nw$b+bjq/O7OaSQiuLNHjnZb7U5UbXmPoPy94QdHTPlXYY
+# doctorpwd2
+# $argon2id$v=19$m=65536,t=3,p=4$VDIBUaVcSq3IsfDW9uOROQ$+Bai1IPUCihlLz0Fj53VX8O4w95nv6KiS1fQyd4K04E
+# techpwd2
+# $argon2id$v=19$m=65536,t=3,p=4$7ygSHIXfAQLZj9KtgXQ/TA$oiVvS14Z16oEbrgtOmdziiluV13mCxPjtjTGvGUv0Jo
+
+
+
+# email doctor1@gmail.com password $argon2id$v=19$m=65536,t=3,p=4$V+VjhU2Ty0qeOMQz7wpHPw$eY3jLAN7sCItQfUVG/qF7UmNWyD4JFk/dNXeW1TmE1w
+# # techpwd1
+# email doctor2@gmail.com password $argon2id$v=19$m=65536,t=3,p=4$VDIBUaVcSq3IsfDW9uOROQ$+Bai1IPUCihlLz0Fj53VX8O4w95nv6KiS1fQyd4K04E
+# # techpwd2
+
+# email tech1@gmail.com password $argon2id$v=19$m=65536,t=3,p=4$XGp+N0DkjN7r+jakeCI9nw$b+bjq/O7OaSQiuLNHjnZb7U5UbXmPoPy94QdHTPlXYY
+# email tech2@gmail.com password $argon2id$v=19$m=65536,t=3,p=4$7ygSHIXfAQLZj9KtgXQ/TA$oiVvS14Z16oEbrgtOmdziiluV13mCxPjtjTGvGUv0Jo
