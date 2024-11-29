@@ -224,34 +224,57 @@ export class PatientHandler {
 				throw new Error(result.message || "Error deleting patient");
 			}
 
+        return { success: true, message: result.message };
+    } catch (error) {
+        console.error("Error deleting patient:", error);
+        return { success: false, message: error.message };
+    }
+}
+
+  async editPatientByHN(hn) {
+    try {
+			const response = await fetch(`${this.rootURL}/editPatientByHN`, {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify(hn),
+				credentials: "include",
+			});
+
+      const result = await response.json();
+
+			if (!response.ok) {
+				throw new Error(result.message || "Error editing patient");
+			}
 			return { success: true, message: result.message };
 		} catch (error) {
-			console.error("Error deleting patient:", error);
+			console.error("Error editing patient:", error);
 			return { success: false, message: error.message };
 		}
-	}
+}
 
-	async getPatientByPatientId(patientId) {
-		try {
-			const response = await fetch(`${this.rootURL}/patient/getPatientByPatientId`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({ patientId }),
-            });
-			if (!response.ok) {
-				console.log(response.error);
-			}
-			return await response.json();
-		} catch (error) {
-			console.error("Error fetching patient data:", error);
-		}
-	}
+async getPatientByPatientId(patientId) {
+  try {
+    const response = await fetch(`${this.rootURL}/patient/getPatientByPatientId`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ patientId }),
+    });
+    if (!response.ok) {
+      console.log(response.error)
+    }
+    return await response.json();
+  } catch (error) {
+    console.error('Error fetching patient data:', error);
+  }
+}
 
-	resetForm() {
-		this.formValue = { ...this.defaultField };
-		this.errors = {};
-		this.selectedFile = null;
-	}
+  resetForm() {
+    this.formValue = { ...this.defaultField };
+    this.errors = {};
+    this.selectedFile = null;
+  }
 }

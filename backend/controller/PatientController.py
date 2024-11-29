@@ -12,6 +12,7 @@ from werkzeug.utils import secure_filename
 from flask import current_app as app
 from uuid import uuid4
 from brook.util.InputValidation import validateInput
+import base64
 
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg'}
 def allowed_file(filename):
@@ -46,9 +47,29 @@ def getAllPatientsInfo(name="", hn=""):
         parameters.extend([f"%{name}%", f"%{name}%"])
 
     try:
-       
         patient_list = db_session.select(Patient, clause=clause, parameter=parameters)
-        return [patient.toDict() for patient in patient_list]
+
+        patients = []
+        for patient in patient_list:
+            patient_data = patient.toDict()
+
+            if patient_data.get("gender") == Gender.MALE:
+                patient_data["gender"] = "male"
+            elif patient_data.get("gender") == Gender.FEMALE:
+                patient_data["gender"] = "female"
+
+            if patient_data.get("image") and os.path.isfile(patient_data["image"]):
+                try:
+                    with open(patient_data["image"], "rb") as image_file:
+                        encoded_image = base64.b64encode(image_file.read()).decode("utf-8")
+                        patient_data["image"] = f"data:image/jpeg;base64,{encoded_image}"  # แปลงเป็น Base64
+                except Exception as e:
+                    app.logger.error(f"Error reading image file: {str(e)}")
+                    patient_data["image"] = None  
+
+            patients.append(patient_data)
+
+        return patients
     except Exception as e:
         app.logger.error(f"Error in getAllPatientsInfo: {str(e)}")
         return []
@@ -140,6 +161,47 @@ def deletePatientByHN():
     except Exception as e:
         print(f"Error deleting patient: {e}")
         return jsonify({"success": False, "message": "An error occurred while deleting the patient."}), 500
+
+@route("/editPatientByHN", methods=["EDIT"])
+def editPatientByHN():
+    dbSession = getDBSession()
+    try:
+        data = request.get_json()
+        hn = data.get("hn")
+        updates = data.get("updates")
+
+        if isinstance(hn, dict):
+            hn = hn.get("hn")
+
+        if not hn:
+            return jsonify({"success": False, "message": "Invalid or missing hospital number (hn)."}), 400
+        
+        try:
+            hn = int(hn)  
+        except ValueError:
+            return jsonify({"success": False, "message": "Invalid hospital number (hn)."}), 400
+
+        if not updates or not isinstance(updates, dict):
+            return jsonify({"success": False, "message": "Invalid or missing updates."}), 400
+
+        patientList = dbSession.select(Patient, "WHERE hn=?", parameter=[hn])
+        if not patientList:
+            return jsonify({"success": False, "message": "Patient not found."}), 404
+        
+        patient = patientList[0]
+
+        for field, value in updates.items():
+            if hasattr(patient, field): 
+                setattr(patient, field, value)
+            else:
+                return jsonify({"success": False, "message": f"Field '{field}' does not exist in the patient record."}), 400
+
+        dbSession.commit() 
+        return jsonify({"success": True, "message": "Patient updated successfully."}), 200
+
+    except Exception as e:
+        print(f"Error editing patient: {e}")
+        return jsonify({"success": False, "message": "An error occurred while editing the patient."}), 500
 
 ###############################################################
 # region this region is coded by nutchapong pramualsap 64070501092 that is doing case which is needed to check the patient

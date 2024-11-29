@@ -25,6 +25,7 @@ const PatientPage = () => {
 	const { application } = useApplication();
 	const navigate = useNavigate();
 	const [patients, setPatients] = useState([]);
+	const [selectedPatient, setSelectedPatient] = useState(null);
 
 	const fetchPatients = async () => {
 		try {
