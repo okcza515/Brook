@@ -98,6 +98,17 @@ export function CasesTable({ patient }) {
 		}
 	};
 
+	const handleCaseEdit = async (event, caseId) => {
+		event.stopPropagation();
+	
+		try {
+			const result = await application.caseHandler.deleteCaseByCaseId(caseId);
+			console.log({ result })
+		} catch (error) {
+			console.error(error);
+		}
+	};
+
 	const handleAddCaseFormSubmit = async (event) => {
 		event.preventDefault();
 		try {
@@ -342,6 +353,15 @@ export function CasesTable({ patient }) {
 										<TableCell>{caseItem.status}</TableCell>
 										<TableCell>
 											{caseItem.createdAt}
+										</TableCell>
+										<TableCell>
+											<Button
+												type="button"
+												className={styles.editButton}
+												onClick={(event) => handleCaseEdit(event, caseItem.id)}
+											>
+												Edit
+											</Button>
 										</TableCell>
 										<TableCell>
 											<Button
