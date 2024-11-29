@@ -1,15 +1,17 @@
 from flask import Flask, jsonify, request
-from brook.models.Patient import Patient
-from brook.models.DiagnosingCase import DiagnosingCase
-from brook.models.Phase import Phase
-from brook.models.Task import Task
+from brook.model.Patient import Patient
+from brook.model.DiagnosingCase import DiagnosingCase
+from brook.model.Phase import Phase
+from brook.model.Task import Task
 from brook.util.DatabaseUtil import getDBSession
+from brook.util.Router import route
 
-@app.route('/generate-report/<case_id>', methods=['GET'])
+@route('/generate-report/<case_id>', methods=['GET'])
 def generate_report(case_id):
+    db_session = getDBSession()
     try:
         # Retrieve case, patient, phases, and tasks from the database
-        case = db_session.query(Case).filter(Case.id == case_id).first()
+        case = db_session.query(DiagnosingCase).filter(DiagnosingCase.id == case_id).first()
         if not case:
             return jsonify({"error": "Case not found"}), 404
         
@@ -44,3 +46,5 @@ def generate_report(case_id):
             "report_link": report_link,
             "report_data": report
         })
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500

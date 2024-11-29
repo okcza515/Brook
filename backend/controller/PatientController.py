@@ -170,7 +170,7 @@ def editPatientByHN():
         hn = data.get("hn")
         updates = data.get("updates")
 
-         if isinstance(hn, dict):
+        if isinstance(hn, dict):
             hn = hn.get("hn")
 
         if not hn:
