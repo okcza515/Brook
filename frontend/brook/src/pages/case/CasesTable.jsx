@@ -49,6 +49,7 @@ export function CasesTable({ patient }) {
 	const [members, setMembers] = useState([]);
 	const [error, setError] = useState(null);
 	const [isLoading, setIsLoading] = useState(true);
+	const [isDeleted, setIsDeleted] = useState();
 
 	const handleTitleChange = (event) => {
 		setCaseTitle(event.target.value);
@@ -58,22 +59,43 @@ export function CasesTable({ patient }) {
 		setSelectedDoctorId(value);
 	};
 
-	const handleTechniciansChange = (event) => {
-		const selectedOptions = Array.from(
-			event.target.selectedOptions,
-			(option) => option.value
-		);
-		setSelectedTechnicians((prevSelectedTechnicians) => [
-			...prevSelectedTechnicians,
-			...selectedOptions.filter(
-				(technicianId) =>
-					!prevSelectedTechnicians.includes(technicianId)
-			),
-		]);
+	const handleTechniciansChange = (value) => {
+		setSelectedTechnicians((prevSelectedTechnicians) => {
+			if (prevSelectedTechnicians.includes(value)) {
+				return prevSelectedTechnicians;
+			}
+			return [...prevSelectedTechnicians, value];
+		});
 	};
+
+	const handleRemoveTechnician = (id) => {
+		setSelectedTechnicians((prevSelectedTechnicians) =>
+			prevSelectedTechnicians.filter((techId) => techId !== id)
+		);
+	};	
 
 	const handleDescriptionChange = (event) => {
 		setCaseDescription(event.target.value);
+	};
+
+	const handleCaseDelete = async (event, caseId) => {
+		event.stopPropagation();
+		const confirmDelete = window.confirm("Are you sure you want to delete this case?");
+		if (!confirmDelete) return;
+	
+		try {
+			const result = await application.caseHandler.deleteCaseByCaseId(caseId);
+			console.log({ result });
+			if (result.isSuccess) {
+				alert(result.message);
+				setIsDeleted(result);
+			} else {
+				alert(`Failed to delete case: ${result.message}`);
+			}
+		} catch (error) {
+			console.error("Error deleting case:", error);
+			alert("An unexpected error occurred.");
+		}
 	};
 
 	const handleAddCaseFormSubmit = async (event) => {
@@ -163,7 +185,7 @@ export function CasesTable({ patient }) {
 		}
 
 		fetchData();
-	}, [patient.id]);
+	}, [patient.id, isDeleted]);
 
 	if (!cases) {
 		return <div>Loading cases details...</div>;
@@ -231,38 +253,40 @@ export function CasesTable({ patient }) {
 								<div>
 									{selectedTechnicians.map((technicianId) => {
 										const technician = technicians.find(
-											(t) =>
-												t.id.toString() === technicianId
+											(t) => t.id.toString() === technicianId
 										);
 										return (
-											<div
-												key={`Technician${technicianId}`}
-											>
-												{technician
-													? technician.id
-													: "Technician not found"}
+											<div key={`Technician${technicianId}`}>
+												{technician ? `${technician.id}: ${technician.firstName} ${technician.lastName}` : "Technician not found"}
+												<button onClick={() => handleRemoveTechnician(technicianId)}>
+													Remove
+												</button>
 											</div>
-										);
+										)
 									})}
 								</div>
-								<select
-									id="technician-dropdown"
-									value={selectedTechnicians}
-									onChange={handleTechniciansChange}
+								<Select
+									onValueChange={(value) => handleTechniciansChange(value)}
 								>
-									<option value="">--Select--</option>
-									{technicians.map((technician) => (
-										<option
-											key={`TechnicianOption${technician.id}`}
-											value={technician.id}
-										>
-											{technician.id}:{" "}
-											{technician.firstName}{" "}
-											{technician.lastName}
-										</option>
-									))}
-								</select>
-							</div>
+									<SelectTrigger>
+										<SelectValue placeholder="Select Technicians">
+											{selectedTechnicians.length > 0
+												? `${selectedTechnicians.length} selected technicians`
+												: "Select Technicians"}
+										</SelectValue>
+									</SelectTrigger>
+									<SelectContent>
+										{technicians.map((technician) => (
+											<SelectItem
+												key={`TechnicianOption${technician.id}`}
+												value={technician.id.toString()}
+											>
+												{technician.id}: {technician.firstName} {technician.lastName}
+											</SelectItem>
+										))}
+									</SelectContent>
+								</Select>
+							</div>				
 							<div>
 								<Label>Description:</Label>
 								<Input
@@ -323,6 +347,7 @@ export function CasesTable({ patient }) {
 											<Button
 												type="button"
 												className={styles.deleteButton}
+												onClick={(event) => handleCaseDelete(event, caseItem.id)}
 											>
 												Delete
 											</Button>
